@@ -1,24 +1,14 @@
 ---
 title: "Cancer cell population monitoring"
 subtitle: "An ecology perspective"
-author: "Yu Cheng Hsu"
 title-slide-attributes:
     data-background: /assets/images/adt/background-1.jpg
     data-background-size:  40% 100%
     data-background-position: right
     data-background-opacity: "0.8"
-format: 
-    revealjs:
-        theme: [default, ../../../assets/css/general_style.css, ../../../assets/css/student_view.css]
-        slide-number: true
-        smaller: true
-        lightbox: true
-        chalkboard:
-            theme: whiteboard
-            src: None
-bibliography: ref.bib
-lightbox: true
-engine: jupyter
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css, ../../../assets/css/student_view.css]
 ---
 
 ## Intended learning outcomes

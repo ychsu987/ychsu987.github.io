@@ -20,6 +20,8 @@ ychsu987.github.io/
 ├── about.qmd, cc.qmd, quant.qmd, programming.qmd, hybridPBL.qmd, courses.qmd
 ├── assets/
 │   ├── css/                  # shared revealjs styles (general_style.css, student_view.css)
+│   ├── html/                 # RevealJS header/after-body hooks (chalkboard print support)
+│   ├── js/                   # print-chalkboard-all.js (captures on-slide + whiteboard ink)
 │   ├── images/               # shared figures (prefer this for 2026+ lectures)
 │   └── data/                 # CSVs used in live / knitr chunks
 ├── _content/modules/         # reusable slide bodies (no YAML)
@@ -27,14 +29,18 @@ ychsu987.github.io/
 │   ├── methods/              # ODE, LR, EHR
 │   ├── application/          # enrichment, RStudio
 │   └── case/                 # ADT case material
-├── courses/{YEAR}/{CODE}/    # one folder per offering
-│   ├── index.qmd             # course card table (Blank / Sketch / Full)
-│   ├── topic.qmd             # website lecture (YAML + class info + includes)
-│   ├── topic-sketch.qmd      # in-class annotated copy
-│   └── topic-full.qmd        # website “solutions” copy (optional; no student_view.css)
+├── courses/
+│   ├── 2026/_metadata.yml    # shared author, lightbox, slide-number, smaller, chalkboard
+│   └── {YEAR}/{CODE}/        # one folder per offering
+│       ├── _metadata.yml     # optional per-course bibliography / engine defaults
+│       ├── index.qmd         # course card table (Blank / Annotated PDF / Full)
+│       ├── topic.qmd         # website lecture (YAML + class info + includes)
+│       ├── topic-full.qmd    # website “solutions” copy (optional; no student_view.css)
+│       └── sketches/*.pdf    # exported annotated PDFs (via print-chalkboard / export_sketch_pdf.mjs)
 ├── scripts/
 │   ├── flatten_qmd.py        # student -full / -worksheet packs (lectures)
 │   ├── pack_tutorials.py     # tutorial {r} worksheet / teacher notes (any course)
+│   ├── export_sketch_pdf.mjs # batch/single annotated RevealJS -> PDF exporter
 │   └── cleanup-render-artifacts.ts
 ├── _extensions/              # Quarto Live (webr), etc.
 ├── _freeze/                  # commit this (execution cache)
@@ -52,14 +58,14 @@ Do not edit `_site/`, `.quarto/`, or leftover `*_files/` folders. They are rebui
 | Pattern | Role | Published? |
 |---------|------|------------|
 | `topic.qmd` | Blank / student-facing website lecture | Yes |
-| `topic-sketch.qmd` | In-class annotated slides (`chalkboard: src: …`) | Yes |
-| `topic-full.qmd` | Website solutions deck (same includes; often **no** `student_view.css`) | Yes, if you add it |
+| `topic-full.qmd` | Website solutions deck (same includes; **no** `student_view.css`) | Yes, if you add it |
+| `sketches/topic-sketch.pdf` | Exported annotated PDF (on-slide + whiteboard notes) | Yes, if linked |
 | `_student/.../topic-full.qmd` | **Generated** standalone notes for students | No |
 | `_student/.../topic-worksheet.qmd` | **Generated** fill-in worksheet | No |
 | `index.qmd` | Course index table | Yes |
 | `N-topic.qmd` | Older BIOF2014 numbered lectures | Yes |
 
-Prefer hyphens: `adt-model-sketch.qmd`, not `adt-model_sketch.qmd`.
+Prefer hyphens: `adt-model-full.qmd`, not `adt-model_full.qmd`.
 
 **Do not put generated `-full.qmd` / `-worksheet.qmd` next to the lecture.** `adt-model-full.qmd` is already a real website file. Flattened copies always go under `_student/` so Quarto will not publish them and they will not overwrite lectures.
 
@@ -68,16 +74,18 @@ Course index table (`courses/2026/{CODE}/index.qmd`):
 | Column | Link to |
 |--------|---------|
 | Slides / Blank | `topic.qmd` |
-| Annotated | `topic-sketch.qmd` or `—` |
+| Annotated PDF | `sketches/topic-sketch.pdf` or `—` |
 | Solution (when used) | `topic-full.qmd` |
 
 ---
 
 ## Authoring a lecture (2026 pattern)
 
-A website lecture is three parts, in order:
+Shared RevealJS defaults (`author`, `lightbox`, `slide-number`, `smaller`, `chalkboard`) live in `courses/2026/_metadata.yml`, and course-wide `bibliography: ref.bib` / `engine:` defaults live in `courses/2026/{CODE}/_metadata.yml` (while `_quarto.yml` keeps `format: html` as the project default and wires the global chalkboard PDF print hooks).
 
-1. **YAML** — title slide (title, subtitle, background, revealjs theme)
+A website lecture only needs three parts, in order:
+
+1. **Minimal YAML** — `title`, `subtitle`, `title-slide-attributes`, and `format: revealjs` theme (add `student_view.css` for blank decks; omit it for `-full.qmd` solution decks)
 2. **Class info** — ILOs, about me, AI policy, checkpoints (local to that course)
 3. **Shared body** — `{{< include /_content/modules/... >}}`
 
@@ -87,7 +95,6 @@ Example (`courses/2026/SBMS7202/introR.qmd`):
 ---
 title: "Introduction to R"
 subtitle: Ecosystem, Variables, and Operations
-author: Yu Cheng Hsu
 title-slide-attributes:
     data-background: /assets/images/IntroR/background-1.png
     data-background-size: 40% 100%
@@ -95,11 +102,6 @@ title-slide-attributes:
 format:
     revealjs:
         theme: [default, ../../../assets/css/general_style.css]
-        slide-number: true
-        smaller: true
-        chalkboard:
-            theme: whiteboard
-            src: None
 ---
 
 ## About me {.smaller}
@@ -219,12 +221,55 @@ _student/courses/2026/BBMS1021/tutorial_1-notes.qmd
 
 ---
 
+## Chalkboard & Annotated PDF Export
+
+RevealJS's built-in PDF export drops on-slide annotations (`C` key) and only prints separate whiteboards (`B` key). This repo patches that globally in `_quarto.yml` via `assets/html/header-chalkboard.html`, `assets/html/print-chalkboard.html`, and `assets/js/print-chalkboard-all.js`, so **both** on-slide sketches and separate whiteboard pages export together as searchable vector PDFs.
+
+### In-class workflow (no `.json` or `-sketch.qmd` needed)
+
+1. Open the regular lecture slides in Chrome or Edge and draw as usual (`C` for on-slide pen, `B` for separate whiteboard).
+2. Drawings are automatically cached in `sessionStorage` for that tab. At the end of class, press **`E`** (or Menu → *Tools → PDF Export Mode*) in the **same tab**.
+3. Press **`Ctrl+P` → Save as PDF** (set **Margins: None** and enable **Background graphics**).
+
+### CLI batch / single-deck export (`scripts/export_sketch_pdf.mjs`)
+
+Requires Node.js and Chrome or Microsoft Edge (uses built-in CDP; no `npm install` needed). By default, PDFs are written to `sketches/{stem}.pdf` next to the source `.qmd`.
+
+```bash
+# Batch-export all *-sketch*.qmd decks (and unlinked BIOF2014 chalkboard.json)
+node scripts/export_sketch_pdf.mjs
+
+# Filter by year or course code
+node scripts/export_sketch_pdf.mjs --course 2026
+node scripts/export_sketch_pdf.mjs --course BIOF2014
+
+# Export a single sketch deck
+node scripts/export_sketch_pdf.mjs courses/2026/BIOF3001/adt-model-sketch.qmd
+
+# Export a normal lecture .qmd with a downloaded chalkboard.json (no -sketch.qmd needed)
+node scripts/export_sketch_pdf.mjs courses/2026/SBMS7202/introR.qmd --json path/to/chalkboard.json
+
+# Re-render with Quarto first before exporting
+node scripts/export_sketch_pdf.mjs courses/2026/BIOF3001/adt-model-sketch.qmd --render
+```
+
+| Flag | What it does |
+|------|--------------|
+| `--course <filter>` | Export only discovered sketch `.qmd` paths matching `<filter>` |
+| `--json <file.json>` | Override `chalkboard.src` with a local JSON file (single `.qmd` target only) |
+| `--out <file.pdf>` | Write to an explicit PDF path (single `.qmd` target only) |
+| `--out-subdir <dir>` | Subfolder next to each `.qmd` for exported PDFs (default: `sketches`) |
+| `--render` | Run `quarto render <file> --to revealjs` before exporting |
+| `--timeout <ms>` | Max wait per deck for MathJax/images/canvas (default: `60000`) |
+
+---
+
 ## Add a course or lecture
 
-1. Folder: `courses/{YEAR}/{CODE}/` (e.g. `courses/2026/SBMS7202/`).
-2. Lecture `.qmd` using the YAML + class-info + include pattern.
-3. Optional `topic-sketch.qmd` / website `topic-full.qmd`.
-4. Register the file in `index.qmd` and, if needed, the hub listing (`quant.qmd`, `programming.qmd`, …).
+1. Folder: `courses/{YEAR}/{CODE}/` (e.g. `courses/2026/SBMS7202/`), with an optional `_metadata.yml` for course-wide `bibliography: ref.bib` or `engine:`.
+2. Lecture `.qmd` using the minimal YAML + class-info + include pattern (plus optional `topic-full.qmd` without `student_view.css`).
+3. After teaching, save annotated notes to `sketches/topic-sketch.pdf` (press `E` → `Ctrl+P`, or run `node scripts/export_sketch_pdf.mjs`).
+4. Register the lecture (and PDF if any) in `index.qmd` and, if needed, the hub listing (`quant.qmd`, `programming.qmd`, …).
 5. Navbar: edit `_quarto.yml` only for a new top-level menu item.
 6. `quarto render path/to/file.qmd` and check the hub page.
 
@@ -273,7 +318,7 @@ quarto render path/to/file.qmd --cache-refresh
 | Commit | Do not commit |
 |--------|----------------|
 | `.qmd`, `_quarto.yml`, `README.md` | `_site/`, `.quarto/` |
-| `_content/`, `assets/`, course `img/` / data / `.scss` | `**/*_files/`, `*.quarto_ipynb` |
+| `_content/`, `assets/`, `scripts/`, course `img/` / data / `.scss` | `**/*_files/`, `*.quarto_ipynb` |
 | Root `_extensions/` | `_student/` (regenerate with the script) |
 | `_freeze/` when execution output changed | `docs/` (legacy), `.DS_Store` |
 

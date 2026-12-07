@@ -1,0 +1,192 @@
+## Matplotlib
+
+**Matplotlib** is Python's foundational library for creating static, publication-quality scientific figures.
+
+* **Reproducible Science:** Unlike manual spreadsheet charts, plotting with code lets you instantly regenerate identical figures when lab data updates.
+* **Built for Big Data:** Effortlessly visualizes tens of thousands of measurements (such as RNA-seq gene counts) without freezing.
+* **Publication Ready:** Gives you full control over labels, fonts, colors, and high-resolution (300 DPI) exports for lab reports and papers.
+* **Today's Toolkit:** We will pair **Matplotlib** (`plt`) with **Seaborn** (`sns`), a companion library that simplifies grouped biological plots.
+
+## Setup: Load Data & Transform
+
+* **Two Libraries:** Matplotlib plots; Seaborn groups.
+* **Column Access:** Select via `rna["column"]`.
+* **$\log_2 + 1$:** Stabilizes skew and zero counts.
+
+```{python}
+#| echo: true
+#| eval: true
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Load mouse RNA-seq dataset
+rna = pd.read_csv("https://raw.githubusercontent.com/UCLouvain-CBIO/WSBIM1207/refs/heads/main/docs/data/rnaseq.csv")
+
+
+# Log2-transform expression (+1 avoids -inf)
+rna["expression_log"] = np.log2(rna["expression"] + 1)
+
+rna_fc = (
+    rna.groupby(["gene", "gene_biotype", "time"])["expression_log"]
+    .mean()
+    .unstack("time")
+    .reset_index()
+    .assign(
+        time_4_vs_0=lambda x: x[4] - x[0],
+        time_8_vs_0=lambda x: x[8] - x[0],
+    )
+)
+```
+
+## Choosing the Visualization
+
+:::{.columns}
+
+:::{.column width=50%}
+
+Thinking process and decision flowchart will help you determine which type of graph to use (at least within the scope of this course):
+
+1. What is the purpose of displaying the graph?
+2. What types of data are you going to present?
+
+:::
+
+:::{.column width=48%}
+
+
+```{mermaid}
+flowchart LR
+  A{Data type} -->|Continuous| B{Purpose}
+  A{Data type}  -->|Discrete| C{Purpose}
+
+  B{Purpose}-->|Exploration| D((Histogram/Boxplot))
+  B{Purpose} -->|Association| E((Scatter plot))
+  B{Purpose} -->|Association+time| T((Line plot))
+
+  C{Purpose}-->|Exploration| F((Bar chart))
+  C{Purpose} -->|Association| G((Tree map))
+```
+
+:::
+
+:::
+
+## Building Histogram
+
+```{python}
+#| echo: true
+#| eval: true
+plt.hist(rna["expression_log"], bins=30, color="steelblue", edgecolor="white")
+plt.xlabel("log2(Expression + 1)")
+plt.ylabel("Frequency")
+plt.title("Distribution of Log2-Transformed Expression")
+plt.show()
+```
+
+## Dissecting the code
+
+- `plt.hist()` groups the expression_log values into 
+ - 30 equal-width bars (`bins=30`) with 
+ - white borders (`edgecolor="white"`)
+- `plt.xlabel`, `plt.ylabel`, and `plt.title` commands add text around the axes, and 
+- `plt.show()` displays the finished figure.
+  
+## Building Boxplots
+
+```{python}
+#| echo: true
+#| eval: true
+plt.figure(figsize=(10, 4))
+sns.boxplot(
+    data=rna, x="sample",
+    y="expression_log", hue="time", dodge=False
+)
+plt.xticks(rotation=90)
+plt.xlabel("Sample ID")
+plt.ylabel("log2(Expression + 1)")
+plt.tight_layout()
+plt.show()
+```
+
+## Dissecting the code
+- `plt.figure(figsize=(10, 4))` creates a wide 10×4-inch canvas to fit all 22 samples. 
+- `sns.boxplot()`  groups the data by `sample` and `colors` each box by `time`, while `dodge=False` keeps each box centered over its label
+- `plt.xticks(rotation=90)` turns the sample names vertically
+- `plt.tight_layout()` adjusts margins so nothing is cut off.
+
+## Building Scatter Plots 
+
+```{python}
+#| echo: true
+#| eval: true
+# Day 4 vs. Day 8 log2 fold changes
+plt.scatter(
+    rna_fc["time_4_vs_0"],
+    rna_fc["time_8_vs_0"],
+    alpha=0.3, color="blue"
+)
+plt.axline((0, 0), slope=1, linestyle="--")
+plt.xlabel("Log2 Fold Change (Day 4 vs 0)")
+plt.ylabel("Log2 Fold Change (Day 8 vs 0)")
+plt.show()
+```
+
+## Dissecting the code
+
+- `plt.scatter()` plots each gene as a dot using Day 4 fold change on the x-axis and Day 8 on the y-axis.
+  - `alpha=0.3` makes dots 30% opaque so dense clusters appear darker.
+- `plt.axline()` draws an infinite dashed reference line passing through $(0, 0)$ with a slope of $1$.
+
+## Annotating plot
+
+```{python}
+#| echo: true
+#| eval: true
+#| output-location: column
+# Day 4 vs. Day 8 log2 fold changes
+plt.scatter(
+    rna_fc["time_4_vs_0"],
+    rna_fc["time_8_vs_0"],
+    alpha=0.3, color="blue"
+)
+
+# Annotate upregulated gene (Aipl1) with an arrow
+plt.annotate(
+    "Aipl1 (+2.86)",
+    xy=(0.20, 2.86),     # exact point to point AT
+    xytext=(1.0, 2.5),   # where to place the text
+    arrowprops=dict(arrowstyle="->", color="crimson"),
+    color="crimson",
+    fontweight="bold"
+)
+
+plt.xlabel("Log2 Fold Change (Day 4 vs Day 0)")
+plt.ylabel("Log2 Fold Change (Day 8 vs Day 0)")
+plt.title("Highlighting Top Differentially Expressed Genes")
+plt.show()
+```
+
+## Publication Styling & Export
+
+* **300 DPI Resolution:** Sharp figures for lab reports (`dpi=300`).
+* **Save Before Show:** Always call `plt.savefig()` before `plt.show()` to prevent blank white images.
+
+
+## Quick summary
+
+| Concept | Python (`matplotlib` / `seaborn`) |
+| -----  | ----- |
+| **Histogram**  | `plt.hist(..., bins=30)` |
+| **Scatter plot** | `plt.scatter(..., alpha=0.3)` |
+| **Diagonal line** | `plt.axline((0, 0), slope=1)` |
+| **Hexbin plot** | `plt.hexbin(..., gridsize=30)` |
+| **Boxplot**  | `sns.boxplot(data=..., x=..., y=...)` |
+| **Faceting**  | `sns.relplot(..., col="gene")` |
+| **Export figure**  | `plt.savefig("fig.png", dpi=300)` |
+
+## Further readings
+
+- Official matplotlib tutorial [link](https://matplotlib.org/stable/tutorials/index.html)
+- Official seaborn tutorial [link](https://seaborn.pydata.org/tutorial.html)

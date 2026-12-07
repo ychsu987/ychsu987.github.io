@@ -128,7 +128,7 @@ print(plp1_data.head(2))
 # 3. We can be highly specific: 
 # "Give me the Plp1 row, but only the expression column"
 plp1_exp = df_indexed.loc["Plp1", "expression"]
-print("Plp1 Expression:", plp1_exp.head(2))
+print("Plp1 Expression:", plp1_exp.head(1))
 ```
 
 :::
@@ -230,7 +230,7 @@ df["log_expression"] = np.log2(df["expression"])
 end_time_loop = time.time()
 loop_time = end_time_loop - start_time_loop
 print(f"For loop finished in: {loop_time:.5f} seconds")
-df.head(2)
+df.head(1)
 ```
 
 ## What if using `for` Loops
@@ -431,8 +431,9 @@ final_df = (
 - `lambda x:` : `x` represents the current state of the DataFrame at that exact step. If you filtered rows in the line above, `lambda x:` ensures you are calculating on the filtered data.
 - Sequential creation: you can reference a column you just created in the very next line of the same `.assign()` call
 
-## `.agg()`: summarize data
+## summarize data
 
+ `.groupby()` tells pandas how to stratify the group  
 `.agg()` (aggregate) computes summary statistics for each group 
 
 
@@ -441,15 +442,35 @@ final_df = (
 #| eval: true
 # The parentheses () tell Python this is one pipeline.
 (
-    df 
+    df
+    .groupby("gene")
     .agg(
         mean_expression   = ("expression", "mean"),
         median_expression = ("expression", "median"),
         n_samples         = ("sample", "count")
     )
     .reset_index()
-)
+).head(5)
 ```
 
-- Named Aggregation syntax:`new_col_name = ("source_column", "stat_function")`
-- Always finish with `.reset_index()`: By default, `.groupby()` turns your grouping variables (gene, infection, time) into a nested row Index. Adding .reset_index() flattens them back into regular columns
+##
+
+```{python}
+#| echo: true
+#| eval: false
+# The parentheses () tell Python this is one pipeline.
+(
+    df
+    .groupby("gene")
+    .agg(
+        mean_expression   = ("expression", "mean"),
+        median_expression = ("expression", "median"),
+        n_samples         = ("sample", "count")
+    )
+    .reset_index()
+).head(5)
+```
+
+- `.groupby()` turns your grouping variables (gene, infection, time) into a nested row Index. 
+- Named Aggregation syntax:`new_col_name = ("source_column", "stat_function")`. Example function `mean`, `median`, `count`, `sum`, `std`, `var` ^[ Using `numpy function is also fine`] 
+- Always finish with `.reset_index()`: flattens grouping variables  into regular columns

@@ -23,6 +23,11 @@ website:
         - text: Scientific computing
           href: programming.qmd
    
+include-in-header:
+  - assets/html/header-chalkboard.html
+include-after-body:
+  - assets/html/print-chalkboard.html
+
 format:
   html:
     theme: litera

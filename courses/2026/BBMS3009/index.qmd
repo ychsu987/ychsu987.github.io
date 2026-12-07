@@ -7,4 +7,4 @@ Lecture materials for BBMS3009. Use **Blank** for student-facing slides and **âœ
 
 | Topic | Slides | Annotated slides |Solution slides |
 |---|---|---|---|
-| Functional genomics | [Blank](functional-genomics.qmd) | [Sketches](functional-genomics-sketch1.qmd) |[Full](functional-genomics-full.qmd)  |
+| Functional genomics | [Blank](functional-genomics.qmd) | [Cohort 1 PDF](sketches/functional-genomics-sketch1.pdf) Â· [Cohort 2 PDF](sketches/functional-genomics-sketch2.pdf) | [Full](functional-genomics-full.qmd) |

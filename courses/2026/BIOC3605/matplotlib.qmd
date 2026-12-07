@@ -1,0 +1,27 @@
+---
+title: "Matplotlib"
+subtitle: Manipulating tables
+title-slide-attributes:
+    data-background: /assets/images/functional-genomics/background-1.jpg
+    data-background-size:  40% 100%
+    data-background-position: right
+    data-background-opacity: "0.8"
+format: 
+    revealjs:
+        theme: [default, ../../../assets/css/general_style.css]
+---  
+
+## Learning Objectives
+
+- Performing data visualization through python
+- Understanding fundamental data visualization concept
+
+:::{.aside}
+
+Background image: @bg1
+:::
+
+{{< include /_content/modules/bdata/python-plot.qmd >}}
+
+
+## Bibliography Notes

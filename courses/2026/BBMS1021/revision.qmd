@@ -6,16 +6,10 @@ title-slide-attributes:
     data-background-size:  40% 100%
     data-background-position: right
     data-background-opacity: "0.8"
-author: Dr. Yu Cheng Hsu
 format: 
   revealjs:
     theme: [default, ../../../assets/css/general_style.css]
-    slide-number: true
     reference-location: margin
-    chalkboard: true
-    smaller: true
-bibliography: ref.bib
-lightbox: true
 ---
 
 {{< include /_content/modules/revision/bbms1021_exam_revision_slides.qmd >}}

@@ -21,19 +21,6 @@ listing:
       fields: [title, subtitle, image]
       type: default
       sort: false
-    - id: 2014sketches 
-      contents: 
-        - courses/2025/BIOF2014/1-distribution-sketch.qmd
-        - courses/2025/BIOF2014/2-Discrete distribution family-sketch.qmd
-        - courses/2025/BIOF2014/3-multivariate-sketch.qmd
-        - courses/2025/BIOF2014/4-Discrete distribution family-2-sketch.qmd
-        - courses/2025/BIOF2014/5-Discrete distribution family-3-sketch.qmd
-        - courses/2025/BIOF2014/6-Continuous distribution family-sketch.qmd
-        - courses/2025/BIOF2014/7-Model fitting-sketch.qmd
-        - courses/2025/BIOF2014/8-EM-sketch.qmd
-      fields: [title, subtitle, image]
-      type: default
-      sort: false
     - id: 2014tutorial
       contents: 
         - courses/2025/BIOF2014/1-Question sets-discrete.qmd
@@ -43,13 +30,6 @@ listing:
         - courses/2025/BIOF2014/5-Question sets-poisson.qmd
         - courses/2025/BIOF2014/6-Question sets-continuous.qmd
         - courses/2025/BIOF2014/7-Question sets-model.qmd
-      fields: [title]
-      type: default
-      sort: false
-    - id: 2014sketches-tutorial
-      contents: 
-        - courses/2025/BIOF2014/2-Question sets-binomial-sketch.qmd
-        - courses/2025/BIOF2014/4-Question sets-multinomial-sketch.qmd
       fields: [title]
       type: default
       sort: false
@@ -70,11 +50,17 @@ listing:
 
 :::
 
-#### Class sketches
+#### Class sketches (Annotated PDFs)
 
-::: {#2014sketches}
-
-:::
+- [0 — Housekeeping](courses/2025/BIOF2014/sketches/0-Housekeeping-sketch.pdf)
+- [1 — Uniform Distribution](courses/2025/BIOF2014/sketches/1-distribution-sketch.pdf)
+- [2 — Discrete Distribution Family (Binomial)](courses/2025/BIOF2014/sketches/2-Discrete%20distribution%20family-sketch.pdf)
+- [3 — Multivariate Statistics](courses/2025/BIOF2014/sketches/3-multivariate-sketch.pdf)
+- [4 — Discrete Distribution Family 2](courses/2025/BIOF2014/sketches/4-Discrete%20distribution%20family-2-sketch.pdf)
+- [5 — Measuring in Intervals (Poisson)](courses/2025/BIOF2014/sketches/5-Discrete%20distribution%20family-3-sketch.pdf)
+- [6 — Continuous Distribution Family](courses/2025/BIOF2014/sketches/6-Continuous%20distribution%20family-sketch.pdf)
+- [7 — Parametric Estimation (MLE)](courses/2025/BIOF2014/sketches/7-Model%20fitting-sketch.pdf)
+- [8 — Parametric Estimation (EM)](courses/2025/BIOF2014/sketches/8-EM-sketch.pdf)
 
 
 ### Tutorial questions
@@ -83,8 +69,7 @@ listing:
 
 :::
 
-#### Tutorial sketches
+#### Tutorial sketches (Annotated PDFs)
 
-::: {#2014sketches-tutorial}
-
-:::
+- [2 — Discrete Distribution Family](courses/2025/BIOF2014/sketches/2-Question%20sets-binomial-sketch.pdf)
+- [4 — Multivariate Discrete Distributions](courses/2025/BIOF2014/sketches/4-Question%20sets-multinomial-sketch.pdf)

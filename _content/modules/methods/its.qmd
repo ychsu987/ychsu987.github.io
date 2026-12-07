@@ -6,6 +6,10 @@
 - **Goal**: Determine intervention led to a statistically significant change in an outcome. 
 
 ```{r}
+#| echo: false          # Hides the R code on the slide (show only the plot)
+#| fig-width: 11         # Aspect ratio width in inches (smaller = larger relative text)
+#| fig-height: 4      # Aspect ratio height in inches (shorter so it fits vertically)
+
 library(ggplot2)
 library(dplyr)
 
@@ -128,7 +132,7 @@ p <- ggplot(df, aes(x = Time, y = Outcome)) +
     plot.subtitle = element_text(color = "gray30", size = 11, margin = margin(b = 14)),
     axis.line = element_line(arrow = arrow(type = "closed", length = unit(0.12, "inches"))),
     axis.title = element_text(face = "bold"),
-    plot.margin = margin(t = 15, r = 20, b = 15, l = 15)
+    plot.margin = margin(t = 15, r = 20, b = 5, l = 15)
   )
 
 # Display
@@ -156,7 +160,7 @@ ITS compares the
 - **Observed post-intervention trajectory** against a 
 - **Projected counterfactual trajectory** (what would have happened if the pre-intervention trend had simply continued unchanged).
 
-IF an internvetion does not work at all.
+**IF** an internvetion does not work at all.
 
 - $\beta_2 = 0$: The intervention does not have immediate effect on the observation
 - $\beta_3 = 0$: The intervention does not change the growth rate of the observation
@@ -175,158 +179,372 @@ IF an internvetion does not work at all.
   - Violating the assumption the independent sample asumption
   - Durbin-Watson test statistic is $< 1.5$: Adding autoregressive errors
 
-## 3. Preparing the Data in SPSS (No Coding Required)
+# Case Study: Global Malaria Incidence (2000–2024)
 
-Example dataset: Regionalization and Outcomes of Lung Cancer Surgery in Ontario, Canada, prepared by Changing Use of Surgical Antibiotic Prophylaxis in Thika Hospital, Kenya: A Quality Improvement Intervention with an Interrupted Time Series Design
+## Epidemiological Context
 
 
-Suppose you have monthly data for $N = 36$ months on hospital-acquired infections, with an infection control policy implemented at **Month 19**.
+::: {.columns}
 
-### Step 1: Create the Baseline Time Variable (`Time`)
-If your file does not already have a sequence index from $1$ to $N$:
-1. Go to **Transform > Compute Variable...**
-2. In **Target Variable**, type: `Time`
-3. In **Numeric Expression**, type: `$CASENUM`
-4. Click **OK**.
+::: {.column width="50%"}
 
-### Step 2: Create the Intervention Indicator (`Intervention`)
-This dummy variable marks the immediate level jump.
-1. Go to **Transform > Compute Variable...**
-2. In **Target Variable**, type: `Intervention`
-3. In **Numeric Expression**, type: `Time >= 19`
-4. Click **OK**.  
-   *(SPSS evaluates logical expressions as $1$ for True and $0$ for False).*
+**Global Malaria Stagnation Post-2015**
 
-### Step 3: Create the Post-Intervention Time Variable (`Time_Post`)
-This continuous variable captures the slope change.
-1. Go to **Transform > Compute Variable...**
-2. In **Target Variable**, type: `Time_Post`
-3. In **Numeric Expression**, type: `0`
-4. Click **OK**.
-5. Re-open **Transform > Compute Variable...**
-6. Keep **Target Variable** as: `Time_Post`
-7. In **Numeric Expression**, type: `Time - 18`
-8. Click the **If...** button at the bottom:
-   * Select **Include if case satisfies condition**.
-   * Enter: `Time >= 19`
-   * Click **Continue**.
-9. Click **OK** and confirm replacement.
+- Between 2000 and 2015, scale-up of insecticide-treated nets (ITNs), rapid diagnostics, and artemisinin therapies drove rapid global declines.
+- Since **2015**, progress has stalled and reversed in several regions.
 
-### Expected Data View
+:::
 
-| Month (Label) | `Infection_Rate` ($Y$) | `Time` ($T$) | `Intervention` ($D$) | `Time_Post` ($P$) |
-| :--- | :--- | :--- | :--- | :--- |
-| Month 1 | 24.1 | 1 | 0 | 0 |
-| Month 2 | 23.8 | 2 | 0 | 0 |
-| $\dots$ | $\dots$ | $\dots$ | 0 | 0 |
-| Month 18 | 25.2 | 18 | 0 | 0 |
-| **Month 19 (Policy)** | **18.4** | **19** | **1** | **1** |
-| Month 20 | 17.9 | 20 | 1 | 2 |
-| $\dots$ | $\dots$ | $\dots$ | 1 | $\dots$ |
-| Month 36 | 12.1 | 36 | 1 | 18 |
+::: {.column width="50%"}
 
----
+**Key Drivers:**
 
-## 4. Running the Model via SPSS Menus
+- **Funding Plateau:** Anti-malaria funding remained flat after 2015 while populations at risk expanded.
+- **Biological Threats:** Emergence of insecticide-resistant *Anopheles* mosquitoes and drug-resistant *Plasmodium* parasites.
 
-### Step 1: Open Linear Regression
-Navigate to **Analyze > Regression > Linear...**
+:::
 
-### Step 2: Assign Variables
-* Move `Infection_Rate` into the **Dependent** box.
-* Move `Time`, `Intervention`, and `Time_Post` into the **Independent(s)** box.
-* Leave **Method** set to `Enter`.
+:::
 
-```
-+--------------------------------------------------------------+
-| Linear Regression                                            |
-+--------------------------------------------------------------+
-| Dependent:     [ Infection_Rate                           ]  |
-|                                                              |
-| Independents:  [ Time                                     ]  |
-|                [ Intervention                             ]  |
-|                [ Time_Post                                ]  |
-|                                                              |
-| Method:        [ Enter                                   v]  |
-+--------------------------------------------------------------+
+```{r}
+#| echo: false          # Hides the R code on the slide (show only the plot)
+#| fig-width: 8         # Aspect ratio width in inches (smaller = larger relative text)
+#| fig-height: 2.3      # Aspect ratio height in inches (shorter so it fits vertically)
+# Load raw WHO dataset
+df <- read.csv("../../../assets/data/BIOF4002/global_malaria_incidence_2000_2024.csv")
+
+# Plot raw time series without intervention colors or segmented fits
+p_raw <- ggplot(df, aes(x = year, y = incidence_rate)) +
+  geom_line(color = "gray40", linewidth = 0.8) +
+  geom_point(color = "black", size = 2.4) +
+  scale_x_continuous(breaks = seq(2000, 2024, by = 4), expand = expansion(mult = c(0.03, 0.04))) +
+  scale_y_continuous(limits = c(40, 86), expand = expansion(mult = c(0.02, 0.04))) +
+  labs(
+    title = "Global Malaria Incidence Rate (2000–2024)",
+    x = "Surveillance Year",
+    y = "Incidence Rate (per 1,000 at risk)"
+  ) +
+  theme_classic(base_size = 10) +
+  theme(
+    plot.title = element_text(face = "bold", size = 12),
+    plot.subtitle = element_text(color = "gray30", size = 9.5, margin = margin(b = 10)),
+    axis.line = element_line(arrow = arrow(type = "closed", length = unit(0.1, "inches"))),
+    axis.title = element_text(face = "bold"),
+    plot.margin = margin(t = 5, r = 15, b = 5, l = 10)
+  )
+
+print(p_raw)
 ```
 
-### Step 3: Configure Output Statistics
-Click the **Statistics...** button on the right:
-1. Ensure **Estimates** and **Model fit** are checked.
-2. Check **95% Confidence intervals**.
-3. Under **Residuals**, check **Durbin-Watson**.
-4. Click **Continue**.
 
-### Step 4: Optional Diagnostic Plots
-Click the **Plots...** button on the right:
-1. Move `*ZRESID` (standardized residuals) into the **Y** box.
-2. Move `*ZPRED` (standardized predicted values) into the **X** box.
-3. Check **Histogram** and **Normal probability plot**.
-4. Click **Continue**, then click **OK** to run.
+
+## Dataset Specifications
+
+- **Source:** WHO Global Health Observatory (GHO)
+- **File:** `global_malaria_incidence_2000_2024.csv`
+- **Outcome (`incidence_rate`):** Estimated malaria incidence (per 1,000 population at risk)
+- **Time Span:** 2000–2024 ($N = 25$ annual observations)
+- **Breakpoint ($T_0$):** Year **2015** (`time_index = 16`)
+
+**Key Hypothesis**
+
+Whether 2015 marks a statistically significant structural breakpoint in global malaria control
+
+- the post-2015 funding plateau and emerging resistance caused a significant upward deflection in the incidence trend ($\beta_3 > 0$) relative to the steep pre-2015 downward trajectory ($\beta_1 < 0$).
+
+## Preparing the Dataset in SPSS
+
+In `global_malaria_incidence_2000_2024.csv`, `time_index` runs from $1$ (Year 2000) to $25$ (Year 2024). The inflection point **2015** corresponds to `time_index = 16`.
+
+
+::: {.columns}
+
+::: {.column width=40%}
+
+**Step 1: Create the Level Shift Indicator (`Intervention`)**
+
+1. Go to **Transform > Compute Variable...**
+2. **Target Variable:** `Intervention`
+3. **Numeric Expression:** `time_index >= 16`
+4. Click **OK** *(assigns $1$ for 2015–2024, and $0$ for 2000–2014)*.
+
+:::
+
+::: {.column width=60%}
+
+**Step 2: Create the Trend Shift Variable (`Tim_post`)**
+
+1. Go to **Transform > Compute Variable...** $\rightarrow$ Set **Target Variable** `Tim_post` = `0` $\rightarrow$ **OK**.
+2. Re-open **Transform > Compute Variable...**
+3. **Target Variable:** `Tim_post` | **Numeric Expression:** `time_index - 15`
+4. Click **If...** $\rightarrow$ Select *Include if case satisfies condition*: `time_index >= 16` $\rightarrow$ **Continue** $\rightarrow$ **OK**.
+
+:::
+
+:::
+
+
+## Expected Data Structure (`N = 25`)
+
+| `year` | `time_index` ($T_t$) | `incidence_rate` ($Y_t$) | `Intervention` ($D_t$) | `Tim_post` ($P_t$) | Era |
+| :--: | :---: | :---: | :---: | :---: | :---- |
+| 2000 | 1 | ~80.3 | 0 | 0 | Pre-2015 Campaign |
+| $\dots$ | $\dots$ | $\dots$ | 0 | 0 | $\dots$ |
+| 2014 | 15 | ~58.9 | 0 | 0 | Pre-2015 Campaign |
+| **2015** | **16** | **~58.1** | **1** | **1** | **Inflection Year ($T_0$)** |
+| 2016 | 17 | ~58.5 | 1 | 2 | Post-2015 Stagnation |
+| $\dots$ | $\dots$ | $\dots$ | 1 | $\dots$ | $\dots$ |
+| 2024 | 25 | ~61.5 | 1 | 10 | Post-2015 Stagnation |
+
+## Running the Model via SPSS Menus
+
+1. Navigate to **Analyze > Regression > Linear...**
+2. **Dependent:** `incidence_rate`
+3. **Independent(s):** `time_index`, `Intervention`, `Tim_post`
+4. Click **Statistics...**:
+   - Check **Estimates**, **Model fit**, **95% Confidence intervals**, and **Durbin-Watson**.
+5. Click **Plots...**:
+   - Move `*ZRESID` to **Y** and `*ZPRED` to **X**; check **Histogram** and **Normal probability plot**.
+6. Click **OK** to execute.
+
+## Interpreting SPSS Output: Model Fit & Diagnostics
+
+**Model Summary Table**
+
+| Model | $R$ | $R^2$ | Adjusted $R^2$ | Std. Error of Estimate | Durbin-Watson |
+| :--: | :--: | :--: | :----: | :----: | :----: |
+| 1 | .988 | .976 | .972 | 1.299 | **1.104** |
+
+- **Model Fit ($R^2 = 0.976$):** The segmented linear trajectory explains **97.6%** of the variance in global malaria incidence across the 25-year window ($F(3, 21) = 281.60, p < .001$).
+- **Autocorrelation Alert (`Durbin-Watson = 1.104`):** Because $1.104 < 1.5$, positive serial correlation is present across consecutive annual measurements. While point estimates remain unbiased, standard errors should be verified using an $\text{AR}(1)$ model.
+
+## Interpreting SPSS Output: Coefficients Table
+
+| Predictor | Unstandardized $\beta$ | Std. Error  | Sig. ($p$) | 95% CI for $\beta$ |
+| :--- | :---: | :--: | :---: | :--: | :---: |
+| **(Constant)** | 81.803 | 0.659 | $< .001$ | [80.432, 83.173] |
+| **`time_index`** ($\beta_1$) | **-1.530** | 0.086 | $< .001$ | [-1.710, -1.351] |
+| **`Intervention`** ($\beta_2$) | **-4.572** | 1.068  | $< .001$ | [-6.792, -2.351] |
+| **`Tim_post`** ($\beta_3$) | **+1.967** | 0.151   | $< .001$ | [1.653, 2.280] |
+
+## Epidemiological Translation
+
+1. **Pre-2015 Baseline Trend ($\beta_1 = -1.530, p < .001$):**  
+   From 2000 to 2014, global malaria incidence fell steadily by **1.53 cases per 1,000 population per year** ($95\%\text{ CI: } [-1.71, -1.35]$).
+
+```{r}
+#| echo: false          # Hides the R code on the slide (show only the plot)
+#| fig-width: 11         # Aspect ratio width in inches (smaller = larger relative text)
+#| fig-height: 4.5      # Aspect ratio height in inches (shorter so it fits vertically)
+
+# Ensure ITS variables are defined (Intervention = 2015, time_index = 16)
+df <- df |>
+  mutate(
+    Intervention = ifelse(year >= 2015, 1, 0),
+    Tim_post = ifelse(year >= 2015, year - 2014, 0),
+    Period = factor(Intervention, labels = c("Pre-2015", "Post-2015"))
+  )
+
+# 2. Fit the exact ITS linear regression model
+fit <- lm(incidence_rate ~ time_index + Intervention + Tim_post, data = df)
+b <- coef(fit)
+
+b0 <- b["(Intercept)"]    # ~ 81.803
+b1 <- b["time_index"]     # ~ -1.530
+b2 <- b["Intervention"]   # ~ -4.572
+b3 <- b["Tim_post"]       # ~ +1.967
+
+# 3. Compute Fitted Values and Projected Counterfactual (if pre-2015 trend continued)
+df <- df |>
+  mutate(
+    Fitted = predict(fit),
+    Counterfactual = b0 + b1 * time_index
+  )
+
+# Key coordinates at the 2014.5 visual intervention boundary (time_index = 15.5)
+t_cut <- 2014.5
+idx_cut <- 15.5
+y_cf_cut <- b0 + b1 * idx_cut
+y_post_cut <- y_cf_cut + b2
+
+# 4. Build ggplot matching the Overview & Intuition design
+p_malaria <- ggplot(df, aes(x = year, y = incidence_rate)) +
+  # Vertical intervention marker at 2015 threshold
+  geom_vline(xintercept = t_cut, linetype = "dashed", color = "gray50", linewidth = 0.8) +
+  
+  # Projected counterfactual line (2015 - 2024)
+  geom_segment(
+    aes(x = t_cut, y = y_cf_cut,
+        xend = 2024, yend = b0 + b1 * 25),
+    linetype = "dashed", color = "#D95F02", linewidth = 1
+  ) +
+  
+  # Pre-2015 fitted regression segment
+  geom_line(
+    data = filter(df, year < 2015),
+    aes(y = Fitted),
+    color = "#1B9E77", linewidth = 1.1
+  ) +
+  
+  # Post-2015 fitted regression segment
+  geom_line(
+    data = filter(df, year >= 2015),
+    aes(y = Fitted),
+    color = "#7570B3", linewidth = 1.1
+  ) +
+  
+  # Observed WHO surveillance data points
+  geom_point(aes(color = Period), size = 2.6, alpha = 0.9) +
+  scale_color_manual(values = c("Pre-2015" = "#1B9E77", "Post-2015" = "#7570B3"), guide = "none") +
+  
+  # Immediate level drop arrow & label (beta_2 = -4.57)
+  annotate(
+    "segment",
+    x = t_cut, xend = t_cut,
+    y = y_cf_cut, yend = y_post_cut,
+    arrow = arrow(ends = "both", length = unit(0.18, "cm")),
+    color = "#E7298A", linewidth = 0.9
+  ) +
+  annotate(
+    "label",
+    x = 2014.1, y = (y_cf_cut + y_post_cut) / 2 - 1.2,
+    label = "paste('Level Change (', beta[2], ' = -4.57)')",
+    parse = TRUE,
+    hjust = 1, size = 3.1, fontface = "bold", color = "#E7298A",
+    fill = "white", label.size = 0.2
+  ) +
+  
+  # Pre-2015 slope label
+  annotate(
+    "text", x = 2006.5, y = b0 + b1 * 7.5 + 3.5,
+    label = "paste('Pre-2015 Decline (', beta[1], ' = -1.53/yr)')",
+    parse = TRUE,
+    color = "#1B9E77", fontface = "bold", size = 3.2
+  ) +
+  
+  # Post-2015 observed trend label
+  annotate(
+    "text", x = 2019.5, y = (b0 + b1 * 20 + b2 + b3 * 6) + 3.5,
+    label = "paste('Post-2015 Rebound (', beta[1] + beta[3], ' = +0.44/yr)')",
+    parse = TRUE,
+    color = "#7570B3", fontface = "bold", size = 3.2
+  ) +
+  
+  # Counterfactual label
+  annotate(
+    "text", x = 2020.2, y = (b0 + b1 * 21) - 3.2,
+    label = "Projected Counterfactual\n(If 2000–2014 progress continued)",
+    color = "#D95F02", fontface = "italic", size = 2.9, lineheight = 0.95
+  ) +
+  
+  # Threshold text at bottom
+  annotate(
+    "text", x = t_cut, y = 41.5,
+    label = "2015 Stall Point",
+    color = "gray30", fontface = "bold", size = 3.1, vjust = 1
+  ) +
+  
+  # Scales & Slide-Friendly Classic Theme
+  scale_x_continuous(breaks = seq(2000, 2024, by = 4), expand = expansion(mult = c(0.03, 0.04))) +
+  scale_y_continuous(limits = c(40, 86), expand = expansion(mult = c(0.02, 0.04))) +
+  labs(
+    title = "Global Malaria Incidence Interrupted Time Series (2000–2024)",
+    subtitle = expression(paste("WHO GHO Data | ", italic(Y[t]), " = 81.80 - 1.53", italic(T), " - 4.57", italic(D), " + 1.97", italic(P))),
+    x = "Surveillance Year",
+    y = "Incidence Rate (per 1,000 at risk)"
+  ) +
+  theme_classic(base_size = 10) +
+  theme(
+    plot.title = element_text(face = "bold", size = 12),
+    plot.subtitle = element_text(color = "gray30", size = 9.5, margin = margin(b = 10)),
+    axis.line = element_line(arrow = arrow(type = "closed", length = unit(0.1, "inches"))),
+    axis.title = element_text(face = "bold"),
+    plot.margin = margin(t = 10, r = 15, b = 10, l = 10)
+  )
+
+print(p_malaria)
+```
 
 ---
 
-## 5. Interpreting the SPSS Output Tables
+2. **Immediate Level Shift at 2015 ($\beta_2 = -4.572, p < .001$):**  
+   At the 2015 transition, there is an estimated downward step offset of **-4.57 cases per 1,000** relative to the linear projection at `time_index = 16`, reflecting the final push of the Millennium Development Goals (MDGs).
 
-### A. Model Summary Table
 
-| Model | $R$ | $R$ Square | Adjusted $R$ Square | Std. Error of the Estimate | Durbin-Watson |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | .942 | .887 | .876 | 1.142 | **1.895** |
+3. **Post-2015 Slope Change ($\beta_3 = +1.967, p < .001$):**  
+   After 2015, the trajectory deflected sharply upward by **+1.97 units per year** relative to the pre-2015 slope.
 
-* **Durbin-Watson Statistic:** Tests for first-order autocorrelation ($\text{AR}(1)$).
-  * Values close to **2.0** indicate **no serial correlation** (independent errors).
-  * Values below **1.5** suggest positive autocorrelation (errors are correlated over time, which can artificially deflate $p$-values).
-  * A value of $1.895$ indicates that standard OLS assumptions are acceptable for this series.
+4. **Net Post-2015 Trend ($\beta_1 + \beta_3$):**
+   $$\text{Post-2015 Slope} = -1.530 + 1.967 = \mathbf{+0.437} $$
 
-### B. Coefficients Table
+   Instead of continuing downward toward elimination, global malaria incidence reversed direction, creeping upward by **~0.44 cases per 1,000 annually** since 2015.
 
-| Model | Unstandardized B | Std. Error | Standardized Beta | $t$ | Sig. ($p$) | 95% Confidence Interval (B) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **(Constant)** | 23.410 | 0.485 | | 48.27 | < .001 | [22.42, 24.40] |
-| **`Time`** | 0.082 | 0.046 | 0.165 | 1.78 | .084 | [-0.012, 0.176] |
-| **`Intervention`** | -4.850 | 0.742 | -0.612 | -6.54 | < .001 | [-6.36, -3.34] |
-| **`Time_Post`** | -0.395 | 0.068 | -0.684 | -5.81 | < .001 | [-0.53, -0.26] |
 
-### Practical Translation of Results:
-1. **Baseline Trend (`Time` = $0.082$, $p = .084$):** Prior to the policy, infection rates were slightly increasing by $0.082$ units per month, though this slope was not statistically significant at the $\alpha = .05$ level.
-2. **Immediate Effect (`Intervention` = $-4.850$, $p < .001$):** At Month 19, the intervention produced an immediate, statistically significant drop of $4.85$ infections per 100 patient days ($95\%\text{ CI: } [-6.36, -3.34]$).
-3. **Trend Shift (`Time_Post` = $-0.395$, $p < .001$):** The rate of change shifted downward significantly by $0.395$ units per month post-intervention compared to the baseline trend.
-4. **Overall Post-Intervention Slope:**
-   $$\text{Post-Slope} = \beta_1 + \beta_3 = 0.082 + (-0.395) = -0.313 \text{ per month}$$
-   Infections steadily decreased by approximately $0.31$ cases per month after the policy took effect.
+# Optional material-  Addressing Autocorrelation
 
----
+## Addressing Autocorrelation
 
-## 6. What If the Durbin-Watson Statistic Fails?
+Because `Durbin-Watson = 1.104` indicates serial correlation in annual malaria rates, follow up OLS with an autoregressive error adjustment:
 
-If the Durbin-Watson statistic is $< 1.5$, standard regression standard errors are biased downward due to autocorrelation. SPSS offers two point-and-click remedies:
 
-### Remedy 1: Generalized Linear Models with Autoregressive Errors
-1. Navigate to **Analyze > Generalized Linear Models > Generalized Linear Models...**
-2. In the **Repeated** tab, designate `Time` as the **Within-subject variable**.
-3. Set the **Covariance Matrix structure** to **First-order autoregressive (AR1)**.
-4. Set outcome and covariates as usual under the **Predictors** and **Model** tabs.
+::: {.columns}
 
-### Remedy 2: Time Series ARIMA Modeling
+::: {.column width="60%"}
+
+
+**Option 1: Generalized Linear Models (GEE / AR1)**
+
+1. Go to **Analyze > Generalized Linear Models > Generalized Linear Models...**
+2. In the **Repeated** tab, move `time_index` into **Within-subject variables**.
+3. Change **Working Correlation Matrix** to **First-order autoregressive (AR1)**.
+4. Set `incidence_rate` as Dependent and `time_index`, `Intervention`, `Tim_post` as Covariates.
+
+
+:::
+
+::: {.column width="37%"}
+
+**Option 2: Time Series ARIMA Modeler**
+
 1. Go to **Analyze > Forecasting > Create Traditional Models...**
-2. Under **Method**, select **ARIMA**.
-3. Click **Criteria...** to specify an autoregressive component ($p=1$).
-4. Add `Intervention` and `Time_Post` as transfer functions / independent predictors.
+2. Set **Method** to **ARIMA** and specify an autoregressive order $p = 1$.
+3. Enter `Intervention` and `Tim_post` as predictor variables.
 
----
+:::
 
-## 7. Generating the Final Plot in SPSS
+:::
 
-A clear ITS publication graph displays observed points, the fitted trend lines, and the projected counterfactual path.
 
-1. Go to **Transform > Compute Variable...** to create the counterfactual values:
-   * Target Variable: `Counterfactual`
-   * Numeric Expression: `23.410 + (0.082 * Time)` *(using your estimated $\beta_0$ and $\beta_1$)*
-2. In the Linear Regression dialog, click **Save...** and check **Unstandardized Predicted Values** (`PRE_1`).
-3. Open **Graphs > Chart Builder...**
-4. Choose **Line** (Multiple Lines) or **Scatter/Dot** (Overlay Scatter).
-5. Drag `Time` to the X-axis.
-6. Overlay `Infection_Rate` (as dots), `PRE_1` (as a solid fitted line), and `Counterfactual` (as a dotted continuation past Month 19).
-7. Add a reference line on the X-axis at $18.5$ via the Chart Editor to highlight the intervention launch.
+## Plotting the Counterfactual 
+
+To visualize the gap between observed stagnation and the pre-2015 elimination path:
+
+
+
+::: {.columns}
+
+::: {.column}
+
+1. **Compute Counterfactual Series:**  
+   - **Transform > Compute Variable...**
+   - **Target Variable:** `Counterfactual`
+   - **Numeric Expression:** `81.803 - (1.530 * time_index)`
+2. **Save Model Predictions:**  
+   - In Linear Regression (**Save...**), check **Unstandardized Predicted Values** (`PRE_1`).
+
+:::
+
+::: {.column}
+
+3. **Build Overlay Chart:**  
+   - Open **Graphs > Chart Builder...** $\rightarrow$ Select **Multiple Line** or **Overlay Scatter**.
+   - Plot `year` on X-axis; overlay `incidence_rate`, `PRE_1` (fitted segmented line), and `Counterfactual` (dashed projection).
+   - Add a vertical reference line at **2015** in the Chart Editor.
+
+:::
+
+:::
+
+
+
+
