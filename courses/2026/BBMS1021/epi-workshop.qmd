@@ -1,7 +1,7 @@
 ---
 title: "Epidemiology workshop"
 title-slide-attributes:
-    data-background: /assets/images/epi_workshop/background-1.jpg
+    data-background: /assets/images/epi_workshop/background-1.webp
     data-background-size:  35% 100%
     data-background-position: right
     data-background-opacity: "0.8"

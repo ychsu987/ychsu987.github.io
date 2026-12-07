@@ -2,7 +2,7 @@
 title: "Exam revision"
 subtitle: R coding and Epidemiology
 title-slide-attributes:
-    data-background: /assets/images/bbms1021/background-0.jpg
+    data-background: /assets/images/bbms1021/background-0.webp
     data-background-size:  40% 100%
     data-background-position: right
     data-background-opacity: "0.8"

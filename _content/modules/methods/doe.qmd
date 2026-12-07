@@ -161,7 +161,7 @@ Investigators want to know whether living near one water source increases the ri
 
 :::
 
-![Illustration](/assets/images/epi_workshop/illustration.png){width=70%}
+![Illustration](/assets/images/epi_workshop/illustration.webp){width=70%}
 
 ## Activity instructions
 

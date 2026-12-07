@@ -2,7 +2,7 @@
 title: "Introduction to R"
 subtitle: Ecosystem, Variables, and Operations
 title-slide-attributes:
-    data-background: /assets/images/IntroR/background-1.png
+    data-background: /assets/images/IntroR/background-1.webp
     data-background-size:  40% 100%
     data-background-position: right
     data-background-opacity: "0.8"

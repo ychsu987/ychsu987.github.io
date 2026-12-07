@@ -44,7 +44,7 @@ An AI text watermark is **not a hidden character, a secret tag, or special file 
 
 ##
 
-![Illustration of the algorithm](/assets/images/talk/llm-watermark-2.jpg){width=50%}
+![Illustration of the algorithm](/assets/images/talk/llm-watermark-2.webp){width=50%}
 
 ## Shortest detectable length for a watermark
 

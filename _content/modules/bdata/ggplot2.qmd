@@ -112,7 +112,7 @@ flowchart LR
 
 :::{.column}
 
-![Layer features of ggplot2](/assets/images/ggplot2/layer.png)
+![Layer features of ggplot2](/assets/images/ggplot2/layer.webp)
 
 :::
 

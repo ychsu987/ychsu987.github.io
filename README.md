@@ -41,6 +41,7 @@ ychsu987.github.io/
 │   ├── flatten_qmd.py        # student -full / -worksheet packs (lectures)
 │   ├── pack_tutorials.py     # tutorial {r} worksheet / teacher notes (any course)
 │   ├── export_sketch_pdf.mjs # batch/single annotated RevealJS -> PDF exporter
+│   ├── optimize_images.mjs   # resize & compress oversized covers/figures to WebP
 │   └── cleanup-render-artifacts.ts
 ├── _extensions/              # Quarto Live (webr), etc.
 ├── _freeze/                  # commit this (execution cache)
@@ -130,6 +131,14 @@ Put reusable teaching content in `_content`. Put course-specific wrapping (title
 | Older course-local figures | `img/file.png` next to that course |
 
 On the website, `/assets/...` works. In a **standalone** student `.qmd`, those local paths would break — `flatten_qmd.py` rewrites them to `https://ychsu987.github.io/assets/...`.
+
+To keep `.git` and PDF exports lightweight, optimize new covers (`1200×1800` max, WebP q=0.85) or slide figures (`1920×1400` max, WebP q=0.88) before committing:
+
+```bash
+node scripts/optimize_images.mjs                    # dry-run on assets/images (>250 KB)
+node scripts/optimize_images.mjs --apply            # convert to .webp and update .qmd refs
+node scripts/optimize_images.mjs path/to/cover.png --cover --apply
+```
 
 ### Slides and answers
 

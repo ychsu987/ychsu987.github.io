@@ -15,7 +15,7 @@
 :::
 
 ::: column
-![Illustration of experiment design](/assets/images/real-example/darwin.png){width="100%"}
+![Illustration of experiment design](/assets/images/real-example/darwin.webp){width="100%"}
 :::
 :::::
 ::::::

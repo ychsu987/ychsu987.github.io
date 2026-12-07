@@ -1,4 +1,4 @@
-# R ecosystem {background-image="/assets/images/reco/background-2.png" data-background-position="right" data-background-opacity="0.8" data-background-size="40% 100%" text-align='left'}
+# R ecosystem {background-image="/assets/images/reco/background-2.webp" data-background-position="right" data-background-opacity="0.8" data-background-size="40% 100%" text-align='left'}
 
 ## R files
 

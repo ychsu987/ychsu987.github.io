@@ -14,7 +14,7 @@ Visualization](/assets/images/functional-genomics/chip-seq.png){.absolute
 ![Differentially Expressed Genes
 Heatmap](/assets/images/functional-genomics/deg.png){.absolute .fragment
 .fade-in width="200" height="200" top="450" left="200"} ![Gene Ontology
-Logo](/assets/images/functional-genomics/go-logo.png){.absolute
+Logo](/assets/images/functional-genomics/go-logo.webp){.absolute
 .fragment .fade-in width="300" height="100" top="350" left="400"} ![KEGG
 Pathway
 Model](/assets/images/functional-genomics/kegg_model.png){.absolute
@@ -86,7 +86,7 @@ Example of insulin annotation and insulin secretion process in KEGG
 
 ## Example of GO Pathways {.smaller}
 
-![Gene Ontology Annotation for Insulin Secretion](/assets/images/functional-genomics/GO_insulin.png){width="55%"}
+![Gene Ontology Annotation for Insulin Secretion](/assets/images/functional-genomics/GO_insulin.webp){width="55%"}
 
 # Enrichment Analysis
 
@@ -95,7 +95,7 @@ Example of insulin annotation and insulin secretion process in KEGG
 **Enrichment Analysis**
 Summarizes identified differences in genes associated with common functions.
 
-![Overview of Enrichment Analysis @khatri2012ten](/assets/images/functional-genomics/enrichment.png){height=350}
+![Overview of Enrichment Analysis @khatri2012ten](/assets/images/functional-genomics/enrichment.webp){height=350}
 
 
 ## Evolution of Functional Analysis 
@@ -903,7 +903,7 @@ ORA, GSEA, and ChIP-Enrich treat pathways as flat sets of **independent** genes.
 ::: {.r-stack}
 ![Simplified Insulin Pathway](/assets/images/functional-genomics/insulin.png){.fragment width="80%"}
 
-![Complex Insulin Pathway](/assets/images/functional-genomics/insulin_2.png){.fragment  width="80%"}
+![Complex Insulin Pathway](/assets/images/functional-genomics/insulin_2.webp){.fragment  width="80%"}
 :::
 
 :::

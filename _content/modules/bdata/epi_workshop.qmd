@@ -34,7 +34,7 @@ A small community relies on two drinking-water sources. Several residents develo
 
 Investigators want to determine whether drinking from a specific water source increases the risk of infection.
 
-![Illustration](/assets/images/epi_workshop/illustration.png){width=95%}
+![Illustration](/assets/images/epi_workshop/illustration.webp){width=95%}
 
 :::
 

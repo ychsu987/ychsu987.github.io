@@ -7,7 +7,7 @@
 
 ::: {.column width="45%"}
 
-![Typhoid Mary from Wikipedia](/assets/images/intro-to-epi/mary.jpg)
+![Typhoid Mary from Wikipedia](/assets/images/intro-to-epi/mary.webp)
 
 :::
 
@@ -167,7 +167,7 @@ Assesses historical records to ascertain past exposure status and subsequent out
 1. Classify participants by historical exposure status (exposed vs. unexposed).
 2. Determine subsequent disease outcomes that developed following the exposure window.
 
-![Illustration of retrospective cohort study](/assets/images/intro-to-epi/retro_edit.png){width=65%}
+![Illustration of retrospective cohort study](/assets/images/intro-to-epi/retro_edit.webp){width=65%}
 
 ## Prospective Cohort Study
 
@@ -176,7 +176,7 @@ Enrolls participants based on current exposure status, then follows them longitu
 1. Identify exposed and unexposed cohorts free of the outcome at baseline.
 2. Follow cohorts prospectively to measure disease incidence over time.
 
-![Illustration of prospective cohort study](/assets/images/intro-to-epi/prospective%20-%20edit.png){width=65%}
+![Illustration of prospective cohort study](/assets/images/intro-to-epi/prospective%20-%20edit.webp){width=65%}
 
 ## Case-Control Study
 
@@ -187,7 +187,7 @@ Enrolls participants based on current exposure status, then follows them longitu
    - **Controls**: Comparable individuals without the disease (e.g., cancer-free)
 2. Evaluate and compare past exposure history between both groups.
 
-![Illustration of case-control study](/assets/images/intro-to-epi/case-control.png){width=60%}
+![Illustration of case-control study](/assets/images/intro-to-epi/case-control.webp){width=60%}
 
 ## Comparison of Observational Designs
 
@@ -209,7 +209,7 @@ Enrolls participants based on current exposure status, then follows them longitu
 2. Randomly assign participants to either an **intervention group** (e.g., active drug) or a **control group** (e.g., placebo or standard of care).
 3. Follow participants longitudinally to evaluate differences in clinical outcomes and determine intervention efficacy.
 
-![Illustration of Randomized Controlled Trial (RCT)](/assets/images/intro-to-epi/rct.png){width=55%}
+![Illustration of Randomized Controlled Trial (RCT)](/assets/images/intro-to-epi/rct.webp){width=55%}
 
 ## Hierarchy of Epidemiological Evidence
 

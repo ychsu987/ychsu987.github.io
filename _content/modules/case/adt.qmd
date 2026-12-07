@@ -69,7 +69,7 @@ In 2023
 :::
 
 ::: {.column width="42%"}
-![Prostate cancer](/assets/images/adt/prostate%20cancer.png){width=80%}
+![Prostate cancer](/assets/images/adt/prostate%20cancer.webp){width=80%}
 :::
 
 :::
@@ -158,7 +158,7 @@ Sensitive and resistant cells **compete** under treatment pressure.
 - Longitudinal tracking of cancer development 
   - Circulating tumor DNA (ctDNA) @kim2022dynamic
 
-![Habitat imaging](/assets/images/adt/cancer_image.png){width="40%"}
+![Habitat imaging](/assets/images/adt/cancer_image.webp){width="40%"}
 
 :::
 
@@ -181,7 +181,7 @@ Sensitive and resistant cells **compete** under treatment pressure.
 :::
 
 :::{.column width="48%"}
-![Green: treatment sensitive cell @pisco2013non](/assets/images/adt/lamarkian-dye.png){width=60%}
+![Green: treatment sensitive cell @pisco2013non](/assets/images/adt/lamarkian-dye.webp){width=60%}
 :::
 
 :::
@@ -210,7 +210,7 @@ Giving "breathing room" to drug-sensitive tumors. During the low-dosage periods,
 
 :::{.column width="48%"}
 
-![Adaptive therapy, figure from @mcgehee2024mathematical](/assets/images/adt/adaptive.png)
+![Adaptive therapy, figure from @mcgehee2024mathematical](/assets/images/adt/adaptive.webp)
 
 :::
 

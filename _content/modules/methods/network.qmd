@@ -15,7 +15,7 @@
 :::
 
 ::: {.column width="44%"}
-![](/assets/images/network/meme2.png){width=65% fig-align="center"}
+![](/assets/images/network/meme2.webp){width=65% fig-align="center"}
 :::
 
 :::
@@ -105,7 +105,7 @@ $$
 
 ::: {.columns}
 ::: {.column width="50%"}
-![](/assets/images/network/centrality.png){width=100% fig-align="center"}
+![](/assets/images/network/centrality.webp){width=100% fig-align="center"}
 :::
 
 ::: {.column width="50%"}
@@ -203,7 +203,7 @@ bw = nx.betweenness_centrality(G)
 :::
 
 ::: {.column width="50%"}
-![*Flavor pairing communities @ahn2011flavor*](/assets/images/network/cluster.png){width=70% fig-align="center"}
+![*Flavor pairing communities @ahn2011flavor*](/assets/images/network/cluster.webp){width=70% fig-align="center"}
 :::
 :::
 
@@ -360,7 +360,7 @@ RCT remains the gold standard. **Any** algorithmic causal discovery is an approx
   - An edge exists between $i$ and $j$ if $\text{corr}(i,j) \neq 0$ (typically evaluated via hypothesis testing).
   - Can use Pearson's $r$, Kendall's $\tau$, or Spearman's $\rho$.
 
-![Merchant category correlation matrix and graph @leo2016correlations ](/assets/images/network/correlation.png){width=50% fig-align="center"}
+![Merchant category correlation matrix and graph @leo2016correlations ](/assets/images/network/correlation.webp){width=50% fig-align="center"}
 
 # Partial Correlation & Conditional Independence
 
@@ -423,7 +423,7 @@ Researchers frequently need interval estimation and hypothesis testing rather th
 
 ## Application: Comorbidity Networks
 
-![Network showing the relation between IGD, PHQ, and social withdrawal @fong2024comorbidity](/assets/images/network/IGD.png){width=70% fig-align="center"}
+![Network showing the relation between IGD, PHQ, and social withdrawal @fong2024comorbidity](/assets/images/network/IGD.webp){width=70% fig-align="center"}
 
 # Computational Considerations
 
@@ -459,7 +459,7 @@ Computing empirical partial correlations directly encounters barriers:
 :::
 
 :::{.column}
-![Hopelessness and Suicide Ideation Network @junus2024evaluating](/assets/images/network/hopeless.png){width=65% fig-align="center"}
+![Hopelessness and Suicide Ideation Network @junus2024evaluating](/assets/images/network/hopeless.webp){width=65% fig-align="center"}
 :::
 :::
 
@@ -580,7 +580,7 @@ $$
 
 :::{.column width=30%}
 
-![](/assets/images/network/X.png){width=80% fig-align="right"}
+![](/assets/images/network/X.webp){width=80% fig-align="right"}
 
 :::
 
