@@ -17,3 +17,8 @@ format:
 - Understand the pros and cons of different medical data sources
 
 {{< include /_content/modules/methods/doe.qmd >}}
+
+# Workshop
+
+{{< include /_content/modules/bdata/epi_workshop.qmd >}}
+

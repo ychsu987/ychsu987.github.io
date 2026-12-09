@@ -22,6 +22,12 @@ website:
           href: courses.qmd
         - text: Scientific computing
           href: programming.qmd
+      - text: Teaching
+        menu:
+        - text: Epidemic Simulator (Shinylive)
+          href: teaching/plague-sim.qmd
+        - text: Classroom Briefing (RevealJS)
+          href: teaching/plague-briefing.qmd
    
 include-in-header:
   - assets/html/header-chalkboard.html

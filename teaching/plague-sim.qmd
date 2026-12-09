@@ -1,0 +1,467 @@
+---
+title: "傳染病傳播與監測互動式模擬器"
+subtitle: "從 SIR 傳播動力學、監測盲區到公衛指揮官預算決策"
+page-layout: full
+filters:
+  - shinylive
+---
+
+::: {.callout-note}
+本互動式模擬器改編自 `Plague_inc.ipynb` 的傳染病動力學模型，完全在您的瀏覽器中透過 WebAssembly (Pyodide) 執行，無需後端伺服器。初次載入約需數秒鐘，請稍候。
+:::
+
+```{shinylive-python}
+#| standalone: true
+#| viewerHeight: 750
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import odeint
+from shiny import App, ui, render, reactive
+
+# ==============================================================================
+# Core Epidemiological Model (Adapted from Plague_inc.ipynb SIRD/SIR ODE)
+# ==============================================================================
+POPULATION = 1000.0
+INITIAL_INFECTED = 5.0
+SIM_DAYS = 60
+
+
+def _sir_ode(y, t, beta_fn, gamma, n_pop):
+    S, I, R = y
+    beta_t = beta_fn(t) if callable(beta_fn) else beta_fn
+    dS = -beta_t * S * I / n_pop
+    dI = beta_t * S * I / n_pop - gamma * I
+    dR = gamma * I
+    return [dS, dI, dR]
+
+
+def simulate_campus_sir(beta_base, mask_rate_pct, inf_days, beta_multiplier_fn=None):
+    """Run 60-day campus SIR simulation using scipy.integrate.odeint."""
+    t = np.arange(SIM_DAYS, dtype=float)
+    gamma = 1.0 / max(inf_days, 1.0)
+    # Masks reduce effective transmission by up to 65% at 100% compliance
+    mask_factor = 1.0 - 0.65 * (mask_rate_pct / 100.0)
+    beta_eff = beta_base * mask_factor
+
+    def beta_schedule(day):
+        mult = beta_multiplier_fn(day) if beta_multiplier_fn is not None else 1.0
+        return beta_eff * mult
+
+    y0 = [POPULATION - INITIAL_INFECTED, INITIAL_INFECTED, 0.0]
+    sol = odeint(_sir_ode, y0, t, args=(beta_schedule, gamma, POPULATION))
+    S, I, R = sol[:, 0], sol[:, 1], sol[:, 2]
+    r_eff = beta_eff / gamma
+    return t, S, I, R, r_eff
+
+
+def apply_surveillance(I_true, detect_rate_pct, delay_days):
+    """Apply screening sensitivity and reporting delay to true active infections."""
+    rate = detect_rate_pct / 100.0
+    delay = int(round(delay_days))
+    reported = np.zeros_like(I_true)
+    if delay == 0:
+        reported = I_true * rate
+    elif delay < len(I_true):
+        reported[delay:] = I_true[:-delay] * rate
+    return reported
+
+
+# ==============================================================================
+# Shiny UI: Three-Level Navigation Bar
+# ==============================================================================
+app_ui = ui.page_navbar(
+    # --------------------------------------------------------------------------
+    # Level 1: Transmission Simulation
+    # --------------------------------------------------------------------------
+    ui.nav_panel(
+        "關卡一：傳播模擬",
+        ui.layout_sidebar(
+            ui.sidebar(
+                ui.h5("行為與疾病參數"),
+                ui.input_slider(
+                    "beta",
+                    "每日社交接觸強度 (β)",
+                    min=0.05,
+                    max=1.00,
+                    value=0.53,
+                    step=0.01,
+                ),
+                ui.input_slider(
+                    "mask_rate",
+                    "校園戴口罩比例 (%)",
+                    min=0,
+                    max=100,
+                    value=20,
+                    step=5,
+                ),
+                ui.input_slider(
+                    "inf_days",
+                    "平均傳染天數 (天)",
+                    min=2,
+                    max=14,
+                    value=8,
+                    step=1,
+                ),
+                ui.hr(),
+                ui.markdown(
+                    "**任務提示**：試著調整接觸強度與口罩比例，觀察有效再生數 $R_{\\text{eff}}$ 何時降到 `1.0` 以下！"
+                ),
+                width=310,
+            ),
+            ui.output_ui("l1_r0_banner"),
+            ui.card(
+                ui.card_header("校園 S-I-R 傳染病動力學曲線 (N = 1,000)"),
+                ui.output_plot("l1_sir_plot", height="460px"),
+            ),
+        ),
+    ),
+    # --------------------------------------------------------------------------
+    # Level 2: Surveillance Blind Spots
+    # --------------------------------------------------------------------------
+    ui.nav_panel(
+        "關卡二：監測盲區",
+        ui.layout_sidebar(
+            ui.sidebar(
+                ui.h5("監測系統靈敏度"),
+                ui.input_slider(
+                    "detect_rate",
+                    "快篩與就醫篩檢率 (%)",
+                    min=5,
+                    max=100,
+                    value=30,
+                    step=5,
+                ),
+                ui.input_slider(
+                    "delay_days",
+                    "檢驗通報延遲天數 (天)",
+                    min=0,
+                    max=14,
+                    value=5,
+                    step=1,
+                ),
+                ui.hr(),
+                ui.input_switch(
+                    "god_view",
+                    "開啟上帝視角（顯示真實感染曲線）",
+                    value=False,
+                ),
+                ui.markdown(
+                    "**思考問題**：當螢幕上只看到「醫院通報確診」時，真實世界的疫情高峰其實發生在幾天前？還有多少人沒被驗出來？"
+                ),
+                width=310,
+            ),
+            ui.output_ui("l2_summary_banner"),
+            ui.card(
+                ui.card_header("醫院通報數據 vs. 真實隱藏感染"),
+                ui.output_plot("l2_blindspot_plot", height="460px"),
+            ),
+        ),
+    ),
+    # --------------------------------------------------------------------------
+    # Level 3: Commander Challenge
+    # --------------------------------------------------------------------------
+    ui.nav_panel(
+        "關卡三：指揮官實戰",
+        ui.layout_sidebar(
+            ui.sidebar(
+                ui.h5("公衛防疫預算分配"),
+                ui.output_ui("l3_budget_status"),
+                ui.hr(),
+                ui.h6("防疫政策開關（預算上限：100 萬）"),
+                ui.input_switch(
+                    "pol_ews",
+                    "校園請假＋汙水早期預警系統（30 萬）",
+                    value=False,
+                ),
+                ui.input_switch(
+                    "pol_rat",
+                    "免費快篩試劑（40 萬）",
+                    value=False,
+                ),
+                ui.input_switch(
+                    "pol_cancel",
+                    "大型活動停辦與口罩令（50 萬）",
+                    value=False,
+                ),
+                ui.hr(),
+                ui.markdown(
+                    "**突發情資**：下週（第 14～18 天）全校將舉辦「園遊會」，若未停辦大型活動，社交接觸率將暴增至 **1.8 倍**！"
+                ),
+                width=330,
+            ),
+            ui.div(
+                ui.strong("🚨 突發事件背景："),
+                "校園已出現零星個案，下週全校園遊會即將登場。身為公衛指揮官，你只有 100 萬預算，該如何兼顧「早期預警」與「阻斷傳播」？",
+                class_="alert alert-warning mb-3",
+            ),
+            ui.output_ui("l3_kpi_row"),
+            ui.card(
+                ui.card_header("多源監測儀表板：傳統通報 vs. 早期預警"),
+                ui.output_plot("l3_commander_plot", height="430px"),
+            ),
+        ),
+    ),
+    title="🦠 校園傳染病偵探模擬器",
+    id="main_nav",
+)
+
+
+# ==============================================================================
+# Server Logic
+# ==============================================================================
+def server(input, output, session):
+    # --- Level 1 ---
+    @reactive.calc
+    def l1_sim():
+        return simulate_campus_sir(
+            beta_base=input.beta(),
+            mask_rate_pct=input.mask_rate(),
+            inf_days=input.inf_days(),
+        )
+
+    @output
+    @render.ui
+    def l1_r0_banner():
+        t, S, I, R, r_eff = l1_sim()
+        peak_i = int(round(np.max(I)))
+        peak_day = int(t[np.argmax(I)])
+        if r_eff >= 1.0:
+            return ui.div(
+                ui.strong(f"⚠️ 警告：有效再生數 R_eff = {r_eff:.2f} ≥ 1.0"),
+                f" — 每位感染者平均傳染超過 1 人，疫情正在擴散！（預估第 {peak_day} 天達到高峰，同時感染 {peak_i} 人）",
+                class_="alert alert-danger mb-3",
+            )
+        return ui.div(
+            ui.strong(f"✅ 達標：有效再生數 R_eff = {r_eff:.2f} < 1.0"),
+            f" — 傳播鏈已被有效壓制，疫情逐漸消退！（最高同時感染僅 {peak_i} 人）",
+            class_="alert alert-success mb-3",
+        )
+
+    @output
+    @render.plot
+    def l1_sir_plot():
+        t, S, I, R, r_eff = l1_sim()
+        fig, ax = plt.subplots(figsize=(8.5, 4.6), dpi=110)
+        ax.plot(t, S, label="Susceptible (S)", color="#2b7bba", linewidth=2.4)
+        ax.plot(t, I, label="Infected (I)", color="#d93829", linewidth=2.8)
+        ax.plot(t, R, label="Recovered (R)", color="#2ca02c", linewidth=2.4)
+        ax.fill_between(t, 0, I, color="#d93829", alpha=0.12)
+        ax.set_title(f"Campus SIR Epidemic Curve (Effective R = {r_eff:.2f})", fontsize=13, fontweight="bold")
+        ax.set_xlabel("Days", fontsize=11)
+        ax.set_ylabel("Number of Students", fontsize=11)
+        ax.set_xlim(0, SIM_DAYS - 1)
+        ax.set_ylim(0, POPULATION * 1.03)
+        ax.grid(True, linestyle="--", alpha=0.35)
+        ax.legend(loc="center right", frameon=True)
+        fig.tight_layout()
+        return fig
+
+    # --- Level 2 ---
+    @reactive.calc
+    def l2_sim():
+        # Fixed baseline outbreak (beta=0.48, 10% masks, 7 days infectious)
+        t, S, I_true, R, _ = simulate_campus_sir(0.48, 10, 7)
+        I_rep = apply_surveillance(I_true, input.detect_rate(), input.delay_days())
+        return t, I_true, I_rep
+
+    @output
+    @render.ui
+    def l2_summary_banner():
+        t, I_true, I_rep = l2_sim()
+        rep_peak = int(round(np.max(I_rep)))
+        rep_day = int(t[np.argmax(I_rep)])
+        true_peak = int(round(np.max(I_true)))
+        true_day = int(t[np.argmax(I_true)])
+
+        if not input.god_view():
+            return ui.div(
+                ui.strong(f"🏥 醫院通報數據：第 {rep_day} 天達到高峰（通報 {rep_peak} 人）"),
+                " — 目前未開啟上帝視角，你看到的只是冰山一角。",
+                class_="alert alert-info mb-3",
+            )
+        missed_pct = max(0.0, (1.0 - np.sum(I_rep) / max(np.sum(I_true), 1e-6)) * 100.0)
+        lag = rep_day - true_day
+        return ui.div(
+            ui.strong(f"👁️ 上帝視角揭曉：真實高峰在第 {true_day} 天（{true_peak} 人），比通報早了 {lag} 天！"),
+            f" 整個流行期約有 {missed_pct:.0f}% 的感染者處於「監測盲區」未被計入。",
+            class_="alert alert-warning mb-3",
+        )
+
+    @output
+    @render.plot
+    def l2_blindspot_plot():
+        t, I_true, I_rep = l2_sim()
+        fig, ax = plt.subplots(figsize=(8.5, 4.6), dpi=110)
+        ax.plot(t, I_rep, label="Reported Confirmed Cases", color="#1f77b4", linewidth=2.8)
+
+        if input.god_view():
+            ax.plot(
+                t,
+                I_true,
+                label="True Hidden Infections",
+                color="#d62728",
+                linestyle="--",
+                linewidth=2.5,
+            )
+            ax.fill_between(
+                t,
+                I_rep,
+                I_true,
+                where=(I_true >= I_rep),
+                color="#ff7f0e",
+                alpha=0.22,
+                label="Surveillance Blind Spot",
+            )
+            y_max = max(np.max(I_true) * 1.15, 50)
+        else:
+            y_max = max(np.max(I_rep) * 1.25, 50)
+
+        ax.set_title("Surveillance Iceberg: Reported vs. True Infections", fontsize=13, fontweight="bold")
+        ax.set_xlabel("Days", fontsize=11)
+        ax.set_ylabel("Active Cases (Students)", fontsize=11)
+        ax.set_xlim(0, SIM_DAYS - 1)
+        ax.set_ylim(0, y_max)
+        ax.grid(True, linestyle="--", alpha=0.35)
+        ax.legend(loc="upper right", frameon=True)
+        fig.tight_layout()
+        return fig
+
+    # --- Level 3 ---
+    @reactive.calc
+    def l3_state():
+        cost = (
+            (30 if input.pol_ews() else 0)
+            + (40 if input.pol_rat() else 0)
+            + (50 if input.pol_cancel() else 0)
+        )
+        over_budget = cost > 100
+
+        # If over budget, all policies become invalid!
+        ews_active = input.pol_ews() and not over_budget
+        rat_active = input.pol_rat() and not over_budget
+        cancel_active = input.pol_cancel() and not over_budget
+
+        # School fair on Days 14-18 causes 1.8x contact spike unless cancelled
+        def fair_multiplier(day):
+            if not cancel_active and 14.0 <= day <= 18.0:
+                return 1.8
+            return 1.0
+
+        # Policy effects on transmission & surveillance
+        mask_pct = 65 if cancel_active else 15
+        # Rapid tests enable earlier self-isolation (-15% beta) & higher detection
+        beta_base = 0.36 * (0.85 if rat_active else 1.0)
+        detect_pct = 65 if rat_active else 25
+        delay_days = 2 if rat_active else 6
+
+        t, S, I_true, R, _ = simulate_campus_sir(
+            beta_base=beta_base,
+            mask_rate_pct=mask_pct,
+            inf_days=7,
+            beta_multiplier_fn=fair_multiplier,
+        )
+        I_hosp = apply_surveillance(I_true, detect_pct, delay_days)
+
+        # Early warning indicator (wastewater + absenteeism): leads true peak by ~3 days
+        # Represented as a normalized early-warning signal scaled to infection magnitude
+        ews_signal = np.zeros_like(I_true)
+        if ews_active:
+            lead = 3
+            ews_signal[:-lead] = I_true[lead:] * 0.85
+            ews_signal[-lead:] = I_true[-1] * 0.85
+
+        return {
+            "cost": cost,
+            "over_budget": over_budget,
+            "ews_active": ews_active,
+            "rat_active": rat_active,
+            "cancel_active": cancel_active,
+            "t": t,
+            "I_true": I_true,
+            "I_hosp": I_hosp,
+            "ews_signal": ews_signal,
+            "total_infected": POPULATION - S[-1],
+        }
+
+    @output
+    @render.ui
+    def l3_budget_status():
+        st = l3_state()
+        cost = st["cost"]
+        if st["over_budget"]:
+            return ui.div(
+                ui.strong(f"❌ 預算超支：{cost} 萬 / 100 萬"),
+                ui.br(),
+                "已超過預算上限！所有政策已失效（退回無政策介入情境），請取消部分項目。",
+                class_="alert alert-danger mb-2",
+            )
+        return ui.div(
+            ui.strong(f"💰 目前花費：{cost} 萬 / 100 萬"),
+            ui.br(),
+            f"剩餘可用預算：{100 - cost} 萬",
+            class_="alert alert-success mb-2" if cost > 0 else "alert alert-secondary mb-2",
+        )
+
+    @output
+    @render.ui
+    def l3_kpi_row():
+        st = l3_state()
+        peak_i = int(round(np.max(st["I_true"])))
+        cum_pct = st["total_infected"] / POPULATION * 100.0
+        ews_text = "已啟用（提前 3 天預警）" if st["ews_active"] else "未啟用"
+        return ui.layout_columns(
+            ui.value_box("真實感染高峰", f"{peak_i} 人", theme="danger" if peak_i > 150 else "primary"),
+            ui.value_box("累計全校感染率", f"{cum_pct:.1f}%", theme="warning" if cum_pct > 40 else "success"),
+            ui.value_box("早期預警系統", ews_text, theme="info" if st["ews_active"] else "secondary"),
+        )
+
+    @output
+    @render.plot
+    def l3_commander_plot():
+        st = l3_state()
+        t = st["t"]
+        fig, ax = plt.subplots(figsize=(8.5, 4.3), dpi=110)
+
+        # Highlight School Fair window
+        ax.axvspan(14, 18, color="#ffd700", alpha=0.22, label="School Fair Window (Day 14-18)")
+
+        ax.plot(
+            t,
+            st["I_true"],
+            label="True Infections (Reference)",
+            color="#666666",
+            linestyle=":",
+            linewidth=2.0,
+        )
+        ax.plot(
+            t,
+            st["I_hosp"],
+            label="Hospital Confirmed (Delayed)",
+            color="#1f77b4",
+            linewidth=2.6,
+        )
+
+        if st["ews_active"]:
+            ax.plot(
+                t,
+                st["ews_signal"],
+                label="Early Warning (Wastewater & Absence)",
+                color="#9467bd",
+                linewidth=2.6,
+            )
+
+        y_max = max(np.max(st["I_true"]) * 1.18, 60)
+        ax.set_title("Multi-Source Surveillance & Policy Impact", fontsize=13, fontweight="bold")
+        ax.set_xlabel("Days", fontsize=11)
+        ax.set_ylabel("Signal / Active Cases", fontsize=11)
+        ax.set_xlim(0, SIM_DAYS - 1)
+        ax.set_ylim(0, y_max)
+        ax.grid(True, linestyle="--", alpha=0.35)
+        ax.legend(loc="upper right", frameon=True, fontsize=9.5)
+        fig.tight_layout()
+        return fig
+
+
+app = App(app_ui, server)
+```

@@ -431,6 +431,7 @@ ci_upper <- exp(ci_upper_log)
 cat("Relative Risk (RR):", round(RR, 2), "\n")
 cat("95% CI: [", round(ci_lower, 2), ",", round(ci_upper, 2), "]\n")
 ```
+
 :::
 
 :::
