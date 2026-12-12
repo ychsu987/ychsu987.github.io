@@ -29,4 +29,4 @@ By the end of this session, you will be able to:
 3. **Diagnostics** — check whether the line’s assumptions look reasonable  
 
 
-{{< include /_content/modules/methods/lr.qmd >}}
+{{< include /_content/stats/lr-ehr.qmd >}}

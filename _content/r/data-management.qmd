@@ -1,0 +1,201 @@
+## Synthea COVID-19 EHR
+
+
+::: {.columns}
+
+::: {.column width="62%"}
+
+- Data Source **Synthea Open-Source Synthetic EHR Relational Dataset** 
+
+- Data Generation methods: 
+  - Researchers simulate the open-source Synthea patient generator calibrated to early epidemiological surveillance.
+  - Synthetic patients are generated with realistic Massachusetts demographics and pre-existing chronic comorbidities 
+
+
+:::
+
+::: {.column width="35%"}
+
+**Data structure**
+
+```
+└── data/
+    ├── patients.csv
+    ├── encounters.csv
+    ├── conditions.csv
+    ├── observations.csv
+    └── medications.csv
+```
+
+:::
+
+:::
+
+---
+
+```{r}
+#| echo: true
+#| eval: true
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(lubridate)
+
+# Base URL for open-access Synthea 100-patient relational CSV tables
+base_url <- "../../../assets/data/BBMS7402/data/"
+
+patients     <- read.csv(paste0(base_url, "patients.csv"))
+encounters   <- read.csv(paste0(base_url, "encounters.csv"))
+conditions   <- read.csv(paste0(base_url, "conditions.csv"))
+observations <- read.csv(paste0(base_url, "observations.csv"))
+medications  <- read.csv(paste0(base_url, "medications.csv"))
+
+# Inspect table dimensions (100 patients across thousands of longitudinal clinical events)
+sapply(list(patients = patients, encounters = encounters, 
+            conditions = conditions, observations = observations), nrow)
+```
+
+## Data Architecture 
+
+Electronic Health Record (EHR) and administrative claims databases are **normalized** into separate relational tables to avoid data redundancy and handle irregular patient visit schedules.
+
+| Table Name | Primary Key | Foreign Key(s) | Granularity (1 Row = ...) | Synthea Clinical Fields |
+|:----|:---|:---|:--------------|:--------------|
+| **`patients`** | `Id` | — | One unique individual | `BIRTHDATE`, `DEATHDATE`, `GENDER`, `RACE` |
+| **`encounters`** | `Id` | `PATIENT` | One hospital admission or clinic visit | `START`, `STOP`, `ENCOUNTERCLASS`, `REASONCODE` |
+
+---
+
+- A composite primary key is a primary key formed by combining two or more columns
+
+| Table Name | Primary Key | Foreign Key(s) | Granularity (1 Row = ...) | Synthea Clinical Fields |
+|:----|:---|:---|:--------------|:--------------|
+| **`conditions`** | *(Composite)* | `ENCOUNTER`, `PATIENT` | One assigned diagnostic code per visit | `START`, `STOP`, `CODE` (SNOMED CT), `DESCRIPTION` |
+| **`observations`** | *(Composite)* | `ENCOUNTER`, `PATIENT` | One laboratory assay or vital sign | `DATE`, `CODE` (LOINC), `VALUE`, `UNITS` |
+| **`medications`** | *(Composite)* | `ENCOUNTER`, `PATIENT` | One medication order or dispensation | `START`, `STOP`, `CODE` (RxNorm), `DESCRIPTION` |
+
+## Standardized Clinical Coding Systems
+
+Real-world healthcare queries rely on standardized terminology rather than free-text names:
+
+-   **SNOMED CT / ICD-10:** Hierarchical diagnosis codes (e.g., SNOMED `44054006` = Type 2 diabetes mellitus; ICD-10 `E11.9`).
+-   **LOINC (Logical Observation Identifiers Names and Codes):** Laboratory and vital sign measurements (e.g., `4548-4` = Hemoglobin A1c; `8480-6` = Systolic Blood Pressure; `39156-5` = Body Mass Index).
+-   **RxNorm / ATC:** Medication classification (e.g., `860975` = Metformin).
+
+## Filtering on `conditions` & `observations`
+
+Because clinicians record multiple diagnoses and vital signs across visits, we filter using standardized LOINC/SNOMED codes or string matching:
+
+```{r}
+#| echo: true
+#| eval: true
+# 1. Identify all Type 2 Diabetes diagnosis records in Synthea (SNOMED 44054006)
+t2d_conditions <- conditions |>
+  filter(CODE == "44054006" | str_detect(DESCRIPTION, regex("diabetes", ignore_case = TRUE))) |>
+  mutate(dx_date = as.Date(START))
+
+head(t2d_conditions |> select(PATIENT, ENCOUNTER, dx_date, CODE, DESCRIPTION))
+```
+
+---
+
+```{r}
+#| echo: true
+#| eval: true
+
+# 2. Extract numeric BMI (LOINC 39156-5) and HbA1c (LOINC 4548-4) measurements
+clinical_labs <- observations |>
+  filter(CODE %in% c("39156-5", "4548-4")) |>
+  mutate(
+    obs_date = as.Date(DATE),
+    numeric_val = as.numeric(VALUE)
+  ) |>
+  filter(!is.na(numeric_val))
+clinical_labs |> head()
+```
+
+# Relational Joins & Cohort Construction
+
+## Merging data from different
+
+- Statistical model `lm()`, `glm()`  expects a **single rectangular design matrix** where **1 row = 1 patient** and every column represents an exposure, covariate, or outcome
+- Modern database does not design to directly for statistical model
+  - **Fragmented Clinical Domains**: No single table has the full picture
+  - **Irregular Longitudinal Schedules**: 1-to-Many Cardinality, One patient may have 1 demographic record, 15 clinic/hospital visits, 8 chronic diagnoses, and 120 lab results.
+  - **Defining Denominators & Exclusions Without Data Loss**: A patient with no rows in encounters.csv for an inpatient admission is still a valid study subject.
+- **Relational joins** bridges between normalized hospital data storage and patient-level statistical modeling
+
+## Mutating Joins
+
+
+::: {.columns}
+
+::: {.column width = "60%"}
+
+-   **`left_join(x, y, by = ...)`**: Retains **all rows** in your primary cohort table `x`, attaching matching columns from `y` (filling `NA` where no match exists). 
+-   **`inner_join(x, y, by = ...)`**: Retains **only rows** present in both `x` and `y`.
+-   **`right_join(x, y, by = ...)`**: Retains all rows in the right table `y`, attaching matching columns from `x` (filling `NA` where `x` has no match). Functionally equivalent to `left_join(y, x)`.
+-   **`full_join(x, y, by = ...)`** (Full Outer Join): Retains all rows from both `x` and `y`.
+
+
+:::
+
+::: {.column width = "37%"}
+
+![Illustration of different join methods](https://arc2r.github.io/book/images/joins.png)
+
+:::
+
+:::
+
+## Example data
+
+**Table X**: Confirmed COVID-19 patients
+```{r}
+#| echo: true
+#| Eval: true
+#| output-location: column
+
+# Table X: Confirmed COVID-19 patients
+covid_dx_tbl <- conditions |>
+  filter(CODE == "840539006") |>
+  group_by(PATIENT) |>
+  summarise(covid_date = min(as.Date(START)), 
+  .groups = "drop")
+
+covid_dx_tbl |> head(3)
+```
+
+**Table Y: Inpatient admission patients**
+```{r}
+#| echo: true
+#| Eval: true
+#| output-location: column
+inpatient_tbl <- encounters |>
+  filter(ENCOUNTERCLASS == "inpatient") |>
+  group_by(PATIENT) |>
+  summarise(
+    inpatient_visits = n(),
+    first_admit_date = min(as.Date(START)),
+    .groups = "drop"
+  )
+
+inpatient_tbl |> head(3)
+```
+
+## Ilustration of join
+
+```{r}
+#| echo: true
+#| Eval: true
+
+covid_dx_tbl |>
+  inner_join(inpatient_tbl, by = "PATIENT", relationship = "one-to-one") |> head(3)
+```
+
+## B. Filtering Joins as Reproducible Audit Trails
+
+Rather than silently dropping patients with `filter()`, use **filtering joins** to construct an explicit **STROBE / CONSORT cohort attrition flowchart**:
+
+-   **`semi_join(x, y, by = ...)`**: Keeps rows in `x` that have a match in `y` (without duplicating rows if `y` has multiple matches).
+-   **`anti_join(x, y, by = ...)`**: Keeps rows in `x` that **do not** have a match in `y`—ideal for logging and inspecting excluded patients.

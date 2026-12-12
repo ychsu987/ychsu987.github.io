@@ -16,4 +16,4 @@ format:
 - Identify different type of medical data sources
 - Understand the pros and cons of different medical data sources
 
-{{< include /_content/modules/methods/ehr.qmd >}}
+{{< include /_content/bioinformatics/ehr.qmd >}}

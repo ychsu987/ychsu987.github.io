@@ -30,6 +30,6 @@ lightbox: true
 Cover background @bg1
 :::
 
-{{< include /_content/modules/methods/network.qmd >}}
+{{< include /_content/stats/network.qmd >}}
 
 ## Refernce list

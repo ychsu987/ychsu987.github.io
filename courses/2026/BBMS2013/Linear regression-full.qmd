@@ -30,4 +30,4 @@ Terms matching
 Background image: @bg1
 :::
 
-{{< include /_content/modules/bdata/lr1.qmd >}}
+{{< include /_content/stats/lr-diagnostics.qmd >}}

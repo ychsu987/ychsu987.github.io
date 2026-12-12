@@ -23,7 +23,7 @@ Background image: @bg4
 
 
 
-{{< include /_content/modules/bdata/intro-to-epi.qmd >}}
+{{< include /_content/epi/intro-epi.qmd >}}
 
 
 ## Wrap-up

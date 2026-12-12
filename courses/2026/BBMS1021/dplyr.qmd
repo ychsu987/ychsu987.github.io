@@ -30,6 +30,6 @@ These lecture slides are partially adapted and inspired from
 
 :::
 
-{{< include /_content/modules/bdata/dplyr.qmd >}}
+{{< include /_content/r/dplyr.qmd >}}
 
 ## Bibliography notes

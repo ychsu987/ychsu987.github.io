@@ -24,7 +24,7 @@ format:
 Background image: @bg1
 :::
 
-{{< include /_content/modules/application/enrichment.qmd >}}
+{{< include /_content/bioinformatics/enrichment.qmd >}}
 
 ## Wrap Up 
 

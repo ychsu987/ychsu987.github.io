@@ -24,11 +24,16 @@ ychsu987.github.io/
 │   ├── js/                   # print-chalkboard-all.js (captures on-slide + whiteboard ink)
 │   ├── images/               # shared figures (prefer this for 2026+ lectures)
 │   └── data/                 # CSVs used in live / knitr chunks
-├── _content/modules/         # reusable slide bodies (no YAML)
-│   ├── bdata/                # R / tidyverse / epi
-│   ├── methods/              # ODE, LR, EHR
-│   ├── application/          # enrichment, RStudio
-│   └── case/                 # ADT case material
+├── _content/                 # reusable slide bodies (no YAML; see _content/INDEX.md)
+│   ├── r/                    # R, tidyverse, ggplot2, RStudio, real-example
+│   ├── python/               # Python fundamentals, data structures, pandas, matplotlib
+│   ├── epi/                  # epidemiology & workshop
+│   ├── stats/                # regression, DOE, ITS, ODE, network science
+│   ├── bioinformatics/       # enrichment, EHR, ADT case
+│   ├── shared/               # cross-course AI guide & recommendations
+│   ├── tutorials/            # BBMS1021 & SBMS7202 tutorial bodies
+│   ├── revisions/            # exam revision slides
+│   └── talks/                # invited talk bodies
 ├── courses/
 │   ├── 2026/_metadata.yml    # shared author, lightbox, slide-number, smaller, chalkboard
 │   └── {YEAR}/{CODE}/        # one folder per offering
@@ -108,11 +113,11 @@ format:
 ## About me {.smaller}
 ...
 
-{{< include /_content/modules/bdata/reco.qmd >}}
-{{< include /_content/modules/bdata/introR.qmd >}}
+{{< include /_content/shared/recommendations.qmd >}}
+{{< include /_content/r/intro-r.qmd >}}
 ```
 
-### Shared modules (`_content/modules/`)
+### Shared modules (`_content/`)
 
 - No YAML front matter
 - No nested includes
@@ -145,7 +150,7 @@ node scripts/optimize_images.mjs path/to/cover.png --cover --apply
 - `#` = section, `##` = slide; dense slides: `## Title {.smaller}`
 - Hide worked answers on blank slides: `:::{.hide}` plus `student_view.css` in the theme
 - Website `-full.qmd` (solutions) usually **omits** `student_view.css` so answers are visible
-- BBMS1021 website tutorials: `_content/modules/tutorials/bbms1021/` included from `courses/2026/BBMS1021/tutorial_N.qmd` (`live-html` + `tutorial_student.css` so `::: {.hide}` is invisible). Tutorial 1 includes `t1.qmd` and `t1-1.qmd`. Do not glob `-full` files in listings. RStudio packs (`{r}` worksheet / teacher notes) come from `scripts/pack_tutorials.py` (works for any `courses/{YEAR}/{CODE}/` tutorial wrappers).
+- BBMS1021 website tutorials: `_content/tutorials/bbms1021/` included from `courses/2026/BBMS1021/tutorial_N.qmd` (`live-html` + `tutorial_student.css` so `::: {.hide}` is invisible). Tutorial 1 includes `t1.qmd` and `t1-1.qmd`. Do not glob `-full` files in listings. RStudio packs (`{r}` worksheet / teacher notes) come from `scripts/pack_tutorials.py` (works for any `courses/{YEAR}/{CODE}/` tutorial wrappers).
 
 - Author: `Yu Cheng Hsu` (tutorials may use a teaching-team line)
 - Put **Intended learning outcomes** near the start

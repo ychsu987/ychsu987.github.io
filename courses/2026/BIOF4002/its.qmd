@@ -16,4 +16,4 @@ format:
 - Perform Interrupted Time Series Analysis
 - Interpret the results of Interrupted Time Series Analysis
 
-{{< include /_content/modules/methods/its.qmd >}}
+{{< include /_content/stats/its.qmd >}}

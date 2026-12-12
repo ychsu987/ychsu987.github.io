@@ -23,7 +23,7 @@ Human-facing author / maintenance guide: [README.md](../../../README.md) at the 
 | Hub pages | `about.qmd`, `cc.qmd`, `quant.qmd`, `programming.qmd`, `hybridPBL.qmd` | Course index pages with listings |
 | Course content | `courses/{YEAR}/{COURSE_CODE}/` | Lectures, tutorials, assets |
 | Shared assets | `assets/css/`, `assets/images/` | Site-wide styles and images |
-| Content modules | `_content/modules/` | Reusable lecture and tutorial bodies |
+| Content modules | `_content/` | Reusable lecture and tutorial bodies (see `_content/INDEX.md`) |
 | Extensions | `_extensions/` | Quarto Live (`r-wasm/live`) for in-browser R |
 | Frozen output | `_freeze/` | Cached execution results (`freeze: auto`) |
 | Build output | `_site/` | Rendered site (gitignored) |
@@ -61,7 +61,7 @@ Sketches are student-facing versions with chalkboard annotations pre-loaded.
 
 - **BIOF2014 style**: `html` format with `toc: true`, `html-math-method: katex`, `student_view.css`. Wrap solutions in `:::{.hide}` blocks.
 - **BBMS1021 style**: `live-html` format with `{webr}` code chunks for interactive R.
-- Shared tutorial body lives in `_content/modules/tutorials/bbms1021/`. `courses/2026/BBMS1021/tutorial_N.qmd` is the published `live-html` student skin (`tutorial_student.css`). Tutorial 1 includes `t1.qmd` and `t1-1.qmd`. Generate RStudio `{r}` worksheets and teacher notes with `python scripts/pack_tutorials.py` (any `courses/{YEAR}/{CODE}/` tutorial wrappers). List only the student files on `programming.qmd` (no glob).
+- Shared tutorial body lives in `_content/tutorials/bbms1021/`. `courses/2026/BBMS1021/tutorial_N.qmd` is the published `live-html` student skin (`tutorial_student.css`). Tutorial 1 includes `t1.qmd` and `t1-1.qmd`. Generate RStudio `{r}` worksheets and teacher notes with `python scripts/pack_tutorials.py` (any `courses/{YEAR}/{CODE}/` tutorial wrappers). List only the student files on `programming.qmd` (no glob).
 - Add to the appropriate listing in the hub page.
 
 ### Update navigation
@@ -115,7 +115,7 @@ Only publish when the user explicitly asks. The `main` branch holds source; `gh-
 
 ### Student copies (`-full` / `-worksheet`)
 
-Website lectures keep `{{< include /_content/modules/... >}}`. To give students a standalone `.qmd`, flatten from the repo root:
+Website lectures keep `{{< include /_content/... >}}`. To give students a standalone `.qmd`, flatten from the repo root:
 
 ```bash
 python scripts/flatten_qmd.py courses/2026/SBMS7202/introR.qmd --mode full

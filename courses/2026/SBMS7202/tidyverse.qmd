@@ -50,9 +50,9 @@ We **DO NOT** expect you to Memorize every function in `ggplot2` or `dplyr`
 
 ![https://forms.cloud.microsoft/r/N29JZEAxFS](/assets/images/IntroR/qr_code.webp){width=50%}
 
-{{< include /_content/modules/bdata/package.qmd >}}
+{{< include /_content/r/packages.qmd >}}
 
-{{< include /_content/modules/bdata/dplyr.qmd >}}
+{{< include /_content/r/dplyr.qmd >}}
 
 ## Checkpoint — three verbs for today
 
@@ -64,6 +64,6 @@ If you remember only three `dplyr` moves after the wrangling block, make them:
 
 Then we switch to **ggplot2** and build plots layer by layer.
 
-{{< include /_content/modules/bdata/ggplot2.qmd >}}
+{{< include /_content/r/ggplot2.qmd >}}
 
 

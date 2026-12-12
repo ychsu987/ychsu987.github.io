@@ -20,7 +20,7 @@ format:
 Background image: @bg1
 :::
 
-{{< include /_content/modules/bdata/python-fundamental.qmd >}}
+{{< include /_content/python/fundamentals.qmd >}}
 
 
 ## Bibliography Notes

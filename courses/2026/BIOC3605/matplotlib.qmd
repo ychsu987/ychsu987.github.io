@@ -21,7 +21,7 @@ format:
 Background image: @bg1
 :::
 
-{{< include /_content/modules/bdata/python-plot.qmd >}}
+{{< include /_content/python/matplotlib.qmd >}}
 
 
 ## Bibliography Notes

@@ -28,7 +28,7 @@ engine: knitr
 
 :::
 
-{{< include /_content/modules/bdata/real-example.qmd >}}
+{{< include /_content/r/real-example.qmd >}}
 
 ## Reading list
 

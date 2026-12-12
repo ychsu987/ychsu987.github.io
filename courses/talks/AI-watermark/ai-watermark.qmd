@@ -20,4 +20,4 @@ lightbox: true
 ---
 
 
-{{< include /_content/modules/talk/AI-watermark.qmd >}}
+{{< include /_content/talks/ai-watermark.qmd >}}

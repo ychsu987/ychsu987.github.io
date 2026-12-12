@@ -19,7 +19,7 @@ format:
 Background image: @bg1
 :::
 
-{{< include /_content/modules/bdata/python-ds.qmd >}}
+{{< include /_content/python/data-structures.qmd >}}
 
 
 ## Bibliography Notes

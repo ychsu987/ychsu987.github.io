@@ -23,6 +23,6 @@ Background image: @bg1
 
 :::
 
-{{< include /_content/modules/bdata/file.qmd >}}
+{{< include /_content/r/file-structure.qmd >}}
 
 ## 

@@ -14,3 +14,5 @@
 # OS metadata (Finder / Windows Explorer)
 .DS_Store
 Thumbs.db
+
+/assets

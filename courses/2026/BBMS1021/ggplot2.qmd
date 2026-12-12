@@ -66,11 +66,11 @@ Competency you need to develop:
 
 # Installing packages
 
-{{< include /_content/modules/bdata/package.qmd >}}
+{{< include /_content/r/packages.qmd >}}
 
 # ggplot2
 
-{{< include /_content/modules/bdata/ggplot2.qmd >}}
+{{< include /_content/r/ggplot2.qmd >}}
 
 ## Bibliography notes
 

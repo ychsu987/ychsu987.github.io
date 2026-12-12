@@ -22,4 +22,4 @@ Background image: @bg5
 
 :::
 
-{{< include /_content/modules/bdata/ai-guide.qmd >}}
+{{< include /_content/shared/ai-guide.qmd >}}

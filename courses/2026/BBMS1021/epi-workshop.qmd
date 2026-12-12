@@ -23,6 +23,6 @@ Background image: @bg5
 
 :::
 
-{{< include /_content/modules/bdata/epi_workshop.qmd >}}
+{{< include /_content/epi/epi-workshop.qmd >}}
 
 ## Bibliography notes

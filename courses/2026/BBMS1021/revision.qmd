@@ -12,6 +12,6 @@ format:
     reference-location: margin
 ---
 
-{{< include /_content/modules/revision/bbms1021_exam_revision_slides.qmd >}}
+{{< include /_content/revisions/bbms1021-exam.qmd >}}
 
 

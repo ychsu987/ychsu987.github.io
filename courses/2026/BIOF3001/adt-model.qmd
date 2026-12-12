@@ -21,9 +21,9 @@ Background image: @bg
 
 :::
 
-{{< include /_content/modules/case/adt.qmd >}}
+{{< include /_content/bioinformatics/adt-case.qmd >}}
 
-{{< include /_content/modules/methods/ode.qmd >}}
+{{< include /_content/stats/ode.qmd >}}
 
 
 ## Bibliography notes

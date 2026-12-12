@@ -15,4 +15,4 @@ eval: false
 lightbox: true
 ---
 
-{{< include /_content/modules/tutorials/bbms1021/t2.qmd >}}
+{{< include /_content/tutorials/bbms1021/legacy-2025/t2.qmd >}}

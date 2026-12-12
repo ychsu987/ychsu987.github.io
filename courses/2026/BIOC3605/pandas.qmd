@@ -22,7 +22,7 @@ format:
 Background image: @bg1
 :::
 
-{{< include /_content/modules/bdata/python-pd.qmd >}}
+{{< include /_content/python/pandas.qmd >}}
 
 
 ## Bibliography Notes

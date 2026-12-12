@@ -16,9 +16,9 @@ format:
 - Identify different type of medical data sources
 - Understand the pros and cons of different medical data sources
 
-{{< include /_content/modules/methods/doe.qmd >}}
+{{< include /_content/stats/doe.qmd >}}
 
 # Workshop
 
-{{< include /_content/modules/bdata/epi_workshop.qmd >}}
+{{< include /_content/epi/epi-workshop.qmd >}}
 

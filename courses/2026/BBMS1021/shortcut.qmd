@@ -22,4 +22,4 @@ Background image: @bg5
 
 :::
 
-{{< include /_content/modules/application/r-studio.qmd >}}
+{{< include /_content/r/rstudio-shortcuts.qmd >}}
