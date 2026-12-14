@@ -126,6 +126,11 @@ ul.task-list li input[type="checkbox"] {
     }
   })
   </script>
+<script>
+if (/print-pdf|view=print/i.test(window.location.search)) {
+  window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+}
+</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -204,6 +209,21 @@ window.Quarto = {
         <li>
     <a class="dropdown-item" href="./programming.html">
  <span class="dropdown-text">Scientific computing</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-teaching" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Teaching</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-teaching">    
+        <li>
+    <a class="dropdown-item" href="./teaching/plague-sim.html">
+ <span class="dropdown-text">Epidemic Simulator (Shinylive)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./teaching/plague-briefing.html">
+ <span class="dropdown-text">Classroom Briefing (RevealJS)</span></a>
   </li>  
     </ul>
   </li>
@@ -310,6 +330,23 @@ window.Quarto = {
 </section>
 
 </main> <!-- /main -->
+<script>
+(function () {
+  document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+    var vSecs = hSec.querySelectorAll(":scope > section");
+    if (vSecs.length > 0) {
+      vSecs.forEach(function (vSec, v) {
+        vSec.setAttribute("data-chalk-h", String(h));
+        vSec.setAttribute("data-chalk-v", String(v));
+      });
+    } else {
+      hSec.setAttribute("data-chalk-h", String(h));
+      hSec.setAttribute("data-chalk-v", "0");
+    }
+  });
+})();
+</script>
+<script src="./assets/js/print-chalkboard-all.js"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

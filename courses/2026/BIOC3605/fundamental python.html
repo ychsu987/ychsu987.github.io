@@ -12,7 +12,7 @@
 <link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.7.32">
 
-  <meta name="author" content="Dr.&nbsp;Yu Cheng Hsu">
+  <meta name="author" content="Yu Cheng Hsu">
   <title>Yu Cheng Hsu – Python</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -212,19 +212,24 @@
       margin-right: 0; 
     }
   </style>
+  <script>
+  if (/print-pdf|view=print/i.test(window.location.search)) {
+    window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+  }
+  </script>
 </head>
 <body class="quarto-light">
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-background="/assets/images/python/background-1.jpg" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
+<section id="title-slide" data-background="/assets/images/python/background-1.webp" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
   <h1 class="title">Python</h1>
   <p class="subtitle">Fundamental python skills</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Dr.&nbsp;Yu Cheng Hsu 
+Yu Cheng Hsu 
 </div>
 </div>
 </div>
@@ -262,7 +267,7 @@ Dr.&nbsp;Yu Cheng Hsu
 <li>Use code formatting for special terms and examples, such as <code>This</code> or <strong><code>This is code</code></strong>.</li>
 </ul>
 <p><strong>Actionable code</strong></p>
-<div id="be66e5bf" class="cell" data-execution_count="1">
+<div id="10b109e4" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a></a><span class="co"># This is a code chunk</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p><strong>Demonstration-only code chunk</strong></p>
@@ -291,7 +296,7 @@ Dr.&nbsp;Yu Cheng Hsu
 </section>
 <section id="variables" class="slide level2">
 <h2>Variables</h2>
-<div id="abd2bd2c" class="cell" data-execution_count="2">
+<div id="ad9a6305" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a></a><span class="co"># The '#' symbol is a comment. Python ignores it. We use it to leave notes.</span></span>
 <span id="cb3-2"><a></a><span class="co"># Let's store a short snippet of a target gene:</span></span>
 <span id="cb3-3"><a></a>target_gene_1 <span class="op">=</span> <span class="st">"ATGCGTAACGTTAGCGCC"</span></span>
@@ -364,7 +369,7 @@ Dr.&nbsp;Yu Cheng Hsu
 <li>Each PCR cycle will double the copy amounts.</li>
 <li><code>final_copies</code> calculates the final copies after <code>pcr_cycles</code>.</li>
 </ul>
-<div id="15b16ab1" class="cell" data-execution_count="3">
+<div id="ee0cdd4f" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a></a><span class="co"># Simulating a PCR reaction</span></span>
 <span id="cb5-2"><a></a>starting_templates <span class="op">=</span> <span class="dv">5</span></span>
 <span id="cb5-3"><a></a>pcr_cycles <span class="op">=</span> <span class="dv">30</span></span>
@@ -388,7 +393,7 @@ Final copies after 30 cycles: 5368709120</code></pre>
 <li><code>elif</code> (Else If): Checks this only if the previous <code>if</code> or <code>elif</code> rule was False. You can have as many of these as you want.</li>
 <li><code>else</code>: The garbage bin. If absolutely every rule above it was False, the <code>else</code> block runs.</li>
 </ul>
-<div id="93964108" class="cell" data-execution_count="4">
+<div id="060006cd" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb7" data-code-line-numbers="|1|3,4|5,6|7,8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a></a>read_depth <span class="op">=</span> <span class="dv">45</span></span>
 <span id="cb7-2"><a></a><span class="co"># The colon (:) tells Python the rule is finished, and the action is starting.</span></span>
 <span id="cb7-3"><a></a><span class="cf">if</span> read_depth <span class="op">&gt;=</span> <span class="dv">30</span>:</span>
@@ -410,7 +415,7 @@ Final copies after 30 cycles: 5368709120</code></pre>
 <li>Each PCR cycle will double the copy amounts.</li>
 <li><code>final_copies</code> calculates the final copies after <code>pcr_cycles</code>.</li>
 </ul>
-<div id="a385394e" class="cell" data-execution_count="5">
+<div id="f6b1bd7f" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a></a><span class="co">## Continue on previous PCR example</span></span>
 <span id="cb9-2"><a></a></span>
 <span id="cb9-3"><a></a><span class="co"># We need BOTH conditions to be true to proceed to sequencing.</span></span>
@@ -432,7 +437,7 @@ Final copies after 30 cycles: 5368709120</code></pre>
 <p>A function is a predefined block of code designed to perform a specific task.</p>
 <p><code>function_name(input_1, input_2, ...)</code></p>
 <p>For example, <code>print()</code> is a function to print out strings and values. Here we introduce another function, <code>len()</code>, to inspect how long a string is.</p>
-<div id="0bbc018e" class="cell" data-execution_count="6">
+<div id="a9b6a8c1" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a></a><span class="co"># Calculate the length of the target gene</span></span>
 <span id="cb11-2"><a></a>seq_1_length <span class="op">=</span> <span class="bu">len</span>(target_gene_1)</span>
 <span id="cb11-3"><a></a>seq_2_length <span class="op">=</span> <span class="bu">len</span>(target_gene_2)</span>
@@ -451,7 +456,7 @@ Total base pairs (Seq 2): 18</code></pre>
 <p>Variables have special actions they can perform, called methods.</p>
 <p>Methods are associated with specific data types. You use a method by typing <code>Variable.Method(INPUTS)</code>.</p>
 <p>We can ask our DNA sequence to count specific motifs or bases using <code>.count()</code>.</p>
-<div id="a6bfc38f" class="cell" data-execution_count="7">
+<div id="680195b8" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a></a><span class="co"># Count the number of Adenine bases in our sequence from Step 1</span></span>
 <span id="cb13-2"><a></a>a_count <span class="op">=</span> target_gene_1.count(<span class="st">"A"</span>)</span>
 <span id="cb13-3"><a></a><span class="bu">print</span>(<span class="st">"Number of A bases:"</span>, a_count)</span>
@@ -468,7 +473,7 @@ Number of CpG sites: 3</code></pre>
 <section id="exercise-calculating-gc-content" class="slide level2">
 <h2>Exercise: Calculating GC-Content</h2>
 <p>GC-content is crucial for determining the melting temperature of PCR primers (G-C base pairs form 3 hydrogen bonds, but A-T forms 2). Let’s calculate it using basic Python math.</p>
-<div id="b228272e" class="cell" data-execution_count="8">
+<div id="508d387d" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a></a><span class="co"># 1. Count the Gs and Cs</span></span>
 <span id="cb15-2"><a></a>g_count <span class="op">=</span> target_gene_1.count(<span class="st">"G"</span>)</span>
 <span id="cb15-3"><a></a>c_count <span class="op">=</span> target_gene_1.count(<span class="st">"C"</span>)</span>
@@ -489,7 +494,7 @@ Number of CpG sites: 3</code></pre>
 <div class="column">
 <p>When DNA is transcribed to mRNA, Thymine (T) is replaced by Uracil (U). We can simulate this biological process instantly with the <code>.replace()</code> method.</p>
 </div><div class="column">
-<div id="a2787789" class="cell" data-execution_count="9">
+<div id="06824cd9" class="cell" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a></a><span class="co"># Transcribe the DNA to RNA by replacing T with U</span></span>
 <span id="cb17-2"><a></a>mrna_sequence <span class="op">=</span> target_gene_1.replace(<span class="st">"T"</span>, <span class="st">"U"</span>)</span>
 <span id="cb17-3"><a></a></span>
@@ -509,7 +514,7 @@ Transcribed mRNA: AUGCGUAACGUUAGCGCC</code></pre>
 <p>Python is <strong>0-indexed</strong>, meaning it starts counting at <code>0</code>, not <code>1</code>. To extract specific bases (like a start codon), we use square brackets <code>[]</code> to “slice” the string.</p>
 <p>The format is <code>[start:stop]</code>, but Python grabs everything up to, but <strong>NOT including</strong>, the stop number.</p>
 </div><div class="column">
-<div id="d5d72d65" class="cell" data-execution_count="10">
+<div id="c1fa0360" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a></a><span class="co"># Extract the very first base (index 0)</span></span>
 <span id="cb19-2"><a></a>first_base <span class="op">=</span> target_gene_1[<span class="dv">0</span>]</span>
 <span id="cb19-3"><a></a><span class="bu">print</span>(<span class="st">"First base:"</span>, first_base)</span>
@@ -549,7 +554,7 @@ Last codon: GCC</code></pre>
 <div class="columns">
 <div class="column">
 <p><strong>Without a function</strong></p>
-<div id="31914f0f" class="cell" data-execution_count="11">
+<div id="e86440d7" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a></a>g_count <span class="op">=</span> target_gene_1.count(<span class="st">"G"</span>)</span>
 <span id="cb21-2"><a></a>c_count <span class="op">=</span> target_gene_1.count(<span class="st">"C"</span>)</span>
 <span id="cb21-3"><a></a></span>
@@ -577,7 +582,7 @@ Last codon: GCC</code></pre>
 <div class="columns">
 <div class="column">
 <p><strong>With a function</strong></p>
-<div id="743793b4" class="cell" data-execution_count="12">
+<div id="65268a3a" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb22" data-code-line-numbers="|2|3-11|12,13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a></a><span class="co"># 1. Define the name and give the input a placeholder </span></span>
 <span id="cb22-2"><a></a><span class="kw">def</span> calculate_gc(dna_seq):</span>
 <span id="cb22-3"><a></a></span>
@@ -607,7 +612,7 @@ Last codon: GCC</code></pre>
 <div class="columns">
 <div class="column">
 <p><strong>Apply the function</strong></p>
-<div id="02fc8f53" class="cell" data-execution_count="13">
+<div id="94b8da93" class="cell" data-execution_count="13">
 <div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a></a>brca1_gc <span class="op">=</span> calculate_gc(<span class="st">"ATGCATGCATGCGCGCGC"</span>)</span>
 <span id="cb23-2"><a></a></span>
 <span id="cb23-3"><a></a><span class="bu">print</span>(<span class="st">"Target GC:"</span>, calculate_gc(<span class="st">"ATGCGTAACGTTAG"</span>))</span>
@@ -874,6 +879,23 @@ Seurat, Georges. 1883. <em>A Summer Landscape</em>. Oil on wood. National Galler
         ]
       });
     </script>
+    <script>
+    (function () {
+      document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+        var vSecs = hSec.querySelectorAll(":scope > section");
+        if (vSecs.length > 0) {
+          vSecs.forEach(function (vSec, v) {
+            vSec.setAttribute("data-chalk-h", String(h));
+            vSec.setAttribute("data-chalk-v", String(v));
+          });
+        } else {
+          hSec.setAttribute("data-chalk-h", String(h));
+          hSec.setAttribute("data-chalk-v", "0");
+        }
+      });
+    })();
+    </script>
+    <script src="../../../assets/js/print-chalkboard-all.js"></script>
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")

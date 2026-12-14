@@ -12,7 +12,7 @@
 <link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.7.32">
 
-  <meta name="author" content="Dr.&nbsp;Yu Cheng Hsu">
+  <meta name="author" content="Yu Cheng Hsu">
   <title>Yu Cheng Hsu – Introduction to R</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -212,6 +212,11 @@
       margin-right: 0; 
     }
   </style>
+  <script>
+  if (/print-pdf|view=print/i.test(window.location.search)) {
+    window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+  }
+  </script>
   <script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
   <script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
   <link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
@@ -220,14 +225,14 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-background="/assets/images/ggplot2/background-1.jpg" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
+<section id="title-slide" data-background="/assets/images/ggplot2/background-1.webp" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
   <h1 class="title">Introduction to R</h1>
   <p class="subtitle">Data visualization in ggplot2</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Dr.&nbsp;Yu Cheng Hsu 
+Yu Cheng Hsu 
 </div>
 </div>
 </div>
@@ -442,7 +447,7 @@ Dr.&nbsp;Yu Cheng Hsu
 </div><div class="column">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/ggplot2/layer.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Layer features of ggplot2"><img data-src="../../..\assets/images/ggplot2/layer.png" alt="Layer features of ggplot2"></a></p>
+<p><a href="../../..\assets/images/ggplot2/layer.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Layer features of ggplot2"><img data-src="../../..\assets/images/ggplot2/layer.webp" alt="Layer features of ggplot2"></a></p>
 <figcaption>Layer features of ggplot2</figcaption>
 </figure>
 </div>
@@ -776,7 +781,7 @@ Wickham, Hadley. 2010. <span>“A Layered Grammar of Graphics.”</span> <em>Jou
 'autoAnimateUnmatched': true,
 'jumpToSlide': true,
 'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
-'chalkboard': {"buttons":true},
+'chalkboard': {"buttons":true,"theme":"whiteboard","src":"None"},
 'smaller': true,
  
         // Display controls in the bottom right corner
@@ -956,6 +961,23 @@ Wickham, Hadley. 2010. <span>“A Layered Grammar of Graphics.”</span> <em>Jou
         ]
       });
     </script>
+    <script>
+    (function () {
+      document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+        var vSecs = hSec.querySelectorAll(":scope > section");
+        if (vSecs.length > 0) {
+          vSecs.forEach(function (vSec, v) {
+            vSec.setAttribute("data-chalk-h", String(h));
+            vSec.setAttribute("data-chalk-v", String(v));
+          });
+        } else {
+          hSec.setAttribute("data-chalk-h", String(h));
+          hSec.setAttribute("data-chalk-v", "0");
+        }
+      });
+    })();
+    </script>
+    <script src="../../../assets/js/print-chalkboard-all.js"></script>
     
 
     <script>

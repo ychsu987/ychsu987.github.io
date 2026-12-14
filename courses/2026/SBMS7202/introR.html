@@ -192,12 +192,17 @@
       margin-right: 0; 
     }
   </style>
+  <script>
+  if (/print-pdf|view=print/i.test(window.location.search)) {
+    window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+  }
+  </script>
 </head>
 <body class="quarto-light">
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-background="/assets/images/IntroR/background-1.png" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
+<section id="title-slide" data-background="/assets/images/IntroR/background-1.webp" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
   <h1 class="title">Introduction to R</h1>
   <p class="subtitle">Ecosystem, Variables, and Operations</p>
 
@@ -227,7 +232,7 @@ Yu Cheng Hsu
 </ul>
 
 <aside><div>
-<p>Background image: <span class="citation" data-cites="bg">@bg</span></p>
+<p>Background image: <span class="citation" data-cites="bg">(<a href="" role="doc-biblioref" onclick="return false;"><strong>bg?</strong></a>)</span></p>
 </div></aside></section>
 <section id="ai-policy" class="slide level2 smaller">
 <h2>AI-policy</h2>
@@ -245,7 +250,7 @@ Yu Cheng Hsu
 </ul>
 </section>
 <section>
-<section id="r-ecosystem" class="title-slide slide level1 center" data-background-image="../../../assets/images/reco/background-2.png" data-background-position="right" data-background-opacity="0.8" data-background-size="40% 100%" data-text-align="left">
+<section id="r-ecosystem" class="title-slide slide level1 center" data-background-image="../../../assets/images/reco/background-2.webp" data-background-position="right" data-background-opacity="0.8" data-background-size="40% 100%" data-text-align="left">
 <h1>R ecosystem</h1>
 
 </section>
@@ -823,7 +828,7 @@ Yu Cheng Hsu
 <span id="cb94-4"><a></a>mark6</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div><div class="column">
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 27 15 42  1 12 16</code></pre>
+<pre><code>[1] 26 14 22  2  5 39</code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb96"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a></a><span class="fu">typeof</span>(mark6)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -839,7 +844,7 @@ Yu Cheng Hsu
 <span id="cb98-2"><a></a>new_vector <span class="ot">&lt;-</span> <span class="fu">c</span>(series,mark6,<span class="fu">rep</span>(<span class="dv">50</span>,<span class="dv">3</span>))</span>
 <span id="cb98-3"><a></a>new_vector</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code> [1]  1  2  3  4  5  6  7  8  9 10 11 12 27 15 42  1 12 16 50 50 50</code></pre>
+<pre><code> [1]  1  2  3  4  5  6  7  8  9 10 11 12 26 14 22  2  5 39 50 50 50</code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb100"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb100-1"><a></a><span class="fu">typeof</span>(new_vector)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -1683,6 +1688,23 @@ $Name
         ]
       });
     </script>
+    <script>
+    (function () {
+      document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+        var vSecs = hSec.querySelectorAll(":scope > section");
+        if (vSecs.length > 0) {
+          vSecs.forEach(function (vSec, v) {
+            vSec.setAttribute("data-chalk-h", String(h));
+            vSec.setAttribute("data-chalk-v", String(v));
+          });
+        } else {
+          hSec.setAttribute("data-chalk-h", String(h));
+          hSec.setAttribute("data-chalk-v", "0");
+        }
+      });
+    })();
+    </script>
+    <script src="../../../assets/js/print-chalkboard-all.js"></script>
     
 
     <script>

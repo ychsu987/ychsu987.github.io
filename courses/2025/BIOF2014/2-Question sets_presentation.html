@@ -122,6 +122,11 @@
       margin-right: 0; 
     }
   </style>
+  <script>
+  if (/print-pdf|view=print/i.test(window.location.search)) {
+    window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+  }
+  </script>
 </head>
 <body class="quarto-light">
   <div class="reveal">
@@ -484,6 +489,23 @@ P(n_{A1}=40) = \binom{100}{40} (0.4)^{40} (0.6)^{60}
         ]
       });
     </script>
+    <script>
+    (function () {
+      document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+        var vSecs = hSec.querySelectorAll(":scope > section");
+        if (vSecs.length > 0) {
+          vSecs.forEach(function (vSec, v) {
+            vSec.setAttribute("data-chalk-h", String(h));
+            vSec.setAttribute("data-chalk-v", String(v));
+          });
+        } else {
+          hSec.setAttribute("data-chalk-h", String(h));
+          hSec.setAttribute("data-chalk-v", "0");
+        }
+      });
+    })();
+    </script>
+    <script src="../../../assets/js/print-chalkboard-all.js"></script>
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")

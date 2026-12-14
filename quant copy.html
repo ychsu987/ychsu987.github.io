@@ -137,7 +137,7 @@ ul.task-list li input[type="checkbox"] {
     const options = {
       valueNames: ['listing-title','listing-subtitle','listing-image',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
       
-      searchColumns: ["listing-title","listing-author","listing-subtitle","listing-image","listing-description"],
+      searchColumns: [],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -193,7 +193,7 @@ ul.task-list li input[type="checkbox"] {
     const options = {
       valueNames: ['listing-title',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
       
-      searchColumns: ["listing-title","listing-author","listing-subtitle","listing-image","listing-description"],
+      searchColumns: [],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -210,6 +210,11 @@ ul.task-list li input[type="checkbox"] {
     }
   })
   </script>
+<script>
+if (/print-pdf|view=print/i.test(window.location.search)) {
+  window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+}
+</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -288,6 +293,21 @@ window.Quarto = {
         <li>
     <a class="dropdown-item" href="./programming.html">
  <span class="dropdown-text">Scientific computing</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-teaching" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Teaching</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-teaching">    
+        <li>
+    <a class="dropdown-item" href="./teaching/plague-sim.html">
+ <span class="dropdown-text">Epidemic Simulator (Shinylive)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./teaching/plague-briefing.html">
+ <span class="dropdown-text">Classroom Briefing (RevealJS)</span></a>
   </li>  
     </ul>
   </li>
@@ -530,161 +550,10 @@ window.Quarto = {
 <div class="listing-no-matching d-none">No matching items</div>
 </div>
 <section id="class-sketches" class="level4">
-<h4 class="anchored">Class sketches</h4>
+<h4 class="anchored" data-anchor-id="class-sketches">Class sketches</h4>
 <div id="listing-2014sketches" class="quarto-listing quarto-listing-container-default">
 <div class="list quarto-listing-default">
-<div class="quarto-post image-right" data-index="0" data-listing-file-modified-sort="1773730458859" data-listing-reading-time-sort="12" data-listing-word-count-sort="2357">
-<div class="thumbnail"><a href="./courses/2025/BIOF2014/1-distribution-sketch.html" class="no-external">
 
-<div class="listing-item-img-placeholder card-img-top" >&nbsp;</div>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title" data-anchor-id="class-sketches">
-<a href="./courses/2025/BIOF2014/1-distribution-sketch.html" class="no-external">Uniform Distribution</a>
-</h3>
-<div class="listing-subtitle">
-<a href="./courses/2025/BIOF2014/1-distribution-sketch.html" class="no-external"></a>
-</div>
-</div>
-<div class="metadata">
-<a href="./courses/2025/BIOF2014/1-distribution-sketch.html" class="no-external">
-</a>
-</div>
-</div>
-<div class="quarto-post image-right" data-index="1" data-listing-file-modified-sort="1773730458883" data-listing-reading-time-sort="14" data-listing-word-count-sort="2619">
-<div class="thumbnail"><a href="./courses/2025/BIOF2014/2-Discrete distribution family-sketch.html" class="no-external">
-
-<div class="listing-item-img-placeholder card-img-top" >&nbsp;</div>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="./courses/2025/BIOF2014/2-Discrete distribution family-sketch.html" class="no-external">Discrete Distribution Family</a>
-</h3>
-<div class="listing-subtitle">
-<a href="./courses/2025/BIOF2014/2-Discrete distribution family-sketch.html" class="no-external">Binomial distribution family</a>
-</div>
-</div>
-<div class="metadata">
-<a href="./courses/2025/BIOF2014/2-Discrete distribution family-sketch.html" class="no-external">
-</a>
-</div>
-</div>
-<div class="quarto-post image-right" data-index="2" data-listing-file-modified-sort="1773730458926" data-listing-reading-time-sort="8" data-listing-word-count-sort="1510">
-<div class="thumbnail"><a href="./courses/2025/BIOF2014/3-multivariate-sketch.html" class="no-external">
-
-<div class="listing-item-img-placeholder card-img-top" >&nbsp;</div>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="./courses/2025/BIOF2014/3-multivariate-sketch.html" class="no-external">Multivariate statistics</a>
-</h3>
-<div class="listing-subtitle">
-<a href="./courses/2025/BIOF2014/3-multivariate-sketch.html" class="no-external"></a>
-</div>
-</div>
-<div class="metadata">
-<a href="./courses/2025/BIOF2014/3-multivariate-sketch.html" class="no-external">
-</a>
-</div>
-</div>
-<div class="quarto-post image-right" data-index="3" data-listing-file-modified-sort="1773808874432" data-listing-reading-time-sort="19" data-listing-word-count-sort="3756">
-<div class="thumbnail"><a href="./courses/2025/BIOF2014/4-Discrete distribution family-2-sketch.html" class="no-external">
-
-<div class="listing-item-img-placeholder card-img-top" >&nbsp;</div>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="./courses/2025/BIOF2014/4-Discrete distribution family-2-sketch.html" class="no-external">Discrete Distribution Family</a>
-</h3>
-<div class="listing-subtitle">
-<a href="./courses/2025/BIOF2014/4-Discrete distribution family-2-sketch.html" class="no-external">Multivariate discrete distribution</a>
-</div>
-</div>
-<div class="metadata">
-<a href="./courses/2025/BIOF2014/4-Discrete distribution family-2-sketch.html" class="no-external">
-</a>
-</div>
-</div>
-<div class="quarto-post image-right" data-index="4" data-listing-file-modified-sort="1774408524945" data-listing-reading-time-sort="17" data-listing-word-count-sort="3255">
-<div class="thumbnail"><a href="./courses/2025/BIOF2014/5-Discrete distribution family-3-sketch.html" class="no-external">
-
-<div class="listing-item-img-placeholder card-img-top" >&nbsp;</div>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="./courses/2025/BIOF2014/5-Discrete distribution family-3-sketch.html" class="no-external">Measuring in Intervals</a>
-</h3>
-<div class="listing-subtitle">
-<a href="./courses/2025/BIOF2014/5-Discrete distribution family-3-sketch.html" class="no-external">Poisson and Related Distributions</a>
-</div>
-</div>
-<div class="metadata">
-<a href="./courses/2025/BIOF2014/5-Discrete distribution family-3-sketch.html" class="no-external">
-</a>
-</div>
-</div>
-<div class="quarto-post image-right" data-index="5" data-listing-file-modified-sort="1774408787297" data-listing-reading-time-sort="10" data-listing-word-count-sort="1802">
-<div class="thumbnail"><a href="./courses/2025/BIOF2014/6-Continuous distribution family-sketch.html" class="no-external">
-
-<div class="listing-item-img-placeholder card-img-top" >&nbsp;</div>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="./courses/2025/BIOF2014/6-Continuous distribution family-sketch.html" class="no-external">Continuous distribution family</a>
-</h3>
-<div class="listing-subtitle">
-<a href="./courses/2025/BIOF2014/6-Continuous distribution family-sketch.html" class="no-external"></a>
-</div>
-</div>
-<div class="metadata">
-<a href="./courses/2025/BIOF2014/6-Continuous distribution family-sketch.html" class="no-external">
-</a>
-</div>
-</div>
-<div class="quarto-post image-right" data-index="6" data-listing-file-modified-sort="1774578547367" data-listing-reading-time-sort="5" data-listing-word-count-sort="997">
-<div class="thumbnail"><a href="./courses/2025/BIOF2014/7-Model fitting-sketch.html" class="no-external">
-
-<div class="listing-item-img-placeholder card-img-top" >&nbsp;</div>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="./courses/2025/BIOF2014/7-Model fitting-sketch.html" class="no-external">Parametric Estimation</a>
-</h3>
-<div class="listing-subtitle">
-<a href="./courses/2025/BIOF2014/7-Model fitting-sketch.html" class="no-external">MLE and hypothesis testing</a>
-</div>
-</div>
-<div class="metadata">
-<a href="./courses/2025/BIOF2014/7-Model fitting-sketch.html" class="no-external">
-</a>
-</div>
-</div>
-<div class="quarto-post image-right" data-index="7" data-listing-file-modified-sort="1775010244987" data-listing-reading-time-sort="8" data-listing-word-count-sort="1524">
-<div class="thumbnail"><a href="./courses/2025/BIOF2014/8-EM-sketch.html" class="no-external">
-
-<div class="listing-item-img-placeholder card-img-top" >&nbsp;</div>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="./courses/2025/BIOF2014/8-EM-sketch.html" class="no-external">Parametric Estimation</a>
-</h3>
-<div class="listing-subtitle">
-<a href="./courses/2025/BIOF2014/8-EM-sketch.html" class="no-external">Expectation-Maximization Algorithm</a>
-</div>
-</div>
-<div class="metadata">
-<a href="./courses/2025/BIOF2014/8-EM-sketch.html" class="no-external">
-</a>
-</div>
-</div>
 </div>
 <div class="listing-no-matching d-none">No matching items</div>
 </div>
@@ -775,31 +644,10 @@ window.Quarto = {
 <div class="listing-no-matching d-none">No matching items</div>
 </div>
 <section id="tutorial-sketches" class="level4">
-<h4 class="anchored">Tutorial sketches</h4>
+<h4 class="anchored" data-anchor-id="tutorial-sketches">Tutorial sketches</h4>
 <div id="listing-2014sketches-tutorial" class="quarto-listing quarto-listing-container-default">
 <div class="list quarto-listing-default">
-<div class="quarto-post image-right" data-index="0" data-listing-file-modified-sort="1770878406744" data-listing-reading-time-sort="3" data-listing-word-count-sort="435">
-<div class="body">
-<h3 class="no-anchor listing-title" data-anchor-id="tutorial-sketches">
-<a href="./courses/2025/BIOF2014/2-Question sets-binomial-sketch.html" class="no-external">Question sets-Discrete Distribution Family</a>
-</h3>
-</div>
-<div class="metadata">
-<a href="./courses/2025/BIOF2014/2-Question sets-binomial-sketch.html" class="no-external">
-</a>
-</div>
-</div>
-<div class="quarto-post image-right" data-index="1" data-listing-file-modified-sort="1773811895622" data-listing-reading-time-sort="7" data-listing-word-count-sort="1297">
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="./courses/2025/BIOF2014/4-Question sets_presentation_sketch.html" class="no-external">Question sets</a>
-</h3>
-</div>
-<div class="metadata">
-<a href="./courses/2025/BIOF2014/4-Question sets_presentation_sketch.html" class="no-external">
-</a>
-</div>
-</div>
+
 </div>
 <div class="listing-no-matching d-none">No matching items</div>
 </div>
@@ -811,6 +659,23 @@ window.Quarto = {
 </section>
 
 </main> <!-- /main -->
+<script>
+(function () {
+  document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+    var vSecs = hSec.querySelectorAll(":scope > section");
+    if (vSecs.length > 0) {
+      vSecs.forEach(function (vSec, v) {
+        vSec.setAttribute("data-chalk-h", String(h));
+        vSec.setAttribute("data-chalk-v", String(v));
+      });
+    } else {
+      hSec.setAttribute("data-chalk-h", String(h));
+      hSec.setAttribute("data-chalk-v", "0");
+    }
+  });
+})();
+</script>
+<script src="./assets/js/print-chalkboard-all.js"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

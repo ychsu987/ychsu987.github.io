@@ -9,7 +9,7 @@
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.7.32">
 
-  <meta name="author" content="Dr.&nbsp;Yu Cheng Hsu">
+  <meta name="author" content="Yu Cheng Hsu">
   <title>Yu Cheng Hsu – Pandas</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -209,6 +209,11 @@
       margin-right: 0; 
     }
   </style>
+  <script>
+  if (/print-pdf|view=print/i.test(window.location.search)) {
+    window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+  }
+  </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
 
   
@@ -220,14 +225,14 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-background="/assets/images/functional-genomics/background-1.jpg" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
+<section id="title-slide" data-background="/assets/images/functional-genomics/background-1.webp" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
   <h1 class="title">Pandas</h1>
   <p class="subtitle">Manipulating tables</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Dr.&nbsp;Yu Cheng Hsu 
+Yu Cheng Hsu 
 </div>
 </div>
 </div>
@@ -248,7 +253,7 @@ Dr.&nbsp;Yu Cheng Hsu
 <h2>Library</h2>
 <p>In python a lot of developer will write their own code and share to other to reuse. This package of code are called <code>library</code></p>
 <p>To install a specific library you can do</p>
-<div id="00dff26b" class="cell" data-execution_count="1">
+<div id="bec5f345" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a></a><span class="op">!</span> pip install PACKAGE_NAME</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>You do not need to do this on Google colab as Google colab pre-installed most of the commonly used package for you already</p>
@@ -263,7 +268,7 @@ Dr.&nbsp;Yu Cheng Hsu
 <li>Pandas is a specialized library for manipulating tabular data</li>
 <li>To use the exisiting library we can do</li>
 </ul>
-<div id="3c6cbfed" class="cell" data-execution_count="3">
+<div id="506f318b" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a></a><span class="co"># 'pd' is the universal standard nickname for pandas. </span></span>
 <span id="cb2-2"><a></a><span class="co"># Every coder in the world uses this exact line.</span></span>
 <span id="cb2-3"><a></a><span class="im">import</span> pandas <span class="im">as</span> pd</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -284,7 +289,7 @@ Dr.&nbsp;Yu Cheng Hsu
 <li>Data table is called a DataFrame (usually abbreviated as <code>df</code>) in Pandas</li>
 <li>To read the data we use <code>pd.read_csv("FILE_LOCATION")</code></li>
 </ul>
-<div id="c287116c" class="cell" data-execution_count="4">
+<div id="cfdf7eca" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a></a><span class="co"># Load the CSV file into memory</span></span>
 <span id="cb3-2"><a></a><span class="co"># (Assume we uploaded 'rnaseq_results.csv' to Colab)</span></span>
 <span id="cb3-3"><a></a>df <span class="op">=</span> pd.read_csv(<span class="st">"https://raw.githubusercontent.com/UCLouvain-CBIO/WSBIM1207/refs/heads/main/docs/data/rnaseq.csv"</span>)</span>
@@ -343,7 +348,7 @@ Dr.&nbsp;Yu Cheng Hsu
 <li><code>.shape</code> : The dimensions: (number_of_rows, number_of_columns)</li>
 <li><code>.columns</code> : List of all the column headers</li>
 </ul>
-<div id="a9f923c7" class="cell" data-execution_count="5">
+<div id="54efff8e" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a></a><span class="co"># 1. df.shape tells you the dimensions: (number_of_rows, number_of_columns)</span></span>
 <span id="cb5-2"><a></a><span class="bu">print</span>(<span class="st">"Data dimensions:"</span>, df.shape)</span>
 <span id="cb5-3"><a></a></span>
@@ -363,7 +368,7 @@ Column names: Index(['gene', 'sample', 'expression', 'organism', 'age', 'sex', '
 <section id="selecting-columns" class="slide level2">
 <h2>Selecting Columns</h2>
 <p>Subset the DataFrame by passing a <code>List</code> of the column names you want to keep inside square brackets.</p>
-<div id="ad72ee82" class="cell" data-execution_count="6">
+<div id="c93fb584" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a></a><span class="co"># We use double brackets: the outer brackets are for Pandas, </span></span>
 <span id="cb7-2"><a></a><span class="co"># and the inner brackets represent our Python List of names!</span></span>
 <span id="cb7-3"><a></a>df_subset <span class="op">=</span> df[[<span class="st">"gene"</span>, <span class="st">"expression"</span>, <span class="st">"tissue"</span>]]</span>
@@ -437,7 +442,7 @@ Column names: Index(['gene', 'sample', 'expression', 'organism', 'age', 'sex', '
 <div class="columns">
 <div class="column">
 <p><strong><code>.loc</code> Label location</strong></p>
-<div id="ef67aa5b" class="cell" data-execution_count="7">
+<div id="fd8c2076" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a></a><span class="co"># 1. Turn the "gene" column into the Index</span></span>
 <span id="cb8-2"><a></a>df_indexed <span class="op">=</span> df.set_index(<span class="st">"gene"</span>)</span>
 <span id="cb8-3"><a></a></span>
@@ -450,7 +455,7 @@ Column names: Index(['gene', 'sample', 'expression', 'organism', 'age', 'sex', '
 <span id="cb8-10"><a></a><span class="co"># 3. We can be highly specific: </span></span>
 <span id="cb8-11"><a></a><span class="co"># "Give me the Plp1 row, but only the expression column"</span></span>
 <span id="cb8-12"><a></a>plp1_exp <span class="op">=</span> df_indexed.loc[<span class="st">"Plp1"</span>, <span class="st">"expression"</span>]</span>
-<span id="cb8-13"><a></a><span class="bu">print</span>(<span class="st">"Plp1 Expression:"</span>, plp1_exp.head(<span class="dv">2</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb8-13"><a></a><span class="bu">print</span>(<span class="st">"Plp1 Expression:"</span>, plp1_exp.head(<span class="dv">1</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Data for Plp1:
           sample  expression      organism  age     sex    infection   strain  \
@@ -478,14 +483,13 @@ gene
 Plp1  abnormal CNS glial cell morphology                                  PLP1  
 Plp1  abnormal CNS glial cell morphology                                  PLP1  
 Plp1 Expression: gene
-Plp1     43217
-Plp1    101241
+Plp1    43217
 Name: expression, dtype: int64</code></pre>
 </div>
 </div>
 </div><div class="column">
 <p><strong><code>.iloc</code> index location</strong></p>
-<div id="dcebbdef" class="cell" data-execution_count="8">
+<div id="a8835ff0" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a></a><span class="co"># Grab the first row (index 0) and all columns (the colon :)</span></span>
 <span id="cb10-2"><a></a>first_row <span class="op">=</span> df.iloc[<span class="dv">0</span>, :]</span>
 <span id="cb10-3"><a></a></span>
@@ -553,7 +557,7 @@ Name: expression, dtype: int64</code></pre>
 <div class="columns">
 <div class="column">
 <p><strong><code>.loc</code> Label location</strong> - Use actual name</p>
-<div id="afa62f3e" class="cell" data-execution_count="9">
+<div id="d62883c8" class="cell" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a></a><span class="co"># Extract all rows for the `expression` column</span></span>
 <span id="cb12-2"><a></a>df.loc[:, <span class="st">"expression"</span>].head(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="8">
@@ -565,7 +569,7 @@ Name: expression, dtype: int64</code></pre>
 </div>
 </div><div class="column">
 <p><strong><code>.iloc</code> index location</strong></p>
-<div id="0a08627b" class="cell" data-execution_count="10">
+<div id="4e63192e" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a></a><span class="co"># Extract all rows for the 3rd column</span></span>
 <span id="cb14-2"><a></a>df.iloc[:, <span class="dv">2</span>].head(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="9">
@@ -590,7 +594,7 @@ Name: expression, dtype: int64</code></pre>
 <li>Assign on a new column.</li>
 <li>Do not need to loop all cells, Most of the python math function will apply the math mfunctin to every cells in the table</li>
 </ul>
-<div id="30f701af" class="cell" data-execution_count="11">
+<div id="ce618209" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a></a><span class="co">#### Time start (This is for the next slides)</span></span>
 <span id="cb16-2"><a></a>start_time_loop <span class="op">=</span> time.time()</span>
 <span id="cb16-3"><a></a><span class="co">## Exact code starts</span></span>
@@ -602,9 +606,9 @@ Name: expression, dtype: int64</code></pre>
 <span id="cb16-9"><a></a>end_time_loop <span class="op">=</span> time.time()</span>
 <span id="cb16-10"><a></a>loop_time <span class="op">=</span> end_time_loop <span class="op">-</span> start_time_loop</span>
 <span id="cb16-11"><a></a><span class="bu">print</span>(<span class="ss">f"For loop finished in: </span><span class="sc">{</span>loop_time<span class="sc">:.5f}</span><span class="ss"> seconds"</span>)</span>
-<span id="cb16-12"><a></a>df.head(<span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb16-12"><a></a>df.head(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>For loop finished in: 0.00116 seconds</code></pre>
+<pre><code>For loop finished in: 0.00122 seconds</code></pre>
 </div>
 <div class="cell-output cell-output-display" data-execution_count="10">
 <div>
@@ -672,29 +676,6 @@ Name: expression, dtype: int64</code></pre>
 <td>ASL</td>
 <td>10.192293</td>
 </tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">1</td>
-<td>Apod</td>
-<td>GSM2545336</td>
-<td>36194</td>
-<td>Mus musculus</td>
-<td>8</td>
-<td>Female</td>
-<td>InfluenzaA</td>
-<td>C57BL/6</td>
-<td>8</td>
-<td>Cerebellum</td>
-<td>14</td>
-<td>11815</td>
-<td>apolipoprotein D, transcript variant 3</td>
-<td>ENSMUSG00000022548</td>
-<td>NaN</td>
-<td>16</td>
-<td>protein_coding</td>
-<td>abnormal lipid homeostasis</td>
-<td>APOD</td>
-<td>15.143463</td>
-</tr>
 </tbody>
 </table>
 
@@ -705,7 +686,7 @@ Name: expression, dtype: int64</code></pre>
 <section id="what-if-using-for-loops" class="slide level2">
 <h2>What if using <code>for</code> Loops</h2>
 <p>We can use for loop to achieve exactly the same goal</p>
-<div id="befbee9f" class="cell" data-execution_count="12">
+<div id="38541a52" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a></a><span class="co"># Time start</span></span>
 <span id="cb18-2"><a></a>start_time_loop <span class="op">=</span> time.time()</span>
 <span id="cb18-3"><a></a></span>
@@ -725,7 +706,7 @@ Name: expression, dtype: int64</code></pre>
 <span id="cb18-17"><a></a>loop_time <span class="op">=</span> end_time_loop <span class="op">-</span> start_time_loop</span>
 <span id="cb18-18"><a></a><span class="bu">print</span>(<span class="ss">f"For loop finished in: </span><span class="sc">{</span>loop_time<span class="sc">:.2f}</span><span class="ss"> seconds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>For loop finished in: 0.15 seconds</code></pre>
+<pre><code>For loop finished in: 0.16 seconds</code></pre>
 </div>
 </div>
 </section>
@@ -752,7 +733,7 @@ Name: expression, dtype: int64</code></pre>
 <section id="save-your-results" class="slide level2">
 <h2>Save your results</h2>
 <p><code>.to_csv</code>/ <code>.to_excel</code> methods can let you save your results</p>
-<div id="614f8408" class="cell" data-execution_count="13">
+<div id="ef744469" class="cell" data-execution_count="13">
 <div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a></a><span class="co"># Save our filtered 'highly_expressed_genes' table to a new CSV file.</span></span>
 <span id="cb20-2"><a></a><span class="co"># index=False prevents Pandas from exporting the 0,1,2,3 row numbers.</span></span>
 <span id="cb20-3"><a></a>df.to_csv(<span class="st">"high_expression_results.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -766,7 +747,7 @@ Name: expression, dtype: int64</code></pre>
 <section id="motivations" class="slide level2">
 <h2>Motivations</h2>
 <p>If we manipulate the data with what we have just cover</p>
-<div id="7abfe809" class="cell" data-execution_count="14">
+<div id="afdfd106" class="cell" data-execution_count="14">
 <div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a></a><span class="co"># Create a copy of df to prevent overwriting  </span></span>
 <span id="cb21-2"><a></a>my_data <span class="op">=</span> df.copy()</span>
 <span id="cb21-3"><a></a></span>
@@ -786,7 +767,7 @@ Name: expression, dtype: int64</code></pre>
 <section id="other-problem" class="slide level2">
 <h2>Other problem</h2>
 <p>The below code will give you a warning</p>
-<div id="cf141128" class="cell" data-execution_count="15">
+<div id="ff8492a3" class="cell" data-execution_count="15">
 <div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a></a><span class="co"># 1. Filter the data</span></span>
 <span id="cb22-2"><a></a>high_exp <span class="op">=</span> df[df[<span class="st">"expression"</span>] <span class="op">&gt;</span> <span class="dv">50000</span>]</span>
 <span id="cb22-3"><a></a></span>
@@ -810,7 +791,7 @@ Name: expression, dtype: int64</code></pre>
 </ul>
 </div><div class="column">
 <p><strong>Example</strong></p>
-<div id="58bb76b2" class="cell" data-execution_count="16">
+<div id="53388543" class="cell" data-execution_count="16">
 <div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a></a><span class="co"># The parentheses () tell Python this is one pipeline.</span></span>
 <span id="cb23-2"><a></a>final_df <span class="op">=</span> (</span>
 <span id="cb23-3"><a></a>    df </span>
@@ -827,7 +808,7 @@ Name: expression, dtype: int64</code></pre>
 <section id="query-filtering-rows" class="slide level2">
 <h2><code>.query()</code>: Filtering Rows</h2>
 <p><code>.query()</code> lets you write the filtering condition as a clean string.</p>
-<div id="cd4da430" class="cell" data-execution_count="17">
+<div id="c229e3af" class="cell" data-execution_count="17">
 <div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a></a> df.query(<span class="st">"expression &gt; 50000 and tissue == 'Cerebellum'"</span>).head(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="15">
 <div>
@@ -906,7 +887,7 @@ Name: expression, dtype: int64</code></pre>
 <li>Natural logic: You can write <code>and</code> / <code>or</code></li>
 <li>Using external variables: Prefix a Python variable with <code>@</code> to reference it inside the query string</li>
 </ul>
-<div id="0bac4eb2" class="cell" data-execution_count="18">
+<div id="439c5b6b" class="cell" data-execution_count="18">
 <div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a></a>cutoff<span class="op">=</span><span class="dv">50000</span></span>
 <span id="cb25-2"><a></a>df.query(<span class="st">"expression &gt; @cutoff"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
@@ -914,7 +895,7 @@ Name: expression, dtype: int64</code></pre>
 <section id="assign-creating-or-modifying-columns" class="slide level2">
 <h2><code>.assign()</code>: Creating or Modifying Columns</h2>
 <p><code>.assign()</code>adds new columns and returns a new DataFrame without modifying the original rna table.</p>
-<div id="d1bf205f" class="cell" data-execution_count="19">
+<div id="7c5f9b5d" class="cell" data-execution_count="19">
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a></a><span class="co"># The parentheses () tell Python this is one pipeline.</span></span>
 <span id="cb26-2"><a></a>final_df <span class="op">=</span> (</span>
 <span id="cb26-3"><a></a>    df </span>
@@ -930,20 +911,22 @@ Name: expression, dtype: int64</code></pre>
 <li>Sequential creation: you can reference a column you just created in the very next line of the same <code>.assign()</code> call</li>
 </ul>
 </section>
-<section id="agg-summarize-data" class="slide level2">
-<h2><code>.agg()</code>: summarize data</h2>
-<p><code>.agg()</code> (aggregate) computes summary statistics for each group</p>
-<div id="d0dbceea" class="cell" data-execution_count="20">
+<section id="summarize-data" class="slide level2">
+<h2>summarize data</h2>
+<p><code>.groupby()</code> tells pandas how to stratify the group<br>
+<code>.agg()</code> (aggregate) computes summary statistics for each group</p>
+<div id="078ec5e5" class="cell" data-execution_count="20">
 <div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a></a><span class="co"># The parentheses () tell Python this is one pipeline.</span></span>
 <span id="cb27-2"><a></a>(</span>
-<span id="cb27-3"><a></a>    df </span>
-<span id="cb27-4"><a></a>    .agg(</span>
-<span id="cb27-5"><a></a>        mean_expression   <span class="op">=</span> (<span class="st">"expression"</span>, <span class="st">"mean"</span>),</span>
-<span id="cb27-6"><a></a>        median_expression <span class="op">=</span> (<span class="st">"expression"</span>, <span class="st">"median"</span>),</span>
-<span id="cb27-7"><a></a>        n_samples         <span class="op">=</span> (<span class="st">"sample"</span>, <span class="st">"count"</span>)</span>
-<span id="cb27-8"><a></a>    )</span>
-<span id="cb27-9"><a></a>    .reset_index()</span>
-<span id="cb27-10"><a></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb27-3"><a></a>    df</span>
+<span id="cb27-4"><a></a>    .groupby(<span class="st">"gene"</span>)</span>
+<span id="cb27-5"><a></a>    .agg(</span>
+<span id="cb27-6"><a></a>        mean_expression   <span class="op">=</span> (<span class="st">"expression"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb27-7"><a></a>        median_expression <span class="op">=</span> (<span class="st">"expression"</span>, <span class="st">"median"</span>),</span>
+<span id="cb27-8"><a></a>        n_samples         <span class="op">=</span> (<span class="st">"sample"</span>, <span class="st">"count"</span>)</span>
+<span id="cb27-9"><a></a>    )</span>
+<span id="cb27-10"><a></a>    .reset_index()</span>
+<span id="cb27-11"><a></a>).head(<span class="dv">5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="17">
 <div>
 <style scoped="">
@@ -964,29 +947,47 @@ Name: expression, dtype: int64</code></pre>
 <thead>
 <tr class="header" style="text-align: right;">
 <th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">index</th>
-<th data-quarto-table-cell-role="th">expression</th>
-<th data-quarto-table-cell-role="th">sample</th>
+<th data-quarto-table-cell-role="th">gene</th>
+<th data-quarto-table-cell-role="th">mean_expression</th>
+<th data-quarto-table-cell-role="th">median_expression</th>
+<th data-quarto-table-cell-role="th">n_samples</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td data-quarto-table-cell-role="th">0</td>
-<td>mean_expression</td>
-<td>1860.362619</td>
-<td>NaN</td>
+<td>AI504432</td>
+<td>1053.227273</td>
+<td>1008.0</td>
+<td>22</td>
 </tr>
 <tr class="even">
 <td data-quarto-table-cell-role="th">1</td>
-<td>median_expression</td>
-<td>547.000000</td>
-<td>NaN</td>
+<td>AW046200</td>
+<td>130.590909</td>
+<td>130.5</td>
+<td>22</td>
 </tr>
 <tr class="odd">
 <td data-quarto-table-cell-role="th">2</td>
-<td>n_samples</td>
-<td>NaN</td>
-<td>32428.0</td>
+<td>AW551984</td>
+<td>294.545455</td>
+<td>273.0</td>
+<td>22</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">3</td>
+<td>Aamp</td>
+<td>4750.727273</td>
+<td>4716.5</td>
+<td>22</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">4</td>
+<td>Abca12</td>
+<td>4.545455</td>
+<td>5.0</td>
+<td>22</td>
 </tr>
 </tbody>
 </table>
@@ -994,11 +995,28 @@ Name: expression, dtype: int64</code></pre>
 </div>
 </div>
 </div>
-<ul>
-<li>Named Aggregation syntax:<code>new_col_name = ("source_column", "stat_function")</code></li>
-<li>Always finish with <code>.reset_index()</code>: By default, <code>.groupby()</code> turns your grouping variables (gene, infection, time) into a nested row Index. Adding .reset_index() flattens them back into regular columns</li>
-</ul>
 </section>
+<section id="section" class="slide level2">
+<h2></h2>
+<div id="31a34c83" class="cell" data-execution_count="21">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a></a><span class="co"># The parentheses () tell Python this is one pipeline.</span></span>
+<span id="cb28-2"><a></a>(</span>
+<span id="cb28-3"><a></a>    df</span>
+<span id="cb28-4"><a></a>    .groupby(<span class="st">"gene"</span>)</span>
+<span id="cb28-5"><a></a>    .agg(</span>
+<span id="cb28-6"><a></a>        mean_expression   <span class="op">=</span> (<span class="st">"expression"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb28-7"><a></a>        median_expression <span class="op">=</span> (<span class="st">"expression"</span>, <span class="st">"median"</span>),</span>
+<span id="cb28-8"><a></a>        n_samples         <span class="op">=</span> (<span class="st">"sample"</span>, <span class="st">"count"</span>)</span>
+<span id="cb28-9"><a></a>    )</span>
+<span id="cb28-10"><a></a>    .reset_index()</span>
+<span id="cb28-11"><a></a>).head(<span class="dv">5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<ul>
+<li><code>.groupby()</code> turns your grouping variables (gene, infection, time) into a nested row Index.</li>
+<li>Named Aggregation syntax:<code>new_col_name = ("source_column", "stat_function")</code>. Example function <code>mean</code>, <code>median</code>, <code>count</code>, <code>sum</code>, <code>std</code>, <code>var</code> <sup>1</sup></li>
+<li>Always finish with <code>.reset_index()</code>: flattens grouping variables into regular columns</li>
+</ul>
+<aside><ol class="aside-footnotes"><li id="fn1"><p> Using <code>numpy function is also fine</code></p></li></ol></aside></section>
 <section id="bibliography-notes" class="slide level2 smaller scrollable">
 <h2>Bibliography Notes</h2>
 
@@ -1015,6 +1033,7 @@ Seurat, Georges. 1883. <em>A Summer Landscape</em>. Oil on wood. National Galler
 </div>
 </div>
 </section></section>
+
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">
@@ -1232,6 +1251,23 @@ Seurat, Georges. 1883. <em>A Summer Landscape</em>. Oil on wood. National Galler
         ]
       });
     </script>
+    <script>
+    (function () {
+      document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+        var vSecs = hSec.querySelectorAll(":scope > section");
+        if (vSecs.length > 0) {
+          vSecs.forEach(function (vSec, v) {
+            vSec.setAttribute("data-chalk-h", String(h));
+            vSec.setAttribute("data-chalk-v", String(v));
+          });
+        } else {
+          hSec.setAttribute("data-chalk-h", String(h));
+          hSec.setAttribute("data-chalk-v", "0");
+        }
+      });
+    })();
+    </script>
+    <script src="../../../assets/js/print-chalkboard-all.js"></script>
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")

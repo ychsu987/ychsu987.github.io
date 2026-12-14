@@ -146,12 +146,17 @@
       margin-right: 0; 
     }
   </style>
+  <script>
+  if (/print-pdf|view=print/i.test(window.location.search)) {
+    window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+  }
+  </script>
 </head>
 <body class="quarto-light">
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-background="/assets/images/adt/background-1.jpg" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
+<section id="title-slide" data-background="/assets/images/adt/background-1.webp" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
   <h1 class="title">Cancer cell population monitoring</h1>
   <p class="subtitle">An ecology perspective</p>
 
@@ -250,7 +255,7 @@ Yu Cheng Hsu
 </div><div class="column" style="width:42%;">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/adt/prostate cancer.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Prostate cancer"><img data-src="../../..\assets/images/adt/prostate cancer.png" style="width:80.0%" alt="Prostate cancer"></a></p>
+<p><a href="../../..\assets/images/adt/prostate cancer.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Prostate cancer"><img data-src="../../..\assets/images/adt/prostate cancer.webp" style="width:80.0%" alt="Prostate cancer"></a></p>
 <figcaption>Prostate cancer</figcaption>
 </figure>
 </div>
@@ -353,7 +358,7 @@ Sensitive and resistant cells **compete** under treatment pressure.
 - Longitudinal tracking of cancer development 
   - Circulating tumor DNA (ctDNA) @kim2022dynamic
 
-![Habitat imaging](/assets/images/adt/cancer_image.png){width="40%"}
+![Habitat imaging](/assets/images/adt/cancer_image.webp){width="40%"}
 
 :::
 
@@ -376,7 +381,7 @@ Sensitive and resistant cells **compete** under treatment pressure.
 :::
 
 :::{.column width="48%"}
-![Green: treatment sensitive cell @pisco2013non](/assets/images/adt/lamarkian-dye.png){width=60%}
+![Green: treatment sensitive cell @pisco2013non](/assets/images/adt/lamarkian-dye.webp){width=60%}
 :::
 
 :::
@@ -405,7 +410,7 @@ Giving "breathing room" to drug-sensitive tumors. During the low-dosage periods,
 
 :::{.column width="48%"}
 
-![Adaptive therapy, figure from @mcgehee2024mathematical](/assets/images/adt/adaptive.png)
+![Adaptive therapy, figure from @mcgehee2024mathematical](/assets/images/adt/adaptive.webp)
 
 :::
 
@@ -552,7 +557,7 @@ Designing strategy to turn on- and off- the therapy also varies
 </section>
 <section id="section" class="slide level2">
 <h2></h2>
-<div id="598e9ce5" class="cell" data-execution_count="1">
+<div id="6031e494" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -632,7 +637,7 @@ C(t)=\frac{K}{1+\frac{K-C(0)}{C(0)}e^{-\alpha t}}
 <li><span class="math inline">\(C(t) = K\)</span>, the population will remain constant.</li>
 </ul>
 </div></div>
-<div id="e3eec601" class="cell" data-execution_count="2">
+<div id="02e207fd" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -683,7 +688,7 @@ C(t)=\frac{K}{1+\frac{K-C(0)}{C(0)}e^{-\alpha t}}
 </section>
 <section id="section-1" class="slide level2">
 <h2></h2>
-<div id="57a109db" class="cell" data-execution_count="3">
+<div id="7440df68" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -713,7 +718,7 @@ C(t)=\frac{K}{1+\frac{K-C(0)}{C(0)}e^{-\alpha t}}
 </section>
 <section id="section-2" class="slide level2">
 <h2></h2>
-<div id="e9c993c2" class="cell" data-execution_count="4">
+<div id="342e1d84" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -751,7 +756,7 @@ C(t)=\frac{K}{1+\frac{K-C(0)}{C(0)}e^{-\alpha t}}
 C(t)=\frac{K}{1+\frac{K-C(0)}{C(0)}e^{-\alpha t}}
 \]</span></p>
 </div>
-<div id="be0f7dfd" class="cell" data-execution_count="5">
+<div id="08abf76d" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -776,7 +781,7 @@ C_2(t) &amp;= K_2 - \beta_{21} C_1(t) \\
 </div>
 <p>The intersection of these lines represents the equilibrium points of the system. (Detailed discussion can be found in <span class="citation" data-cites="mcgehee2024mathematical">McGehee and Mori (<a href="#/bibliography-notes" role="doc-biblioref" onclick="">2024</a>)</span>)</p>
 </div><div class="column" style="width:48%;">
-<div id="a057ac06" class="cell" data-execution_count="6">
+<div id="3cf1fe21" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -830,7 +835,7 @@ C_2(t) &amp;= K_2 - \beta_{21} C_1(t) \\
 <li>The interior intersection point <span class="math inline">\((C_1^*, C_2^*)\)</span> exists as a saddle</li>
 </ul>
 </div><div class="column" style="width:33%;">
-<div id="f1be649b" class="cell" data-execution_count="7">
+<div id="c456a1cc" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -859,7 +864,7 @@ C_1^* = \frac{K_1 - \beta_{12}K_2}{1 - \beta_{12}\beta_{21}}, \quad C_2^* = \fra
 <li>Outcome: Both species coexist indefinitely at reduced population levels relative to their single-species carrying capacities.</li>
 </ul>
 </div><div class="column" style="width:33%;">
-<div id="5fb54934" class="cell" data-execution_count="8">
+<div id="a497a0de" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1285,6 +1290,23 @@ Walsh, Christopher A. n.d. <span>“Accurate Single-Cell Genomic Analysis Holds 
         ]
       });
     </script>
+    <script>
+    (function () {
+      document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+        var vSecs = hSec.querySelectorAll(":scope > section");
+        if (vSecs.length > 0) {
+          vSecs.forEach(function (vSec, v) {
+            vSec.setAttribute("data-chalk-h", String(h));
+            vSec.setAttribute("data-chalk-v", String(v));
+          });
+        } else {
+          hSec.setAttribute("data-chalk-h", String(h));
+          hSec.setAttribute("data-chalk-v", "0");
+        }
+      });
+    })();
+    </script>
+    <script src="../../../assets/js/print-chalkboard-all.js"></script>
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")

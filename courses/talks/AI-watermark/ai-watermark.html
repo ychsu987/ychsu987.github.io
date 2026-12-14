@@ -126,12 +126,17 @@
       margin-right: 0; 
     }
   </style>
+  <script>
+  if (/print-pdf|view=print/i.test(window.location.search)) {
+    window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+  }
+  </script>
 </head>
 <body class="quarto-light">
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-background="/assets/images/talk/background-1.jpg" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
+<section id="title-slide" data-background="/assets/images/talk/background-1.webp" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
   <h1 class="title">AI watermarks</h1>
   <p class="subtitle">Paper reading on Kirchenbauer et al.&nbsp;2023</p>
 
@@ -204,7 +209,7 @@ Dr.&nbsp;Yu Cheng Hsu
 <h2></h2>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/talk/llm-watermark-2.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Illustration of the algorithm"><img data-src="../../..\assets/images/talk/llm-watermark-2.jpg" style="width:50.0%" alt="Illustration of the algorithm"></a></p>
+<p><a href="../../..\assets/images/talk/llm-watermark-2.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Illustration of the algorithm"><img data-src="../../..\assets/images/talk/llm-watermark-2.webp" style="width:50.0%" alt="Illustration of the algorithm"></a></p>
 <figcaption>Illustration of the algorithm</figcaption>
 </figure>
 </div>
@@ -655,6 +660,23 @@ Dr.&nbsp;Yu Cheng Hsu
         ]
       });
     </script>
+    <script>
+    (function () {
+      document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+        var vSecs = hSec.querySelectorAll(":scope > section");
+        if (vSecs.length > 0) {
+          vSecs.forEach(function (vSec, v) {
+            vSec.setAttribute("data-chalk-h", String(h));
+            vSec.setAttribute("data-chalk-v", String(v));
+          });
+        } else {
+          hSec.setAttribute("data-chalk-h", String(h));
+          hSec.setAttribute("data-chalk-v", "0");
+        }
+      });
+    })();
+    </script>
+    <script src="../../../assets/js/print-chalkboard-all.js"></script>
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")

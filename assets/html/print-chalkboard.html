@@ -1,0 +1,17 @@
+<script>
+(function () {
+  document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+    var vSecs = hSec.querySelectorAll(":scope > section");
+    if (vSecs.length > 0) {
+      vSecs.forEach(function (vSec, v) {
+        vSec.setAttribute("data-chalk-h", String(h));
+        vSec.setAttribute("data-chalk-v", String(v));
+      });
+    } else {
+      hSec.setAttribute("data-chalk-h", String(h));
+      hSec.setAttribute("data-chalk-v", "0");
+    }
+  });
+})();
+</script>
+<script src="/assets/js/print-chalkboard-all.js"></script>

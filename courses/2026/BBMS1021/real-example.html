@@ -12,7 +12,7 @@
 <link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.7.32">
 
-  <meta name="author" content="Dr.&nbsp;Yu Cheng Hsu">
+  <meta name="author" content="Yu Cheng Hsu">
   <title>Yu Cheng Hsu – Introduction to R</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -212,19 +212,24 @@
       margin-right: 0; 
     }
   </style>
+  <script>
+  if (/print-pdf|view=print/i.test(window.location.search)) {
+    window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+  }
+  </script>
 </head>
 <body class="quarto-light">
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-background="/assets/images/real-example/background-1.jpg" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
+<section id="title-slide" data-background="/assets/images/real-example/background-1.webp" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
   <h1 class="title">Introduction to R</h1>
   <p class="subtitle">Integrative mini-project</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Dr.&nbsp;Yu Cheng Hsu 
+Yu Cheng Hsu 
 </div>
 </div>
 </div>
@@ -269,7 +274,7 @@ Dr.&nbsp;Yu Cheng Hsu
 </div><div class="column">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/real-example/darwin.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Illustration of experiment design"><img data-src="../../..\assets/images/real-example/darwin.png" style="width:100.0%" alt="Illustration of experiment design"></a></p>
+<p><a href="../../..\assets/images/real-example/darwin.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Illustration of experiment design"><img data-src="../../..\assets/images/real-example/darwin.webp" style="width:100.0%" alt="Illustration of experiment design"></a></p>
 <figcaption>Illustration of experiment design</figcaption>
 </figure>
 </div>
@@ -911,6 +916,23 @@ Ross, Sheldon M. 2017. <em>Introductory Statistics</em>. Academic Press.
         ]
       });
     </script>
+    <script>
+    (function () {
+      document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+        var vSecs = hSec.querySelectorAll(":scope > section");
+        if (vSecs.length > 0) {
+          vSecs.forEach(function (vSec, v) {
+            vSec.setAttribute("data-chalk-h", String(h));
+            vSec.setAttribute("data-chalk-v", String(v));
+          });
+        } else {
+          hSec.setAttribute("data-chalk-h", String(h));
+          hSec.setAttribute("data-chalk-v", "0");
+        }
+      });
+    })();
+    </script>
+    <script src="../../../assets/js/print-chalkboard-all.js"></script>
     
 
     <script>

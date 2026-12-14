@@ -12,7 +12,7 @@
 <link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.7.32">
 
-  <meta name="author" content="Dr.&nbsp;Yu Cheng Hsu">
+  <meta name="author" content="Yu Cheng Hsu">
   <title>Yu Cheng Hsu – Multivariate analysis</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -212,19 +212,24 @@
       margin-right: 0; 
     }
   </style>
+  <script>
+  if (/print-pdf|view=print/i.test(window.location.search)) {
+    window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+  }
+  </script>
 </head>
 <body class="quarto-light">
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-background="/assets/images/lr/background-1.jpg" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
+<section id="title-slide" data-background="/assets/images/lr/background-1.webp" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
   <h1 class="title">Multivariate analysis</h1>
   <p class="subtitle">Regression diagnostics</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Dr.&nbsp;Yu Cheng Hsu 
+Yu Cheng Hsu 
 </div>
 </div>
 </div>
@@ -506,9 +511,12 @@ H_1: \text{There is at least one } \beta_j \neq 0
 <section id="anova-table" class="slide level2">
 <h2>ANOVA table</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="fu">library</span>(olsrr)</span>
-<span id="cb4-2"><a></a>olsaov<span class="ot">&lt;-</span><span class="fu">ols_regress</span>(model)<span class="sc">$</span>anova</span>
-<span id="cb4-3"><a></a>olsaov<span class="sc">$</span>anova</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="co"># Install the package if you need </span></span>
+<span id="cb4-2"><a></a><span class="co"># install.packages("olsrr",dep=TRUE)</span></span>
+<span id="cb4-3"><a></a></span>
+<span id="cb4-4"><a></a><span class="fu">library</span>(olsrr)</span>
+<span id="cb4-5"><a></a>olsaov<span class="ot">&lt;-</span><span class="fu">ols_regress</span>(model)</span>
+<span id="cb4-6"><a></a>olsaov</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p><strong>Code output</strong></p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb5-1"><a></a>                                 ANOVA                                   </span>
@@ -1013,6 +1021,23 @@ Eakins, Thomas. 1875. <em>The Clinic of Dr. Gross</em>. Oil on canvas. Philadelp
         ]
       });
     </script>
+    <script>
+    (function () {
+      document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+        var vSecs = hSec.querySelectorAll(":scope > section");
+        if (vSecs.length > 0) {
+          vSecs.forEach(function (vSec, v) {
+            vSec.setAttribute("data-chalk-h", String(h));
+            vSec.setAttribute("data-chalk-v", String(v));
+          });
+        } else {
+          hSec.setAttribute("data-chalk-h", String(h));
+          hSec.setAttribute("data-chalk-v", "0");
+        }
+      });
+    })();
+    </script>
+    <script src="../../../assets/js/print-chalkboard-all.js"></script>
     
 
     <script>

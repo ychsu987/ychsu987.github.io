@@ -126,6 +126,11 @@
       margin-right: 0; 
     }
   </style>
+  <script>
+  if (/print-pdf|view=print/i.test(window.location.search)) {
+    window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+  }
+  </script>
 </head>
 <body class="quarto-light">
   <div class="reveal">
@@ -162,7 +167,7 @@ Yu Cheng Hsu
 <div class="cell-output-display">
 <div>
 <figure>
-<p><a href="its_files/figure-revealjs/unnamed-chunk-1-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img data-src="its_files/figure-revealjs/unnamed-chunk-1-1.png" width="960"></a></p>
+<p><a href="its_files/figure-revealjs/unnamed-chunk-1-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img data-src="its_files/figure-revealjs/unnamed-chunk-1-1.png" width="1056"></a></p>
 </figure>
 </div>
 </div>
@@ -206,21 +211,380 @@ Y_t = \beta_0 + \beta_1 T_t + \beta_2 D_t + \beta_3 P_t + \epsilon_t
 </tbody>
 </table>
 </section>
-<section id="section" class="slide level2">
-<h2></h2>
+<section id="interpretation-of-its" class="slide level2">
+<h2>Interpretation of ITS</h2>
 <p>ITS compares the</p>
 <ul>
-<li><strong>observed post-intervention trajectory</strong> against a</li>
-<li><strong>projected counterfactual trajectory</strong> (what would have happened if the pre-intervention trend had simply continued unchanged).</li>
+<li><strong>Observed post-intervention trajectory</strong> against a</li>
+<li><strong>Projected counterfactual trajectory</strong> (what would have happened if the pre-intervention trend had simply continued unchanged).</li>
 </ul>
-<p>IF an internvetion does not work at all.</p>
+<p><strong>IF</strong> an internvetion does not work at all.</p>
 <ul>
 <li><span class="math inline">\(\beta_2 = 0\)</span>: The intervention does not have immediate effect on the observation</li>
 <li><span class="math inline">\(\beta_3 = 0\)</span>: The intervention does not change the growth rate of the observation</li>
 </ul>
-
+</section>
+<section id="regression-diagnostics" class="slide level2">
+<h2>Regression diagnostics</h2>
+<p><strong>Generalizability</strong></p>
+<ul>
+<li>ITS falls into common generalied linear model (GLM), using in the logistic, poisson, negtive binomial regression is possibile.</li>
+</ul>
+<p><strong>Diagnostic</strong></p>
+<ul>
+<li>Common regression diagnostic applies</li>
+<li><strong>Samples are correlated temporally</strong>
+<ul>
+<li>The observation on <span class="math inline">\(t_1\)</span> is correlated with <span class="math inline">\(t_0\)</span> and so on so forth</li>
+<li>Violating the assumption the independent sample asumption</li>
+<li>Durbin-Watson test statistic is <span class="math inline">\(&lt; 1.5\)</span>: Adding autoregressive errors</li>
+</ul></li>
+</ul>
+</section>
+<section>
+<section id="case-study-global-malaria-incidence-20002024" class="title-slide slide level1 center">
+<h1>Case Study: Global Malaria Incidence (2000–2024)</h1>
 
 </section>
+<section id="epidemiological-context" class="slide level2">
+<h2>Epidemiological Context</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Global Malaria Stagnation Post-2015</strong></p>
+<ul>
+<li>Between 2000 and 2015, scale-up of insecticide-treated nets (ITNs), rapid diagnostics, and artemisinin therapies drove rapid global declines.</li>
+<li>Since <strong>2015</strong>, progress has stalled and reversed in several regions.</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Key Drivers:</strong></p>
+<ul>
+<li><strong>Funding Plateau:</strong> Anti-malaria funding remained flat after 2015 while populations at risk expanded.</li>
+<li><strong>Biological Threats:</strong> Emergence of insecticide-resistant <em>Anopheles</em> mosquitoes and drug-resistant <em>Plasmodium</em> parasites.</li>
+</ul>
+</div></div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><a href="its_files/figure-revealjs/unnamed-chunk-2-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img data-src="its_files/figure-revealjs/unnamed-chunk-2-1.png" width="768"></a></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="dataset-specifications" class="slide level2">
+<h2>Dataset Specifications</h2>
+<ul>
+<li><strong>Source:</strong> WHO Global Health Observatory (GHO)</li>
+<li><strong>File:</strong> <code>global_malaria_incidence_2000_2024.csv</code></li>
+<li><strong>Outcome (<code>incidence_rate</code>):</strong> Estimated malaria incidence (per 1,000 population at risk)</li>
+<li><strong>Time Span:</strong> 2000–2024 (<span class="math inline">\(N = 25\)</span> annual observations)</li>
+<li><strong>Breakpoint (<span class="math inline">\(T_0\)</span>):</strong> Year <strong>2015</strong> (<code>time_index = 16</code>)</li>
+</ul>
+<p><strong>Key Hypothesis</strong></p>
+<p>Whether 2015 marks a statistically significant structural breakpoint in global malaria control</p>
+<ul>
+<li>the post-2015 funding plateau and emerging resistance caused a significant upward deflection in the incidence trend (<span class="math inline">\(\beta_3 &gt; 0\)</span>) relative to the steep pre-2015 downward trajectory (<span class="math inline">\(\beta_1 &lt; 0\)</span>).</li>
+</ul>
+</section>
+<section id="preparing-the-dataset-in-spss" class="slide level2">
+<h2>Preparing the Dataset in SPSS</h2>
+<p>In <code>global_malaria_incidence_2000_2024.csv</code>, <code>time_index</code> runs from <span class="math inline">\(1\)</span> (Year 2000) to <span class="math inline">\(25\)</span> (Year 2024). The inflection point <strong>2015</strong> corresponds to <code>time_index = 16</code>.</p>
+<div class="columns">
+<div class="column" style="width:40%;">
+<p><strong>Step 1: Create the Level Shift Indicator (<code>Intervention</code>)</strong></p>
+<ol type="1">
+<li>Go to <strong>Transform &gt; Compute Variable…</strong></li>
+<li><strong>Target Variable:</strong> <code>Intervention</code></li>
+<li><strong>Numeric Expression:</strong> <code>time_index &gt;= 16</code></li>
+<li>Click <strong>OK</strong> <em>(assigns <span class="math inline">\(1\)</span> for 2015–2024, and <span class="math inline">\(0\)</span> for 2000–2014)</em>.</li>
+</ol>
+</div><div class="column" style="width:60%;">
+<p><strong>Step 2: Create the Trend Shift Variable (<code>Tim_post</code>)</strong></p>
+<ol type="1">
+<li>Go to <strong>Transform &gt; Compute Variable…</strong> <span class="math inline">\(\rightarrow\)</span> Set <strong>Target Variable</strong> <code>Tim_post</code> = <code>0</code> <span class="math inline">\(\rightarrow\)</span> <strong>OK</strong>.</li>
+<li>Re-open <strong>Transform &gt; Compute Variable…</strong></li>
+<li><strong>Target Variable:</strong> <code>Tim_post</code> | <strong>Numeric Expression:</strong> <code>time_index - 15</code></li>
+<li>Click <strong>If…</strong> <span class="math inline">\(\rightarrow\)</span> Select <em>Include if case satisfies condition</em>: <code>time_index &gt;= 16</code> <span class="math inline">\(\rightarrow\)</span> <strong>Continue</strong> <span class="math inline">\(\rightarrow\)</span> <strong>OK</strong>.</li>
+</ol>
+</div></div>
+</section>
+<section id="expected-data-structure-n-25" class="slide level2">
+<h2>Expected Data Structure (<code>N = 25</code>)</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><code>year</code></th>
+<th style="text-align: center;"><code>time_index</code> (<span class="math inline">\(T_t\)</span>)</th>
+<th style="text-align: center;"><code>incidence_rate</code> (<span class="math inline">\(Y_t\)</span>)</th>
+<th style="text-align: center;"><code>Intervention</code> (<span class="math inline">\(D_t\)</span>)</th>
+<th style="text-align: center;"><code>Tim_post</code> (<span class="math inline">\(P_t\)</span>)</th>
+<th style="text-align: left;">Era</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">2000</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">~80.3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: left;">Pre-2015 Campaign</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(\dots\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\dots\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\dots\)</span></td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: left;"><span class="math inline">\(\dots\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2014</td>
+<td style="text-align: center;">15</td>
+<td style="text-align: center;">~58.9</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: left;">Pre-2015 Campaign</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><strong>2015</strong></td>
+<td style="text-align: center;"><strong>16</strong></td>
+<td style="text-align: center;"><strong>~58.1</strong></td>
+<td style="text-align: center;"><strong>1</strong></td>
+<td style="text-align: center;"><strong>1</strong></td>
+<td style="text-align: left;"><strong>Inflection Year (<span class="math inline">\(T_0\)</span>)</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2016</td>
+<td style="text-align: center;">17</td>
+<td style="text-align: center;">~58.5</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">Post-2015 Stagnation</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(\dots\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\dots\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\dots\)</span></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;"><span class="math inline">\(\dots\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\dots\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2024</td>
+<td style="text-align: center;">25</td>
+<td style="text-align: center;">~61.5</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">10</td>
+<td style="text-align: left;">Post-2015 Stagnation</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="running-the-model-via-spss-menus" class="slide level2">
+<h2>Running the Model via SPSS Menus</h2>
+<ol type="1">
+<li>Navigate to <strong>Analyze &gt; Regression &gt; Linear…</strong></li>
+<li><strong>Dependent:</strong> <code>incidence_rate</code></li>
+<li><strong>Independent(s):</strong> <code>time_index</code>, <code>Intervention</code>, <code>Tim_post</code></li>
+<li>Click <strong>Statistics…</strong>:
+<ul>
+<li>Check <strong>Estimates</strong>, <strong>Model fit</strong>, <strong>95% Confidence intervals</strong>, and <strong>Durbin-Watson</strong>.</li>
+</ul></li>
+<li>Click <strong>Plots…</strong>:
+<ul>
+<li>Move <code>*ZRESID</code> to <strong>Y</strong> and <code>*ZPRED</code> to <strong>X</strong>; check <strong>Histogram</strong> and <strong>Normal probability plot</strong>.</li>
+</ul></li>
+<li>Click <strong>OK</strong> to execute.</li>
+</ol>
+</section>
+<section id="interpreting-spss-output-model-fit-diagnostics" class="slide level2">
+<h2>Interpreting SPSS Output: Model Fit &amp; Diagnostics</h2>
+<p><strong>Model Summary Table</strong></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Model</th>
+<th style="text-align: center;"><span class="math inline">\(R\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(R^2\)</span></th>
+<th style="text-align: center;">Adjusted <span class="math inline">\(R^2\)</span></th>
+<th style="text-align: center;">Std. Error of Estimate</th>
+<th style="text-align: center;">Durbin-Watson</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">.988</td>
+<td style="text-align: center;">.976</td>
+<td style="text-align: center;">.972</td>
+<td style="text-align: center;">1.299</td>
+<td style="text-align: center;"><strong>1.104</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Model Fit (<span class="math inline">\(R^2 = 0.976\)</span>):</strong> The segmented linear trajectory explains <strong>97.6%</strong> of the variance in global malaria incidence across the 25-year window (<span class="math inline">\(F(3, 21) = 281.60, p &lt; .001\)</span>).</li>
+<li><strong>Autocorrelation Alert (<code>Durbin-Watson = 1.104</code>):</strong> Because <span class="math inline">\(1.104 &lt; 1.5\)</span>, positive serial correlation is present across consecutive annual measurements. While point estimates remain unbiased, standard errors should be verified using an <span class="math inline">\(\text{AR}(1)\)</span> model.</li>
+</ul>
+</section>
+<section id="interpreting-spss-output-coefficients-table" class="slide level2">
+<h2>Interpreting SPSS Output: Coefficients Table</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 18%">
+<col style="width: 14%">
+<col style="width: 18%">
+<col style="width: 14%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Predictor</th>
+<th style="text-align: center;">Unstandardized <span class="math inline">\(\beta\)</span></th>
+<th style="text-align: center;">Std. Error</th>
+<th style="text-align: center;">Sig. (<span class="math inline">\(p\)</span>)</th>
+<th style="text-align: center;">95% CI for <span class="math inline">\(\beta\)</span></th>
+<th style="text-align: center;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>(Constant)</strong></td>
+<td style="text-align: center;">81.803</td>
+<td style="text-align: center;">0.659</td>
+<td style="text-align: center;"><span class="math inline">\(&lt; .001\)</span></td>
+<td style="text-align: center;">[80.432, 83.173]</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong><code>time_index</code></strong> (<span class="math inline">\(\beta_1\)</span>)</td>
+<td style="text-align: center;"><strong>-1.530</strong></td>
+<td style="text-align: center;">0.086</td>
+<td style="text-align: center;"><span class="math inline">\(&lt; .001\)</span></td>
+<td style="text-align: center;">[-1.710, -1.351]</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong><code>Intervention</code></strong> (<span class="math inline">\(\beta_2\)</span>)</td>
+<td style="text-align: center;"><strong>-4.572</strong></td>
+<td style="text-align: center;">1.068</td>
+<td style="text-align: center;"><span class="math inline">\(&lt; .001\)</span></td>
+<td style="text-align: center;">[-6.792, -2.351]</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong><code>Tim_post</code></strong> (<span class="math inline">\(\beta_3\)</span>)</td>
+<td style="text-align: center;"><strong>+1.967</strong></td>
+<td style="text-align: center;">0.151</td>
+<td style="text-align: center;"><span class="math inline">\(&lt; .001\)</span></td>
+<td style="text-align: center;">[1.653, 2.280]</td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="epidemiological-translation" class="slide level2">
+<h2>Epidemiological Translation</h2>
+<ol type="1">
+<li><strong>Pre-2015 Baseline Trend (<span class="math inline">\(\beta_1 = -1.530, p &lt; .001\)</span>):</strong><br>
+From 2000 to 2014, global malaria incidence fell steadily by <strong>1.53 cases per 1,000 population per year</strong> (<span class="math inline">\(95\%\text{ CI: } [-1.71, -1.35]\)</span>).</li>
+</ol>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><a href="its_files/figure-revealjs/unnamed-chunk-3-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img data-src="its_files/figure-revealjs/unnamed-chunk-3-1.png" width="1056"></a></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section class="slide level2">
+
+<ol start="2" type="1">
+<li><p><strong>Immediate Level Shift at 2015 (<span class="math inline">\(\beta_2 = -4.572, p &lt; .001\)</span>):</strong><br>
+At the 2015 transition, there is an estimated downward step offset of <strong>-4.57 cases per 1,000</strong> relative to the linear projection at <code>time_index = 16</code>, reflecting the final push of the Millennium Development Goals (MDGs).</p></li>
+<li><p><strong>Post-2015 Slope Change (<span class="math inline">\(\beta_3 = +1.967, p &lt; .001\)</span>):</strong><br>
+After 2015, the trajectory deflected sharply upward by <strong>+1.97 units per year</strong> relative to the pre-2015 slope.</p></li>
+<li><p><strong>Net Post-2015 Trend (<span class="math inline">\(\beta_1 + \beta_3\)</span>):</strong> <span class="math display">\[\text{Post-2015 Slope} = -1.530 + 1.967 = \mathbf{+0.437} \]</span></p>
+<p>Instead of continuing downward toward elimination, global malaria incidence reversed direction, creeping upward by <strong>~0.44 cases per 1,000 annually</strong> since 2015.</p></li>
+</ol>
+</section></section>
+<section>
+<section id="optional-material--addressing-autocorrelation" class="title-slide slide level1 center">
+<h1>Optional material- Addressing Autocorrelation</h1>
+
+</section>
+<section id="addressing-autocorrelation" class="slide level2">
+<h2>Addressing Autocorrelation</h2>
+<p>Because <code>Durbin-Watson = 1.104</code> indicates serial correlation in annual malaria rates, follow up OLS with an autoregressive error adjustment:</p>
+<div class="columns">
+<div class="column" style="width:60%;">
+<p><strong>Option 1: Generalized Linear Models (GEE / AR1)</strong></p>
+<ol type="1">
+<li>Go to <strong>Analyze &gt; Generalized Linear Models &gt; Generalized Linear Models…</strong></li>
+<li>In the <strong>Repeated</strong> tab, move <code>time_index</code> into <strong>Within-subject variables</strong>.</li>
+<li>Change <strong>Working Correlation Matrix</strong> to <strong>First-order autoregressive (AR1)</strong>.</li>
+<li>Set <code>incidence_rate</code> as Dependent and <code>time_index</code>, <code>Intervention</code>, <code>Tim_post</code> as Covariates.</li>
+</ol>
+</div><div class="column" style="width:37%;">
+<p><strong>Option 2: Time Series ARIMA Modeler</strong></p>
+<ol type="1">
+<li>Go to <strong>Analyze &gt; Forecasting &gt; Create Traditional Models…</strong></li>
+<li>Set <strong>Method</strong> to <strong>ARIMA</strong> and specify an autoregressive order <span class="math inline">\(p = 1\)</span>.</li>
+<li>Enter <code>Intervention</code> and <code>Tim_post</code> as predictor variables.</li>
+</ol>
+</div></div>
+</section>
+<section id="plotting-the-counterfactual" class="slide level2">
+<h2>Plotting the Counterfactual</h2>
+<p>To visualize the gap between observed stagnation and the pre-2015 elimination path:</p>
+<div class="columns">
+<div class="column">
+<ol type="1">
+<li><strong>Compute Counterfactual Series:</strong>
+<ul>
+<li><strong>Transform &gt; Compute Variable…</strong></li>
+<li><strong>Target Variable:</strong> <code>Counterfactual</code></li>
+<li><strong>Numeric Expression:</strong> <code>81.803 - (1.530 * time_index)</code></li>
+</ul></li>
+<li><strong>Save Model Predictions:</strong>
+<ul>
+<li>In Linear Regression (<strong>Save…</strong>), check <strong>Unstandardized Predicted Values</strong> (<code>PRE_1</code>).</li>
+</ul></li>
+</ol>
+</div><div class="column">
+<ol start="3" type="1">
+<li><strong>Build Overlay Chart:</strong>
+<ul>
+<li>Open <strong>Graphs &gt; Chart Builder…</strong> <span class="math inline">\(\rightarrow\)</span> Select <strong>Multiple Line</strong> or <strong>Overlay Scatter</strong>.</li>
+<li>Plot <code>year</code> on X-axis; overlay <code>incidence_rate</code>, <code>PRE_1</code> (fitted segmented line), and <code>Counterfactual</code> (dashed projection).</li>
+<li>Add a vertical reference line at <strong>2015</strong> in the Chart Editor.</li>
+</ul></li>
+</ol>
+</div></div>
+
+
+</section></section>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">
@@ -438,6 +802,23 @@ Y_t = \beta_0 + \beta_1 T_t + \beta_2 D_t + \beta_3 P_t + \epsilon_t
         ]
       });
     </script>
+    <script>
+    (function () {
+      document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+        var vSecs = hSec.querySelectorAll(":scope > section");
+        if (vSecs.length > 0) {
+          vSecs.forEach(function (vSec, v) {
+            vSec.setAttribute("data-chalk-h", String(h));
+            vSec.setAttribute("data-chalk-v", String(v));
+          });
+        } else {
+          hSec.setAttribute("data-chalk-h", String(h));
+          hSec.setAttribute("data-chalk-v", "0");
+        }
+      });
+    })();
+    </script>
+    <script src="../../../assets/js/print-chalkboard-all.js"></script>
     
 
     <script>

@@ -9,7 +9,7 @@
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.7.32">
 
-  <meta name="author" content="Dr.&nbsp;Yu Cheng Hsu">
+  <meta name="author" content="Yu Cheng Hsu">
   <title>Yu Cheng Hsu – Data structures</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -209,18 +209,23 @@
       margin-right: 0; 
     }
   </style>
+  <script>
+  if (/print-pdf|view=print/i.test(window.location.search)) {
+    window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+  }
+  </script>
 </head>
 <body class="quarto-light">
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-background="/assets/images/functional-genomics/background-1.jpg" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
+<section id="title-slide" data-background="/assets/images/functional-genomics/background-1.webp" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
   <h1 class="title">Data structures</h1>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Dr.&nbsp;Yu Cheng Hsu 
+Yu Cheng Hsu 
 </div>
 </div>
 </div>
@@ -258,7 +263,7 @@ Dr.&nbsp;Yu Cheng Hsu
 <li>An ordered collection of items.</li>
 <li>In Python, you create a list using square brackets <code>[]</code>, and you separate each item with a <code>,</code></li>
 </ul>
-<div id="6c824e1d" class="cell" data-execution_count="1">
+<div id="f1318e82" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a></a><span class="co"># Storing multiple DNA motifs as Strings in a List</span></span>
 <span id="cb1-2"><a></a>motifs <span class="op">=</span> [<span class="st">"TATA"</span>, <span class="st">"ATG"</span>, <span class="st">"TAG"</span>]</span>
 <span id="cb1-3"><a></a></span>
@@ -276,7 +281,7 @@ Total motifs to scan: 3</code></pre>
 <section id="indexing-a-list" class="slide level2">
 <h2>Indexing a List</h2>
 <p>Python lists are 0-indexed. We can grab specific genes out of our list using their position.</p>
-<div id="f4d5d4ea" class="cell" data-execution_count="2">
+<div id="86d7dfe7" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a></a><span class="co"># Recalling that </span></span>
 <span id="cb3-2"><a></a><span class="co"># motifs = ["TATA", "ATG", "TAG"]</span></span>
 <span id="cb3-3"><a></a></span>
@@ -298,7 +303,7 @@ The last motif is: TAG</code></pre>
 <ul>
 <li>Use the <code>.append()</code> method to append a new item at the end of the list</li>
 </ul>
-<div id="6589f2a2" class="cell" data-execution_count="3">
+<div id="b71820c4" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a></a><span class="co"># Add a new motif (CpG island) to the end of our list</span></span>
 <span id="cb5-2"><a></a>motifs.append(<span class="st">"CG"</span>)</span>
 <span id="cb5-3"><a></a></span>
@@ -318,7 +323,7 @@ The last motif is: TAG</code></pre>
 <p><code>for</code> is the keyword for you to iterate over a designated list</p>
 <div class="columns">
 <div class="column" style="width:60%;">
-<div id="2783bcde" class="cell" data-execution_count="4">
+<div id="2db93382" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb7" data-code-line-numbers="|9|3|10|4|10|5|10|6|10|"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a></a><span class="co"># Our list of dna from earlier</span></span>
 <span id="cb7-2"><a></a>motifs <span class="op">=</span> [</span>
 <span id="cb7-3"><a></a>    <span class="st">"TATA"</span>, </span>
@@ -355,7 +360,7 @@ Loop finished! All motifs analyzed.</code></pre>
 <div class="columns">
 <div class="column" style="width:41%;">
 <p><strong>Without for loop</strong></p>
-<div id="5e0ee3fd" class="cell" data-execution_count="5">
+<div id="cfee3f7f" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a></a>dna_read <span class="op">=</span> <span class="st">"ATGCGTATATAATGCGCTAGCG"</span></span>
 <span id="cb9-2"><a></a>motifs <span class="op">=</span> [<span class="st">"TATA"</span>, <span class="st">"ATG"</span>, <span class="st">"TAG"</span>, <span class="st">"CG"</span>]</span>
 <span id="cb9-3"><a></a></span>
@@ -373,7 +378,7 @@ Motif: ATG  occurrs  2  times</code></pre>
 </div>
 </div><div class="column" style="width:58%;">
 <p><strong>With for loop</strong></p>
-<div id="1dfcf42f" class="cell" data-execution_count="6">
+<div id="32e080ab" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a></a>dna_read <span class="op">=</span> <span class="st">"ATGCGTATATAATGCGCTAGCG"</span></span>
 <span id="cb11-2"><a></a></span>
 <span id="cb11-3"><a></a>motifs <span class="op">=</span> [<span class="st">"TATA"</span>, <span class="st">"ATG"</span>, <span class="st">"TAG"</span>, <span class="st">"CG"</span>]</span>
@@ -410,7 +415,7 @@ Motif: CG occurs 3 times</code></pre>
 </ul>
 </div><div class="column" style="width:62%;">
 <p><strong>Example</strong></p>
-<div id="f4f26a65" class="cell" data-execution_count="7">
+<div id="4984d15c" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a></a><span class="co"># Without For loop</span></span>
 <span id="cb13-2"><a></a></span>
 <span id="cb13-3"><a></a><span class="co"># occurrences = dna_read.count(motifs[0])</span></span>
@@ -442,7 +447,7 @@ Motif: CG occurs 3 times</code></pre>
 </ul>
 <p>Dictionaries are created using curly braces <code>{}</code> and colons <code>:</code>.</p>
 </div><div class="column">
-<div id="56f489e5" class="cell" data-execution_count="8">
+<div id="ab0b1f8e" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a></a><span class="co"># A dictionary mapping the Sequence (Key) to its Biological Label (Value)</span></span>
 <span id="cb14-2"><a></a>motif_labels <span class="op">=</span> {</span>
 <span id="cb14-3"><a></a>    <span class="st">"TATA"</span>: <span class="st">"Promoter Box"</span>,</span>
@@ -464,7 +469,7 @@ Motif: CG occurs 3 times</code></pre>
 <ul>
 <li><strong>Key</strong> does not need to be a text, numeric value also works</li>
 </ul>
-<div id="c45e4aa2" class="cell" data-execution_count="9">
+<div id="817e3034" class="cell" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a></a><span class="co"># Look up the biological label for "ATG"</span></span>
 <span id="cb16-2"><a></a>atg_label <span class="op">=</span> motif_labels[<span class="st">"ATG"</span>]</span>
 <span id="cb16-3"><a></a><span class="bu">print</span>(<span class="st">"The sequence ATG is a:"</span>, atg_label)</span>
@@ -481,7 +486,7 @@ The sequence TAG is a: Stop Codon</code></pre>
 <section id="updating-dictionary" class="slide level2">
 <h2>Updating dictionary</h2>
 <p>To add or update data, we use the exact same square bracket syntax we used for looking things up, but we use an equals sign <code>=</code> to assign the new label.</p>
-<div id="f632733a" class="cell" data-execution_count="10">
+<div id="a8dca7c1" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a></a><span class="co"># 1. ADDING: We found a new motif we want to track</span></span>
 <span id="cb18-2"><a></a>motif_labels[<span class="st">"UAA"</span>] <span class="op">=</span> <span class="st">"Stop Codon"</span></span>
 <span id="cb18-3"><a></a></span>
@@ -499,14 +504,14 @@ The sequence TAG is a: Stop Codon</code></pre>
 <div class="columns">
 <div class="column">
 <p>If you ask Python for motif_labels[“CCC”], and “CCC” is not in your dictionary, Python will panic and throw a KeyError, crashing your entire script.</p>
-<div id="e4451c57" class="cell" data-execution_count="11">
+<div id="8d847f2a" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a></a>unknown_motif <span class="op">=</span> <span class="st">"CCC"</span></span>
 <span id="cb20-2"><a></a><span class="co"># Do not run the code, as "CCC" is not a key</span></span>
 <span id="cb20-3"><a></a><span class="bu">print</span>(<span class="st">"Unknown sequence"</span>, motif_labels[unknown_motif])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </div><div class="column">
 <p>Instead, you can use a <code>if ... else ...</code> control to protect your code</p>
-<div id="cffb816f" class="cell" data-execution_count="12">
+<div id="d06220cf" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a></a>unknown_motif <span class="op">=</span> <span class="st">"CCC"</span></span>
 <span id="cb21-2"><a></a></span>
 <span id="cb21-3"><a></a><span class="co"># Python evaluates this as True or False</span></span>
@@ -529,7 +534,7 @@ The sequence TAG is a: Stop Codon</code></pre>
 <li>To access all <strong>Keys</strong> in your dictionary</li>
 <li>Give you a <strong><code>List</code></strong> of all keys</li>
 </ul>
-<div id="282e0ffb" class="cell" data-execution_count="13">
+<div id="4affb354" class="cell" data-execution_count="13">
 <div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a></a><span class="co"># Extract all the known sequences from our dictionary</span></span>
 <span id="cb23-2"><a></a>known_sequences <span class="op">=</span> motif_labels.keys()</span>
 <span id="cb23-3"><a></a></span>
@@ -552,7 +557,7 @@ The sequence TAG is a: Stop Codon</code></pre>
 <p>You have received raw motif counting data from a patient’s sequencing run. It is structured as our “Dictionary of Lists”. You need to extract specific data, update the database with new findings, and write an automated loop to flag high-frequency motifs.</p>
 <p><strong>The Starting Data</strong>:</p>
 <p>Copy this into your first Colab cell and run it to load the data into memory.</p>
-<div id="da8fc67f" class="cell" data-execution_count="14">
+<div id="5b6baf52" class="cell" data-execution_count="14">
 <div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a></a>motif_table <span class="op">=</span> {</span>
 <span id="cb25-2"><a></a>    <span class="st">"Sequence"</span>: [<span class="st">"TATA"</span>, <span class="st">"ATG"</span>, <span class="st">"TAG"</span>, <span class="st">"CG"</span>],</span>
 <span id="cb25-3"><a></a>    <span class="st">"Label"</span>: [<span class="st">"Promoter"</span>, <span class="st">"Start Codon"</span>, <span class="st">"Stop Codon"</span>, <span class="st">"CpG Island"</span>],</span>
@@ -563,7 +568,7 @@ The sequence TAG is a: Stop Codon</code></pre>
 <section id="task-extracting-and-measuring" class="slide level2">
 <h2>Task: Extracting and Measuring</h2>
 <p>We want to know the highest motif count and the total number of motifs found. First, we extract the “Counts” list from the dictionary, and then we use Python’s built-in <code>max()</code>and <code>sum()</code> functions.</p>
-<div id="1fcf9616" class="cell" data-execution_count="15">
+<div id="f6f39804" class="cell" data-execution_count="15">
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a></a><span class="co"># 1. Grab just the list of counts using its Key</span></span>
 <span id="cb26-2"><a></a>patient_counts <span class="op">=</span> motif_table[<span class="st">"Counts"</span>]</span>
 <span id="cb26-3"><a></a><span class="bu">print</span>(<span class="st">"All counts:"</span>, patient_counts)</span>
@@ -585,7 +590,7 @@ Total motifs found: 962</code></pre>
 <h2>Task: Updating the Database</h2>
 <p>The sequencer just finished another run and found a new motif: a “Poly-A Tail” (Sequence: “AAAA”, Count: 120).</p>
 <p>To add this to our table, we must append the new data to ALL THREE lists. If we don’t, our “columns” will be uneven, and our data will be corrupted.</p>
-<div id="3ee2969b" class="cell" data-execution_count="16">
+<div id="8ab46821" class="cell" data-execution_count="16">
 <div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a></a><span class="co"># Append the new data to each list inside the dictionary</span></span>
 <span id="cb28-2"><a></a>motif_table[<span class="st">"Sequence"</span>].append(<span class="st">"AAAA"</span>)</span>
 <span id="cb28-3"><a></a>motif_table[<span class="st">"Label"</span>].append(<span class="st">"Poly-A Tail"</span>)</span>
@@ -603,7 +608,7 @@ Updated Counts: [42, 15, 15, 890, 120]</code></pre>
 <section id="task-detect-high-frequency-motif" class="slide level2">
 <h2>Task: Detect high frequency motif</h2>
 <p>We want to print an alert for any motif that appears more than 100 times. If the motif count is greater than 100, print <code>print("ALERT: High frequency detected!")</code></p>
-<div id="c0ac79df" class="cell" data-execution_count="17">
+<div id="27da109d" class="cell" data-execution_count="17">
 <div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a></a><span class="co"># Find out how many 'rows' we have by checking the length of one of our lists</span></span>
 <span id="cb30-2"><a></a>total_rows <span class="op">=</span> <span class="bu">len</span>(motif_table[<span class="st">"Sequence"</span>])</span>
 <span id="cb30-3"><a></a></span>
@@ -867,6 +872,23 @@ Seurat, Georges. 1883. <em>A Summer Landscape</em>. Oil on wood. National Galler
         ]
       });
     </script>
+    <script>
+    (function () {
+      document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+        var vSecs = hSec.querySelectorAll(":scope > section");
+        if (vSecs.length > 0) {
+          vSecs.forEach(function (vSec, v) {
+            vSec.setAttribute("data-chalk-h", String(h));
+            vSec.setAttribute("data-chalk-v", String(v));
+          });
+        } else {
+          hSec.setAttribute("data-chalk-h", String(h));
+          hSec.setAttribute("data-chalk-v", "0");
+        }
+      });
+    })();
+    </script>
+    <script src="../../../assets/js/print-chalkboard-all.js"></script>
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")

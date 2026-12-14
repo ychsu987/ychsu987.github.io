@@ -12,7 +12,7 @@
 <link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.7.32">
 
-  <meta name="author" content="Dr.&nbsp;Yu Cheng Hsu">
+  <meta name="author" content="Yu Cheng Hsu">
   <title>Yu Cheng Hsu – Introduction to R</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -97,7 +97,27 @@
     code span.va { color: #111111; } /* Variable */
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
-  </style>
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
   <link rel="stylesheet" href="../../../site_libs/revealjs/dist/theme/quarto-ed38e28f065dabf014fc15cdac891daf.css">
   <link href="../../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
@@ -192,6 +212,11 @@
       margin-right: 0; 
     }
   </style>
+  <script>
+  if (/print-pdf|view=print/i.test(window.location.search)) {
+    window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+  }
+  </script>
   <script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
   <script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
   <link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
@@ -207,7 +232,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Dr.&nbsp;Yu Cheng Hsu 
+Yu Cheng Hsu 
 </div>
 </div>
 </div>
@@ -237,16 +262,16 @@ Dr.&nbsp;Yu Cheng Hsu
 <p><strong>Acknowledgement</strong></p>
 <ul>
 <li>The content is largely adopted from <a href="https://bdsr.stephenturner.us/">Biological Data Science with R</a></li>
-<li><span class="citation" data-cites="laurent_gatto_2021_5532658">@laurent_gatto_2021_5532658</span>, <span class="citation" data-cites="ismay2025statistical">@ismay2025statistical</span>, <span class="citation" data-cites="wickham2017r">@wickham2017r</span> under Creative Commons Attribution-ShareAlike 4.0</li>
+<li><span class="citation" data-cites="laurent_gatto_2021_5532658">(<a href="#/final-notes" role="doc-biblioref" onclick=""><strong>laurent_gatto_2021_5532658?</strong></a>)</span>, <span class="citation" data-cites="ismay2025statistical">Ismay, Kim, and Valdivia (<a href="#/final-notes" role="doc-biblioref" onclick="">2025</a>)</span>, <span class="citation" data-cites="wickham2017r">Wickham, Grolemund, et al. (<a href="#/final-notes" role="doc-biblioref" onclick="">2017</a>)</span> under Creative Commons Attribution-ShareAlike 4.0</li>
 <li>Prof.&nbsp;Yuanhua Huang, and Prof.&nbsp;Jason Wong contribution on early version</li>
-<li>Background image: <span class="citation" data-cites="bg2">@bg2</span></li>
+<li>Background image: <span class="citation" data-cites="bg2">Millet (<a href="#/final-notes" role="doc-biblioref" onclick="">1847</a>)</span></li>
 </ul>
 </div></aside></section>
 <section id="lets-collect-some-data" class="slide level2">
 <h2>Let’s collect some data</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/IntroR/qr_code.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="https://forms.cloud.microsoft/r/N29JZEAxFS"><img data-src="../../..\assets/images/IntroR/qr_code.png" style="width:50.0%" alt="https://forms.cloud.microsoft/r/N29JZEAxFS"></a></p>
+<p><a href="../../..\assets/images/IntroR/qr_code.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="https://forms.cloud.microsoft/r/N29JZEAxFS"><img data-src="../../..\assets/images/IntroR/qr_code.webp" style="width:50.0%" alt="https://forms.cloud.microsoft/r/N29JZEAxFS"></a></p>
 <figcaption>https://forms.cloud.microsoft/r/N29JZEAxFS</figcaption>
 </figure>
 </div>
@@ -312,24 +337,12 @@ Dr.&nbsp;Yu Cheng Hsu
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a><span class="co"># Title: Load tidyverse packages</span></span>
 <span id="cb7-2"><a></a><span class="co"># tidyverse loads multiple data science packages like ggplot2, dplyr, and tidyr.</span></span>
 <span id="cb7-3"><a></a><span class="fu">library</span>(tidyverse)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-✔ dplyr     1.2.0     ✔ readr     2.2.0
-✔ forcats   1.0.1     ✔ stringr   1.6.0
-✔ ggplot2   4.0.2     ✔ tibble    3.3.1
-✔ lubridate 1.9.5     ✔ tidyr     1.3.2
-✔ purrr     1.2.1     
-── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
-✖ dplyr::filter() masks stats::filter()
-✖ dplyr::lag()    masks stats::lag()
-ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
-</div>
 </div>
 <p>In this class, we actually use <code>dplyr</code> is a package for making tabular data manipulation easier. You can choose using</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a><span class="co"># Title: Load dplyr package</span></span>
-<span id="cb9-2"><a></a><span class="co"># dplyr provides functions for easy data frame manipulation.</span></span>
-<span id="cb9-3"><a></a><span class="fu">library</span>(dplyr)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a><span class="co"># Title: Load dplyr package</span></span>
+<span id="cb8-2"><a></a><span class="co"># dplyr provides functions for easy data frame manipulation.</span></span>
+<span id="cb8-3"><a></a><span class="fu">library</span>(dplyr)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
 <section id="example-data---yeast-gene-expression" class="slide level2">
@@ -356,19 +369,9 @@ Dr.&nbsp;Yu Cheng Hsu
 </ul>
 <p><strong>Reading data</strong></p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a><span class="co"># Load the yeast expression table and gene annotation from CSV files for later use.</span></span>
-<span id="cb10-2"><a></a></span>
-<span id="cb10-3"><a></a>ydat <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://bdsr.stephenturner.us/data/brauer2007_tidy.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Rows: 198430 Columns: 7
-── Column specification ────────────────────────────────────────────────────────
-Delimiter: ","
-chr (5): symbol, systematic_name, nutrient, bp, mf
-dbl (2): rate, expression
-
-ℹ Use `spec()` to retrieve the full column specification for this data.
-ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
-</div>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a><span class="co"># Load the yeast expression table and gene annotation from CSV files for later use.</span></span>
+<span id="cb9-2"><a></a></span>
+<span id="cb9-3"><a></a>ydat <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://bdsr.stephenturner.us/data/brauer2007_tidy.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
 <section id="a-reminder-variable-assignment" class="slide level2">
@@ -378,18 +381,18 @@ dbl (2): rate, expression
 <li>Othersies you just do a calculation and the variable will not be updated.</li>
 </ul>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a><span class="co"># Assign the value '50' to the weight object.</span></span>
-<span id="cb12-2"><a></a>weight <span class="ot">&lt;-</span> <span class="dv">50</span></span>
-<span id="cb12-3"><a></a><span class="co"># Print out weight to the screen (50)</span></span>
-<span id="cb12-4"><a></a>weight</span>
-<span id="cb12-5"><a></a><span class="co"># What's the value of weight plus 10?</span></span>
-<span id="cb12-6"><a></a>weight <span class="sc">+</span> <span class="dv">10</span></span>
-<span id="cb12-7"><a></a><span class="co"># Weight is still 50</span></span>
-<span id="cb12-8"><a></a>weight</span>
-<span id="cb12-9"><a></a><span class="co"># Weight is only modified if we *reassign* weight to the modified value</span></span>
-<span id="cb12-10"><a></a>weight <span class="ot">&lt;-</span> weight<span class="sc">+</span><span class="dv">10</span></span>
-<span id="cb12-11"><a></a><span class="co"># Weight is now 60</span></span>
-<span id="cb12-12"><a></a>weight</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a><span class="co"># Assign the value '50' to the weight object.</span></span>
+<span id="cb10-2"><a></a>weight <span class="ot">&lt;-</span> <span class="dv">50</span></span>
+<span id="cb10-3"><a></a><span class="co"># Print out weight to the screen (50)</span></span>
+<span id="cb10-4"><a></a>weight</span>
+<span id="cb10-5"><a></a><span class="co"># What's the value of weight plus 10?</span></span>
+<span id="cb10-6"><a></a>weight <span class="sc">+</span> <span class="dv">10</span></span>
+<span id="cb10-7"><a></a><span class="co"># Weight is still 50</span></span>
+<span id="cb10-8"><a></a>weight</span>
+<span id="cb10-9"><a></a><span class="co"># Weight is only modified if we *reassign* weight to the modified value</span></span>
+<span id="cb10-10"><a></a>weight <span class="ot">&lt;-</span> weight<span class="sc">+</span><span class="dv">10</span></span>
+<span id="cb10-11"><a></a><span class="co"># Weight is now 60</span></span>
+<span id="cb10-12"><a></a>weight</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ul>
 <li>For rest of the lecture, I won’t update the <code>ydat</code> object, but instead will show the output of each operation. You can choose to update it if you want to keep the changes.</li>
@@ -399,8 +402,8 @@ dbl (2): rate, expression
 <h2>Inspecting the data</h2>
 <p>Getting the first 3 rows of the data frame by <code>head()</code></p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a><span class="co"># Show the first 3 rows of the expression data.</span></span>
-<span id="cb13-2"><a></a><span class="fu">head</span>(ydat, <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a><span class="co"># Show the first 3 rows of the expression data.</span></span>
+<span id="cb11-2"><a></a><span class="fu">head</span>(ydat, <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 7
   symbol systematic_name nutrient  rate expression bp                      mf   
@@ -412,8 +415,8 @@ dbl (2): rate, expression
 </div>
 <p>Getting the summary of the data frame by <code>summary()</code></p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a><span class="co"># Show a summary of the expression data.</span></span>
-<span id="cb15-2"><a></a><span class="fu">summary</span>(ydat)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a><span class="co"># Show a summary of the expression data.</span></span>
+<span id="cb13-2"><a></a><span class="fu">summary</span>(ydat)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    symbol          systematic_name      nutrient              rate       
  Length:198430      Length:198430      Length:198430      Min.   :0.0500  
@@ -436,8 +439,8 @@ dbl (2): rate, expression
 
 <p>Inspecting the data frame structure by <code>str()</code></p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a></a><span class="co"># Show the structure of the expression data.</span></span>
-<span id="cb17-2"><a></a><span class="fu">str</span>(ydat)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a><span class="co"># Show the structure of the expression data.</span></span>
+<span id="cb15-2"><a></a><span class="fu">str</span>(ydat)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>spc_tbl_ [198,430 × 7] (S3: spec_tbl_df/tbl_df/tbl/data.frame)
  $ symbol         : chr [1:198430] "SFB2" NA "QRI7" "CFT2" ...
@@ -465,18 +468,18 @@ dbl (2): rate, expression
 <h2>Pipeline mindset</h2>
 <p>Without <code>dplyr</code>, if we want to manipulate data, we can still use the following vanilla way to perform the task :</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a></a><span class="co"># Title: Base R data manipulation example</span></span>
-<span id="cb19-2"><a></a><span class="co"># Show how row selection, counting, and column updates work without dplyr.</span></span>
-<span id="cb19-3"><a></a></span>
-<span id="cb19-4"><a></a><span class="co"># Select rows 2 to 5 from the expression table.</span></span>
-<span id="cb19-5"><a></a>ydat <span class="ot">&lt;-</span> ydat[<span class="dv">2</span><span class="sc">:</span><span class="dv">5</span>,]</span>
-<span id="cb19-6"><a></a></span>
-<span id="cb19-7"><a></a><span class="co"># Count how many Leucine-limited and Glucose-limited rows are in the selection.</span></span>
-<span id="cb19-8"><a></a><span class="fu">sum</span>(ydat<span class="sc">$</span>nutrient <span class="sc">==</span> <span class="st">'Leucine'</span>)</span>
-<span id="cb19-9"><a></a><span class="fu">sum</span>(ydat<span class="sc">$</span>nutrient <span class="sc">==</span> <span class="st">'Glucose'</span>)</span>
-<span id="cb19-10"><a></a></span>
-<span id="cb19-11"><a></a><span class="co"># Overwrite the nutrient column with a logical value indicating leucine limitation.</span></span>
-<span id="cb19-12"><a></a>ydat<span class="sc">$</span>nutrient <span class="ot">=</span> ydat<span class="sc">$</span>nutrient <span class="sc">==</span> <span class="st">'Leucine'</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a></a><span class="co"># Title: Base R data manipulation example</span></span>
+<span id="cb17-2"><a></a><span class="co"># Show how row selection, counting, and column updates work without dplyr.</span></span>
+<span id="cb17-3"><a></a></span>
+<span id="cb17-4"><a></a><span class="co"># Select rows 2 to 5 from the expression table.</span></span>
+<span id="cb17-5"><a></a>ydat <span class="ot">&lt;-</span> ydat[<span class="dv">2</span><span class="sc">:</span><span class="dv">5</span>,]</span>
+<span id="cb17-6"><a></a></span>
+<span id="cb17-7"><a></a><span class="co"># Count how many Leucine-limited and Glucose-limited rows are in the selection.</span></span>
+<span id="cb17-8"><a></a><span class="fu">sum</span>(ydat<span class="sc">$</span>nutrient <span class="sc">==</span> <span class="st">'Leucine'</span>)</span>
+<span id="cb17-9"><a></a><span class="fu">sum</span>(ydat<span class="sc">$</span>nutrient <span class="sc">==</span> <span class="st">'Glucose'</span>)</span>
+<span id="cb17-10"><a></a></span>
+<span id="cb17-11"><a></a><span class="co"># Overwrite the nutrient column with a logical value indicating leucine limitation.</span></span>
+<span id="cb17-12"><a></a>ydat<span class="sc">$</span>nutrient <span class="ot">=</span> ydat<span class="sc">$</span>nutrient <span class="sc">==</span> <span class="st">'Leucine'</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
@@ -499,29 +502,29 @@ dbl (2): rate, expression
 <h2>Pipe operator |&gt;</h2>
 <p>To prevent us from keep doing like a matryoshka doll</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a></a><span class="co"># Title: Nested function call example</span></span>
-<span id="cb20-2"><a></a><span class="co"># This shows the same work as a pipeline, but in nested form.</span></span>
-<span id="cb20-3"><a></a><span class="fu">h</span>(<span class="fu">g</span>(<span class="fu">f</span>(data_frame)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a></a><span class="co"># Title: Nested function call example</span></span>
+<span id="cb18-2"><a></a><span class="co"># This shows the same work as a pipeline, but in nested form.</span></span>
+<span id="cb18-3"><a></a><span class="fu">h</span>(<span class="fu">g</span>(<span class="fu">f</span>(data_frame)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>R by default supports Pipe operator |&gt; We can rewrite the above code as</p>
 <div class="columns">
 <div class="column">
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a></a><span class="co"># Pipe operator example</span></span>
-<span id="cb21-2"><a></a><span class="co"># Use the pipe operator to write the same </span></span>
-<span id="cb21-3"><a></a><span class="co"># steps in a clearer, left-to-right order.</span></span>
-<span id="cb21-4"><a></a>data_frame <span class="sc">|&gt;</span> </span>
-<span id="cb21-5"><a></a>  <span class="fu">f</span>() <span class="sc">|&gt;</span> </span>
-<span id="cb21-6"><a></a>  <span class="fu">g</span>() <span class="sc">|&gt;</span> </span>
-<span id="cb21-7"><a></a>  <span class="fu">h</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a></a><span class="co"># Pipe operator example</span></span>
+<span id="cb19-2"><a></a><span class="co"># Use the pipe operator to write the same </span></span>
+<span id="cb19-3"><a></a><span class="co"># steps in a clearer, left-to-right order.</span></span>
+<span id="cb19-4"><a></a>data_frame <span class="sc">|&gt;</span> </span>
+<span id="cb19-5"><a></a>  <span class="fu">f</span>() <span class="sc">|&gt;</span> </span>
+<span id="cb19-6"><a></a>  <span class="fu">g</span>() <span class="sc">|&gt;</span> </span>
+<span id="cb19-7"><a></a>  <span class="fu">h</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </div><div class="column">
 <div class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a></a><span class="co"># This is the equivalent code of the left one.</span></span>
-<span id="cb22-2"><a></a></span>
-<span id="cb22-3"><a></a>data_frame <span class="ot">&lt;-</span><span class="fu">f</span>(data_frame)</span>
-<span id="cb22-4"><a></a>data_frame <span class="ot">&lt;-</span><span class="fu">g</span>(data_frame)</span>
-<span id="cb22-5"><a></a>data_frame <span class="ot">&lt;-</span><span class="fu">h</span>(data_frame)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a></a><span class="co"># This is the equivalent code of the left one.</span></span>
+<span id="cb20-2"><a></a></span>
+<span id="cb20-3"><a></a>data_frame <span class="ot">&lt;-</span><span class="fu">f</span>(data_frame)</span>
+<span id="cb20-4"><a></a>data_frame <span class="ot">&lt;-</span><span class="fu">g</span>(data_frame)</span>
+<span id="cb20-5"><a></a>data_frame <span class="ot">&lt;-</span><span class="fu">h</span>(data_frame)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </div></div>
 <p>‘|&gt;’ takes the output from the left hand side and then <strong>pipes</strong> it to be the first argument of the right function.</p>
@@ -547,10 +550,10 @@ dbl (2): rate, expression
 <li>Select the designated columns by <code>select(COLUMN_NAMES)</code></li>
 </ul>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a></a><span class="co"># Title: Select expression columns</span></span>
-<span id="cb23-2"><a></a>ydat <span class="sc">|&gt;</span></span>
-<span id="cb23-3"><a></a>    <span class="fu">select</span>(symbol, nutrient, rate, expression) <span class="sc">|&gt;</span> <span class="co"># Keep gene, nutrient, growth rate, and expression.</span></span>
-<span id="cb23-4"><a></a>    <span class="fu">head</span>(<span class="dv">3</span>) <span class="co"># This line is for display control, you can omit it and the previous |&gt;.</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a></a><span class="co"># Title: Select expression columns</span></span>
+<span id="cb21-2"><a></a>ydat <span class="sc">|&gt;</span></span>
+<span id="cb21-3"><a></a>    <span class="fu">select</span>(symbol, nutrient, rate, expression) <span class="sc">|&gt;</span> <span class="co"># Keep gene, nutrient, growth rate, and expression.</span></span>
+<span id="cb21-4"><a></a>    <span class="fu">head</span>(<span class="dv">3</span>) <span class="co"># This line is for display control, you can omit it and the previous |&gt;.</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 4
   symbol nutrient  rate expression
@@ -567,10 +570,10 @@ dbl (2): rate, expression
 <li>Select the designated rows by <code>filter(CONDITION)</code></li>
 </ul>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a></a><span class="co"># Title: Filter rows by gene</span></span>
-<span id="cb25-2"><a></a>ydat<span class="sc">|&gt;</span></span>
-<span id="cb25-3"><a></a>    <span class="fu">filter</span>(symbol <span class="sc">==</span> <span class="st">'LEU1'</span>) <span class="sc">|&gt;</span> <span class="co"># Keep only the leucine biosynthesis gene LEU1.</span></span>
-<span id="cb25-4"><a></a>    <span class="fu">head</span>(<span class="dv">3</span>) <span class="co"># This line is for display control, you can omit it and the previous |&gt;.</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a></a><span class="co"># Title: Filter rows by gene</span></span>
+<span id="cb23-2"><a></a>ydat<span class="sc">|&gt;</span></span>
+<span id="cb23-3"><a></a>    <span class="fu">filter</span>(symbol <span class="sc">==</span> <span class="st">'LEU1'</span>) <span class="sc">|&gt;</span> <span class="co"># Keep only the leucine biosynthesis gene LEU1.</span></span>
+<span id="cb23-4"><a></a>    <span class="fu">head</span>(<span class="dv">3</span>) <span class="co"># This line is for display control, you can omit it and the previous |&gt;.</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 7
   symbol systematic_name nutrient  rate expression bp                   mf      
@@ -600,13 +603,13 @@ dbl (2): rate, expression
 <li>You can create new column by <code>mutate()</code></li>
 </ul>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a></a><span class="co"># Title: Create or modify columns</span></span>
-<span id="cb27-2"><a></a>ydat <span class="sc">|&gt;</span></span>
-<span id="cb27-3"><a></a>    <span class="fu">mutate</span>( <span class="co"># expression is log2(sample/reference); 2^expression recovers the raw ratio.</span></span>
-<span id="cb27-4"><a></a>              <span class="at">signal =</span> <span class="dv">2</span><span class="sc">^</span>expression,</span>
-<span id="cb27-5"><a></a>              <span class="at">restriction  =</span> <span class="st">"Nutrient-limited"</span></span>
-<span id="cb27-6"><a></a>              ) <span class="sc">|&gt;</span></span>
-<span id="cb27-7"><a></a>    <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a></a><span class="co"># Title: Create or modify columns</span></span>
+<span id="cb25-2"><a></a>ydat <span class="sc">|&gt;</span></span>
+<span id="cb25-3"><a></a>    <span class="fu">mutate</span>( <span class="co"># expression is log2(sample/reference); 2^expression recovers the raw ratio.</span></span>
+<span id="cb25-4"><a></a>              <span class="at">signal =</span> <span class="dv">2</span><span class="sc">^</span>expression,</span>
+<span id="cb25-5"><a></a>              <span class="at">restriction  =</span> <span class="st">"Nutrient-limited"</span></span>
+<span id="cb25-6"><a></a>              ) <span class="sc">|&gt;</span></span>
+<span id="cb25-7"><a></a>    <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 9
   symbol systematic_name nutrient  rate expression bp               mf    signal
@@ -622,15 +625,15 @@ dbl (2): rate, expression
 <h2>Perform summary statistics</h2>
 <p>Frequently we will need to provide summary statistics for your data, we can use <code>summarize()</code> to do it</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a></a><span class="co"># Title: Compute summary statistics</span></span>
-<span id="cb29-2"><a></a></span>
-<span id="cb29-3"><a></a>ydat <span class="sc">|&gt;</span></span>
-<span id="cb29-4"><a></a>    <span class="fu">summarize</span>( <span class="co"># Summarize expression with count, mean, standard deviation, and LEU1 row count.</span></span>
-<span id="cb29-5"><a></a>              <span class="at">n=</span><span class="fu">n</span>(),</span>
-<span id="cb29-6"><a></a>              <span class="at">mean_expr=</span><span class="fu">mean</span>(expression),</span>
-<span id="cb29-7"><a></a>              <span class="at">sd_expr=</span><span class="fu">sd</span>(expression),</span>
-<span id="cb29-8"><a></a>              <span class="at">n_leu1=</span><span class="fu">sum</span>(symbol<span class="sc">==</span><span class="st">'LEU1'</span>,<span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb29-9"><a></a>    )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a></a><span class="co"># Title: Compute summary statistics</span></span>
+<span id="cb27-2"><a></a></span>
+<span id="cb27-3"><a></a>ydat <span class="sc">|&gt;</span></span>
+<span id="cb27-4"><a></a>    <span class="fu">summarize</span>( <span class="co"># Summarize expression with count, mean, standard deviation, and LEU1 row count.</span></span>
+<span id="cb27-5"><a></a>              <span class="at">n=</span><span class="fu">n</span>(),</span>
+<span id="cb27-6"><a></a>              <span class="at">mean_expr=</span><span class="fu">mean</span>(expression),</span>
+<span id="cb27-7"><a></a>              <span class="at">sd_expr=</span><span class="fu">sd</span>(expression),</span>
+<span id="cb27-8"><a></a>              <span class="at">n_leu1=</span><span class="fu">sum</span>(symbol<span class="sc">==</span><span class="st">'LEU1'</span>,<span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb27-9"><a></a>    )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1 × 4
        n mean_expr sd_expr n_leu1
@@ -662,15 +665,15 @@ dbl (2): rate, expression
 </ul>
 </div><div class="column" style="width:65%;">
 <div class="cell">
-<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a></a><span class="co"># Title: Grouped summary by nutrient</span></span>
-<span id="cb31-2"><a></a>ydat <span class="sc">|&gt;</span></span>
-<span id="cb31-3"><a></a><span class="co"># Group the expression table by limiting nutrient,</span></span>
-<span id="cb31-4"><a></a>    <span class="fu">group_by</span>(nutrient) <span class="sc">|&gt;</span> </span>
-<span id="cb31-5"><a></a><span class="co">#  and compute summary statistics for each group.</span></span>
-<span id="cb31-6"><a></a>    <span class="fu">summarize</span>(      </span>
-<span id="cb31-7"><a></a>              <span class="at">n=</span><span class="fu">n</span>(),</span>
-<span id="cb31-8"><a></a>              <span class="at">mean_expr=</span><span class="fu">mean</span>(expression)</span>
-<span id="cb31-9"><a></a>                  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a></a><span class="co"># Title: Grouped summary by nutrient</span></span>
+<span id="cb29-2"><a></a>ydat <span class="sc">|&gt;</span></span>
+<span id="cb29-3"><a></a><span class="co"># Group the expression table by limiting nutrient,</span></span>
+<span id="cb29-4"><a></a>    <span class="fu">group_by</span>(nutrient) <span class="sc">|&gt;</span> </span>
+<span id="cb29-5"><a></a><span class="co">#  and compute summary statistics for each group.</span></span>
+<span id="cb29-6"><a></a>    <span class="fu">summarize</span>(      </span>
+<span id="cb29-7"><a></a>              <span class="at">n=</span><span class="fu">n</span>(),</span>
+<span id="cb29-8"><a></a>              <span class="at">mean_expr=</span><span class="fu">mean</span>(expression)</span>
+<span id="cb29-9"><a></a>                  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 3
   nutrient      n mean_expr
@@ -692,14 +695,14 @@ dbl (2): rate, expression
 <p><code>if_else(CONDITION, 'TRUE_VALUE', 'FALSE_VALUE')</code> for dichotomous processing</p>
 </div><div class="column" style="width:65%;">
 <div class="cell">
-<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a></a><span class="co"># Title: Create binary restriction status</span></span>
-<span id="cb33-2"><a></a><span class="co"># Use if_else() to add a restriction label based on growth rate.</span></span>
-<span id="cb33-3"><a></a>ydat <span class="sc">|&gt;</span></span>
-<span id="cb33-4"><a></a>    <span class="fu">select</span>(symbol, nutrient, rate, expression) <span class="sc">|&gt;</span></span>
-<span id="cb33-5"><a></a>    <span class="fu">mutate</span>( <span class="at">restriction =</span> <span class="fu">if_else</span>(</span>
-<span id="cb33-6"><a></a>        rate <span class="sc">==</span> <span class="fl">0.05</span>, <span class="st">"Severe restriction"</span>, <span class="st">"Relaxed"</span></span>
-<span id="cb33-7"><a></a>    )) <span class="sc">|&gt;</span></span>
-<span id="cb33-8"><a></a>    <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a></a><span class="co"># Title: Create binary restriction status</span></span>
+<span id="cb31-2"><a></a><span class="co"># Use if_else() to add a restriction label based on growth rate.</span></span>
+<span id="cb31-3"><a></a>ydat <span class="sc">|&gt;</span></span>
+<span id="cb31-4"><a></a>    <span class="fu">select</span>(symbol, nutrient, rate, expression) <span class="sc">|&gt;</span></span>
+<span id="cb31-5"><a></a>    <span class="fu">mutate</span>( <span class="at">restriction =</span> <span class="fu">if_else</span>(</span>
+<span id="cb31-6"><a></a>        rate <span class="sc">==</span> <span class="fl">0.05</span>, <span class="st">"Severe restriction"</span>, <span class="st">"Relaxed"</span></span>
+<span id="cb31-7"><a></a>    )) <span class="sc">|&gt;</span></span>
+<span id="cb31-8"><a></a>    <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 5
   symbol nutrient  rate expression restriction       
@@ -720,16 +723,16 @@ dbl (2): rate, expression
 </ul>
 </div><div class="column" style="width:65%;">
 <div class="cell">
-<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a></a><span class="co"># Title: Create categorical restriction stage</span></span>
-<span id="cb35-2"><a></a><span class="co"># Use case_when() to assign descriptive labels for selected growth rates.</span></span>
-<span id="cb35-3"><a></a>ydat <span class="sc">|&gt;</span></span>
-<span id="cb35-4"><a></a>    <span class="fu">select</span>(symbol, nutrient, rate, expression) <span class="sc">|&gt;</span></span>
-<span id="cb35-5"><a></a>    <span class="fu">mutate</span>( <span class="at">restriction =</span> <span class="fu">case_when</span>(</span>
-<span id="cb35-6"><a></a>        rate <span class="sc">&lt;=</span> <span class="fl">0.05</span> <span class="sc">~</span> <span class="st">"Severe restriction"</span>,</span>
-<span id="cb35-7"><a></a>        rate <span class="sc">&lt;=</span> <span class="fl">0.15</span> <span class="sc">~</span> <span class="st">"Moderate restriction"</span>,</span>
-<span id="cb35-8"><a></a>        rate <span class="sc">&lt;=</span> <span class="fl">0.3</span> <span class="sc">~</span> <span class="st">"Relaxed restriction"</span></span>
-<span id="cb35-9"><a></a>    ))<span class="sc">|&gt;</span></span>
-<span id="cb35-10"><a></a>    <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a></a><span class="co"># Title: Create categorical restriction stage</span></span>
+<span id="cb33-2"><a></a><span class="co"># Use case_when() to assign descriptive labels for selected growth rates.</span></span>
+<span id="cb33-3"><a></a>ydat <span class="sc">|&gt;</span></span>
+<span id="cb33-4"><a></a>    <span class="fu">select</span>(symbol, nutrient, rate, expression) <span class="sc">|&gt;</span></span>
+<span id="cb33-5"><a></a>    <span class="fu">mutate</span>( <span class="at">restriction =</span> <span class="fu">case_when</span>(</span>
+<span id="cb33-6"><a></a>        rate <span class="sc">&lt;=</span> <span class="fl">0.05</span> <span class="sc">~</span> <span class="st">"Severe restriction"</span>,</span>
+<span id="cb33-7"><a></a>        rate <span class="sc">&lt;=</span> <span class="fl">0.15</span> <span class="sc">~</span> <span class="st">"Moderate restriction"</span>,</span>
+<span id="cb33-8"><a></a>        rate <span class="sc">&lt;=</span> <span class="fl">0.3</span> <span class="sc">~</span> <span class="st">"Relaxed restriction"</span></span>
+<span id="cb33-9"><a></a>    ))<span class="sc">|&gt;</span></span>
+<span id="cb33-10"><a></a>    <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 5
   symbol nutrient  rate expression restriction       
@@ -767,14 +770,14 @@ dbl (2): rate, expression
 <li>You can rename column by <code>rename()</code></li>
 </ul>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a></a><span class="co"># Title: Rename columns</span></span>
-<span id="cb37-2"><a></a>ydat <span class="sc">|&gt;</span> <span class="co"># Rename selected expression columns to make them more readable.</span></span>
-<span id="cb37-3"><a></a>    <span class="fu">rename</span>(</span>
-<span id="cb37-4"><a></a>              <span class="at">Gene =</span> symbol,</span>
-<span id="cb37-5"><a></a>              <span class="at">Nutrient =</span> nutrient,</span>
-<span id="cb37-6"><a></a>              <span class="at">Rate =</span> rate</span>
-<span id="cb37-7"><a></a>              ) <span class="sc">|&gt;</span></span>
-<span id="cb37-8"><a></a>    <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a></a><span class="co"># Title: Rename columns</span></span>
+<span id="cb35-2"><a></a>ydat <span class="sc">|&gt;</span> <span class="co"># Rename selected expression columns to make them more readable.</span></span>
+<span id="cb35-3"><a></a>    <span class="fu">rename</span>(</span>
+<span id="cb35-4"><a></a>              <span class="at">Gene =</span> symbol,</span>
+<span id="cb35-5"><a></a>              <span class="at">Nutrient =</span> nutrient,</span>
+<span id="cb35-6"><a></a>              <span class="at">Rate =</span> rate</span>
+<span id="cb35-7"><a></a>              ) <span class="sc">|&gt;</span></span>
+<span id="cb35-8"><a></a>    <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 7
   Gene  systematic_name Nutrient  Rate expression bp                       mf   
@@ -789,14 +792,14 @@ dbl (2): rate, expression
 <h2>Groupby multiple conditions</h2>
 <p>You can group by multiple groups together, but note that they need to be stated in the same <code>group_by()</code> brackets</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a></a><span class="co"># Title: Multi-group summary</span></span>
-<span id="cb39-2"><a></a>ydat <span class="sc">|&gt;</span></span>
-<span id="cb39-3"><a></a>    <span class="fu">group_by</span>(nutrient, rate) <span class="sc">|&gt;</span> <span class="co"># Group by both limiting nutrient and growth rate,</span></span>
-<span id="cb39-4"><a></a>    <span class="fu">summarize</span>(                   <span class="co">#  then summarize the combined groups.</span></span>
-<span id="cb39-5"><a></a>              <span class="at">n=</span><span class="fu">n</span>(),</span>
-<span id="cb39-6"><a></a>              <span class="at">mean_expr=</span><span class="fu">mean</span>(expression),</span>
-<span id="cb39-7"><a></a>              <span class="at">sd_expr=</span><span class="fu">sd</span>(expression),</span>
-<span id="cb39-8"><a></a>    )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a></a><span class="co"># Title: Multi-group summary</span></span>
+<span id="cb37-2"><a></a>ydat <span class="sc">|&gt;</span></span>
+<span id="cb37-3"><a></a>    <span class="fu">group_by</span>(nutrient, rate) <span class="sc">|&gt;</span> <span class="co"># Group by both limiting nutrient and growth rate,</span></span>
+<span id="cb37-4"><a></a>    <span class="fu">summarize</span>(                   <span class="co">#  then summarize the combined groups.</span></span>
+<span id="cb37-5"><a></a>              <span class="at">n=</span><span class="fu">n</span>(),</span>
+<span id="cb37-6"><a></a>              <span class="at">mean_expr=</span><span class="fu">mean</span>(expression),</span>
+<span id="cb37-7"><a></a>              <span class="at">sd_expr=</span><span class="fu">sd</span>(expression),</span>
+<span id="cb37-8"><a></a>    )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <!-- 
 ## Combining Dataframes
@@ -809,24 +812,6 @@ Consider we have data_frame `brauer2007_tidy.csv` and `brauer2007_sysname2go.csv
 
 ::: {.cell}
 
-```{.r .cell-code}
-annot <- read_csv("https://bdsr.stephenturner.us/data/brauer2007_sysname2go.csv")
-```
-
-::: {.cell-output .cell-output-stderr}
-
-```
-Rows: 5536 Columns: 3
-── Column specification ────────────────────────────────────────────────────────
-Delimiter: ","
-chr (3): systematic_name, bp, mf
-
-ℹ Use `spec()` to retrieve the full column specification for this data.
-ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
-```
-
-
-:::
 :::
 
 
@@ -874,13 +859,13 @@ Join expression rows to Gene Ontology labels by the yeast systematic name.You ca
 <ul>
 <li>Visualization library in R for creating elegant and complex visualizations.</li>
 <li><code>ggplot2</code> is part of the <code>tidyverse</code> collection of R packages.</li>
-<li>Developed by Hadley Wickham <span class="citation" data-cites="wickham2010layered">[@wickham2010layered]</span>. He received the COPSS Presidents’ Award for his contributions to the tidyverse collection.</li>
+<li>Developed by Hadley Wickham <span class="citation" data-cites="wickham2010layered">(<a href="#/final-notes" role="doc-biblioref" onclick="">Wickham 2010</a>)</span>. He received the COPSS Presidents’ Award for his contributions to the tidyverse collection.</li>
 <li>Flexible and intuitive once you understand its core concepts.</li>
 </ul>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb40-2"><a></a><span class="co"># or you can load ggplot2 directly</span></span>
-<span id="cb40-3"><a></a><span class="fu">library</span>(ggplot2)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb38-2"><a></a><span class="co"># or you can load ggplot2 directly</span></span>
+<span id="cb38-3"><a></a><span class="fu">library</span>(ggplot2)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
 <section id="about-the-data" class="slide level2">
@@ -902,17 +887,7 @@ Join expression rows to Gene Ontology labels by the yeast systematic name.You ca
 </div></div>
 <p><strong>Read the data</strong></p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a></a>gm <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://bdsr.stephenturner.us/data/gapminder.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Rows: 1704 Columns: 6
-── Column specification ────────────────────────────────────────────────────────
-Delimiter: ","
-chr (2): country, continent
-dbl (4): year, lifeExp, pop, gdpPercap
-
-ℹ Use `spec()` to retrieve the full column specification for this data.
-ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
-</div>
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a></a>gm <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://bdsr.stephenturner.us/data/gapminder.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
 <section id="ggplot2-example" class="slide level2">
@@ -924,7 +899,7 @@ dbl (4): year, lifeExp, pop, gdpPercap
 <div class="cell-output-display">
 <div>
 <figure>
-<p><a href="tidyverse_files/figure-html/unnamed-chunk-25-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img data-src="tidyverse_files/figure-html/unnamed-chunk-25-1.png" width="672"></a></p>
+<p><a href="tidyverse_files/figure-revealjs/unnamed-chunk-25-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img data-src="tidyverse_files/figure-revealjs/unnamed-chunk-25-1.png" width="960"></a></p>
 </figure>
 </div>
 </div>
@@ -934,8 +909,8 @@ dbl (4): year, lifeExp, pop, gdpPercap
 <h2>Components in the graph</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/ggplot2/fig_element.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Common components of a figure, figure from @ggplot2"><img data-src="../../..\assets/images/ggplot2/fig_element.png" alt="Common components of a figure, figure from @ggplot2"></a></p>
-<figcaption>Common components of a figure, figure from <span class="citation" data-cites="ggplot2">@ggplot2</span></figcaption>
+<p><a href="../../..\assets/images/ggplot2/fig_element.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Common components of a figure, figure from @ggplot2"><img data-src="../../..\assets/images/ggplot2/fig_element.png" alt="Common components of a figure, figure from Wickham (2016)"></a></p>
+<figcaption>Common components of a figure, figure from <span class="citation" data-cites="ggplot2">Wickham (<a href="#/final-notes" role="doc-biblioref" onclick="">2016</a>)</span></figcaption>
 </figure>
 </div>
 </section>
@@ -985,7 +960,7 @@ dbl (4): year, lifeExp, pop, gdpPercap
 </div><div class="column">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/ggplot2/layer.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Layer features of ggplot2"><img data-src="../../..\assets/images/ggplot2/layer.png" alt="Layer features of ggplot2"></a></p>
+<p><a href="../../..\assets/images/ggplot2/layer.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Layer features of ggplot2"><img data-src="../../..\assets/images/ggplot2/layer.webp" alt="Layer features of ggplot2"></a></p>
 <figcaption>Layer features of ggplot2</figcaption>
 </figure>
 </div>
@@ -1003,20 +978,20 @@ dbl (4): year, lifeExp, pop, gdpPercap
 </ul>
 </div><div class="column" style="width:57%;">
 <div class="cell">
-<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a></a><span class="co"># Initialize a ggplot object with </span></span>
-<span id="cb43-2"><a></a><span class="co"># data and aesthetic mappings</span></span>
-<span id="cb43-3"><a></a>p <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(<span class="at">data=</span>gm, </span>
-<span id="cb43-4"><a></a>  <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> gdpPercap))</span>
-<span id="cb43-5"><a></a>p  <span class="co"># Display the base plot (no layers added yet)</span></span>
-<span id="cb43-6"><a></a></span>
-<span id="cb43-7"><a></a><span class="co"># Alternative </span></span>
-<span id="cb43-8"><a></a><span class="co"># p &lt;- ggplot(gm, aes(gdpPercap))</span></span>
-<span id="cb43-9"><a></a><span class="co"># p</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a></a><span class="co"># Initialize a ggplot object with </span></span>
+<span id="cb40-2"><a></a><span class="co"># data and aesthetic mappings</span></span>
+<span id="cb40-3"><a></a>p <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(<span class="at">data=</span>gm, </span>
+<span id="cb40-4"><a></a>  <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> gdpPercap))</span>
+<span id="cb40-5"><a></a>p  <span class="co"># Display the base plot (no layers added yet)</span></span>
+<span id="cb40-6"><a></a></span>
+<span id="cb40-7"><a></a><span class="co"># Alternative </span></span>
+<span id="cb40-8"><a></a><span class="co"># p &lt;- ggplot(gm, aes(gdpPercap))</span></span>
+<span id="cb40-9"><a></a><span class="co"># p</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div id="fig-1" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig">
 <div aria-describedby="fig-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="tidyverse_files/figure-html/fig-1-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;1: Showing coordinate systems in ggplot2"><img data-src="tidyverse_files/figure-html/fig-1-1.png" width="672"></a>
+<a href="tidyverse_files/figure-revealjs/fig-1-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;1: Showing coordinate systems in ggplot2"><img data-src="tidyverse_files/figure-revealjs/fig-1-1.png" width="960"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Showing coordinate systems in ggplot2
@@ -1079,11 +1054,11 @@ Figure&nbsp;1: Showing coordinate systems in ggplot2
 <div class="columns">
 <div class="column">
 <div class="cell">
-<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a></a>p<span class="sc">+</span><span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> lifeExp))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a></a>p<span class="sc">+</span><span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> lifeExp))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="tidyverse_files/figure-html/unnamed-chunk-27-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Scatter plot for GDP per capita and life expectancy"><img data-src="tidyverse_files/figure-html/unnamed-chunk-27-1.png" width="672" alt="Scatter plot for GDP per capita and life expectancy"></a></p>
+<p><a href="tidyverse_files/figure-revealjs/unnamed-chunk-27-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Scatter plot for GDP per capita and life expectancy"><img data-src="tidyverse_files/figure-revealjs/unnamed-chunk-27-1.png" width="960" alt="Scatter plot for GDP per capita and life expectancy"></a></p>
 <figcaption>Scatter plot for GDP per capita and life expectancy</figcaption>
 </figure>
 </div>
@@ -1091,11 +1066,11 @@ Figure&nbsp;1: Showing coordinate systems in ggplot2
 </div>
 </div><div class="column">
 <div class="cell">
-<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a></a>p<span class="sc">+</span><span class="fu">geom_boxplot</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a></a>p<span class="sc">+</span><span class="fu">geom_boxplot</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="tidyverse_files/figure-html/unnamed-chunk-28-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Box plot for life expectancy"><img data-src="tidyverse_files/figure-html/unnamed-chunk-28-1.png" width="672" alt="Box plot for life expectancy"></a></p>
+<p><a href="tidyverse_files/figure-revealjs/unnamed-chunk-28-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Box plot for life expectancy"><img data-src="tidyverse_files/figure-revealjs/unnamed-chunk-28-1.png" width="960" alt="Box plot for life expectancy"></a></p>
 <figcaption>Box plot for life expectancy</figcaption>
 </figure>
 </div>
@@ -1113,15 +1088,12 @@ Figure&nbsp;1: Showing coordinate systems in ggplot2
 <div class="columns">
 <div class="column">
 <div class="cell">
-<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a></a><span class="fu">ggplot</span>(<span class="at">data=</span>gm)<span class="sc">+</span></span>
-<span id="cb46-2"><a></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">x=</span>gdpPercap, <span class="at">color=</span>continent))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>`stat_bin()` using `bins = 30`. Pick better value `binwidth`.</code></pre>
-</div>
+<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a></a><span class="fu">ggplot</span>(<span class="at">data=</span>gm)<span class="sc">+</span></span>
+<span id="cb43-2"><a></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">x=</span>gdpPercap, <span class="at">color=</span>continent))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="tidyverse_files/figure-html/unnamed-chunk-29-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Histogram for GDP per capita"><img data-src="tidyverse_files/figure-html/unnamed-chunk-29-1.png" width="672" alt="Histogram for GDP per capita"></a></p>
+<p><a href="tidyverse_files/figure-revealjs/unnamed-chunk-29-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Histogram for GDP per capita"><img data-src="tidyverse_files/figure-revealjs/unnamed-chunk-29-1.png" width="960" alt="Histogram for GDP per capita"></a></p>
 <figcaption>Histogram for GDP per capita</figcaption>
 </figure>
 </div>
@@ -1129,12 +1101,12 @@ Figure&nbsp;1: Showing coordinate systems in ggplot2
 </div>
 </div><div class="column">
 <div class="cell">
-<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a></a><span class="fu">ggplot</span>(<span class="at">data=</span>gm)<span class="sc">+</span></span>
-<span id="cb48-2"><a></a>  <span class="fu">geom_bar</span>(<span class="fu">aes</span>(<span class="at">x=</span>continent,<span class="at">fill=</span>continent))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a></a><span class="fu">ggplot</span>(<span class="at">data=</span>gm)<span class="sc">+</span></span>
+<span id="cb44-2"><a></a>  <span class="fu">geom_bar</span>(<span class="fu">aes</span>(<span class="at">x=</span>continent,<span class="at">fill=</span>continent))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="tidyverse_files/figure-html/unnamed-chunk-30-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Number of records in each continent"><img data-src="tidyverse_files/figure-html/unnamed-chunk-30-1.png" width="672" alt="Number of records in each continent"></a></p>
+<p><a href="tidyverse_files/figure-revealjs/unnamed-chunk-30-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Number of records in each continent"><img data-src="tidyverse_files/figure-revealjs/unnamed-chunk-30-1.png" width="960" alt="Number of records in each continent"></a></p>
 <figcaption>Number of records in each continent</figcaption>
 </figure>
 </div>
@@ -1220,17 +1192,17 @@ Figure&nbsp;1: Showing coordinate systems in ggplot2
 <section id="example" class="slide level2">
 <h2>Example</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a></a><span class="co"># Create a scatter plot with customized axis and color legend labels</span></span>
-<span id="cb49-2"><a></a>   p <span class="sc">+</span></span>
-<span id="cb49-3"><a></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> lifeExp, <span class="at">color=</span>continent)) <span class="sc">+</span>  <span class="co"># Add points layer for data representation</span></span>
-<span id="cb49-4"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">name=</span><span class="st">"GDP per capita"</span>) <span class="sc">+</span>  <span class="co"># Customize x-axis label</span></span>
-<span id="cb49-5"><a></a>  <span class="fu">scale_y_continuous</span>(<span class="at">name=</span><span class="st">"Life Expectancy"</span>,<span class="at">breaks=</span><span class="fu">c</span>(<span class="dv">25</span>,<span class="dv">50</span>,<span class="dv">75</span>)) <span class="sc">+</span> <span class="co"># Customize y-axis label</span></span>
-<span id="cb49-6"><a></a>  <span class="fu">scale_colour_discrete</span>(<span class="at">name=</span><span class="st">"Continent"</span>,<span class="at">labels=</span><span class="fu">c</span>(<span class="st">"Afr"</span>, <span class="st">"Ameri"</span>, <span class="st">"Asia"</span>, <span class="st">"Eur"</span>, <span class="st">"Ocean"</span>))  <span class="co"># Customize color legend title</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a></a><span class="co"># Create a scatter plot with customized axis and color legend labels</span></span>
+<span id="cb45-2"><a></a>   p <span class="sc">+</span></span>
+<span id="cb45-3"><a></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> lifeExp, <span class="at">color=</span>continent)) <span class="sc">+</span>  <span class="co"># Add points layer for data representation</span></span>
+<span id="cb45-4"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">name=</span><span class="st">"GDP per capita"</span>) <span class="sc">+</span>  <span class="co"># Customize x-axis label</span></span>
+<span id="cb45-5"><a></a>  <span class="fu">scale_y_continuous</span>(<span class="at">name=</span><span class="st">"Life Expectancy"</span>,<span class="at">breaks=</span><span class="fu">c</span>(<span class="dv">25</span>,<span class="dv">50</span>,<span class="dv">75</span>)) <span class="sc">+</span> <span class="co"># Customize y-axis label</span></span>
+<span id="cb45-6"><a></a>  <span class="fu">scale_colour_discrete</span>(<span class="at">name=</span><span class="st">"Continent"</span>,<span class="at">labels=</span><span class="fu">c</span>(<span class="st">"Afr"</span>, <span class="st">"Ameri"</span>, <span class="st">"Asia"</span>, <span class="st">"Eur"</span>, <span class="st">"Ocean"</span>))  <span class="co"># Customize color legend title</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div id="fig-5" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig">
 <div aria-describedby="fig-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="tidyverse_files/figure-html/fig-5-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-12" title="Figure&nbsp;2: Scatter plot of GDP per capita vs life expectancy with customized axis and legend labels."><img data-src="tidyverse_files/figure-html/fig-5-1.png" width="672"></a>
+<a href="tidyverse_files/figure-revealjs/fig-5-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-12" title="Figure&nbsp;2: Scatter plot of GDP per capita vs life expectancy with customized axis and legend labels."><img data-src="tidyverse_files/figure-revealjs/fig-5-1.png" width="960"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2: Scatter plot of GDP per capita vs life expectancy with customized axis and legend labels.
@@ -1246,8 +1218,8 @@ Figure&nbsp;2: Scatter plot of GDP per capita vs life expectancy with customized
 <div class="column" style="width:60%;">
 <p>Add the function <code>ggsave("FILE_PATH+FILE_NAME.png")</code> after your ggplot instructions:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a></a><span class="co"># Saving plots as figure_theme_grey.png at the folder figure</span></span>
-<span id="cb50-2"><a></a><span class="fu">ggsave</span>(<span class="st">"figure_1.png"</span>,p)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a></a><span class="co"># Saving plots as figure_theme_grey.png at the folder figure</span></span>
+<span id="cb46-2"><a></a><span class="fu">ggsave</span>(<span class="st">"figure_1.png"</span>,p)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ul>
 <li>It supports most of the common image formats like <code>pdf</code>, <code>jpeg</code>, <code>png</code></li>
@@ -1261,7 +1233,7 @@ Figure&nbsp;2: Scatter plot of GDP per capita vs life expectancy with customized
 </div>
 </div></div>
 </section>
-<section id="final-notes" class="slide level2">
+<section id="final-notes" class="slide level2 smaller scrollable">
 <h2>Final notes</h2>
 <ul>
 <li>There are far more things you can do in <code>ggplot2</code></li>
@@ -1269,6 +1241,23 @@ Figure&nbsp;2: Scatter plot of GDP per capita vs life expectancy with customized
 </ul>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-ismay2025statistical" class="csl-entry" role="listitem">
+Ismay, Chester, Albert Y Kim, and Arturo Valdivia. 2025. <em>Statistical Inference via Data Science: A Moderndive into r and the Tidyverse</em>. Chapman; Hall/CRC.
+</div>
+<div id="ref-bg2" class="csl-entry" role="listitem">
+Millet, Jean-François. 1847. <em>The Winnower</em>. Oil on canvas. The National Gallery.
+</div>
+<div id="ref-wickham2010layered" class="csl-entry" role="listitem">
+Wickham, Hadley. 2010. <span>“A Layered Grammar of Graphics.”</span> <em>Journal of Computational and Graphical Statistics</em> 19 (1): 3–28.
+</div>
+<div id="ref-ggplot2" class="csl-entry" role="listitem">
+———. 2016. <em>Ggplot2: Elegant Graphics for Data Analysis</em>. Springer-Verlag New York. <a href="https://ggplot2.tidyverse.org">https://ggplot2.tidyverse.org</a>.
+</div>
+<div id="ref-wickham2017r" class="csl-entry" role="listitem">
+Wickham, Hadley, Garrett Grolemund, et al. 2017. <em>R for Data Science</em>. Vol. 2. O’Reilly Sebastopol.
+</div>
+</div>
 </section></section>
 
     </div>
@@ -1488,6 +1477,99 @@ Figure&nbsp;2: Scatter plot of GDP per capita vs life expectancy with customized
         ]
       });
     </script>
+    <script>
+    (function () {
+      document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+        var vSecs = hSec.querySelectorAll(":scope > section");
+        if (vSecs.length > 0) {
+          vSecs.forEach(function (vSec, v) {
+            vSec.setAttribute("data-chalk-h", String(h));
+            vSec.setAttribute("data-chalk-v", String(v));
+          });
+        } else {
+          hSec.setAttribute("data-chalk-h", String(h));
+          hSec.setAttribute("data-chalk-v", "0");
+        }
+      });
+    })();
+    </script>
+    <script src="../../../assets/js/print-chalkboard-all.js"></script>
+    
+
+    <script>
+
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+
+      // slide changes (different for each slide format).
+
+      (function () {
+
+        // dispatch for htmlwidgets
+
+        function fireSlideEnter() {
+
+          const event = window.document.createEvent("Event");
+
+          event.initEvent("slideenter", true, true);
+
+          window.document.dispatchEvent(event);
+
+        }
+
+    
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+
+          fireSlideEnter();
+
+    
+
+          // dispatch for shiny
+
+          if (window.jQuery) {
+
+            if (previousSlide) {
+
+              window.jQuery(previousSlide).trigger("hidden");
+
+            }
+
+            if (currentSlide) {
+
+              window.jQuery(currentSlide).trigger("shown");
+
+            }
+
+          }
+
+        }
+
+    
+
+        // hookup for slidy
+
+        if (window.w3c_slidy) {
+
+          window.w3c_slidy.add_observer(function (slide_num) {
+
+            // slide_num starts at position 1
+
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+
+          });
+
+        }
+
+    
+
+      })();
+
+    </script>
+
+    
+
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")

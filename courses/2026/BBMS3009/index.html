@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="Yu Cheng Hsu">
 
 <title>BBMS3009 Genome Science – Yu Cheng Hsu</title>
 <style>
@@ -67,6 +68,11 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script>
+if (/print-pdf|view=print/i.test(window.location.search)) {
+  window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+}
+</script>
 
 
 </head>
@@ -119,6 +125,21 @@ ul.task-list li input[type="checkbox"] {
   </li>  
     </ul>
   </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-teaching" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Teaching</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-teaching">    
+        <li>
+    <a class="dropdown-item" href="../../../teaching/plague-sim.html">
+ <span class="dropdown-text">Epidemic Simulator (Shinylive)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../teaching/plague-briefing.html">
+ <span class="dropdown-text">Classroom Briefing (RevealJS)</span></a>
+  </li>  
+    </ul>
+  </li>
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
@@ -144,6 +165,12 @@ ul.task-list li input[type="checkbox"] {
 
 <div class="quarto-title-meta">
 
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Yu Cheng Hsu </p>
+          </div>
+  </div>
     
   
     
@@ -168,7 +195,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>Functional genomics</td>
 <td><a href="../../../courses/2026/BBMS3009/functional-genomics.html">Blank</a></td>
-<td><a href="../../../courses/2026/BBMS3009/functional-genomics-sketch1.html">Sketches</a></td>
+<td><a href="sketches/functional-genomics-sketch1.pdf">Cohort 1 PDF</a> · <a href="sketches/functional-genomics-sketch2.pdf">Cohort 2 PDF</a></td>
 <td><a href="../../../courses/2026/BBMS3009/functional-genomics-full.html">Full</a></td>
 </tr>
 </tbody>
@@ -177,6 +204,23 @@ ul.task-list li input[type="checkbox"] {
 
 
 </main> <!-- /main -->
+<script>
+(function () {
+  document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+    var vSecs = hSec.querySelectorAll(":scope > section");
+    if (vSecs.length > 0) {
+      vSecs.forEach(function (vSec, v) {
+        vSec.setAttribute("data-chalk-h", String(h));
+        vSec.setAttribute("data-chalk-v", String(v));
+      });
+    } else {
+      hSec.setAttribute("data-chalk-h", String(h));
+      hSec.setAttribute("data-chalk-v", "0");
+    }
+  });
+})();
+</script>
+<script src="../../../assets/js/print-chalkboard-all.js"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

@@ -212,6 +212,11 @@
       margin-right: 0; 
     }
   </style>
+  <script>
+  if (/print-pdf|view=print/i.test(window.location.search)) {
+    window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+  }
+  </script>
 </head>
 <body class="quarto-light">
   <div class="reveal">
@@ -265,7 +270,7 @@ Dr.&nbsp;Yu Cheng Hsu
 </div><div class="column" style="width:44%;">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/network/meme2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img data-src="../../..\assets/images/network/meme2.png" class="quarto-figure quarto-figure-center" style="width:65.0%"></a></p>
+<p><a href="../../..\assets/images/network/meme2.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img data-src="../../..\assets/images/network/meme2.webp" class="quarto-figure quarto-figure-center" style="width:65.0%"></a></p>
 </figure>
 </div>
 </div></div>
@@ -417,7 +422,7 @@ k_i^{\text{out}} = \sum_{j=1}^{N} A_{ij} \quad \text{(Outward activity / gregari
 <div class="column" style="width:50%;">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/network/centrality.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img data-src="../../..\assets/images/network/centrality.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></a></p>
+<p><a href="../../..\assets/images/network/centrality.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img data-src="../../..\assets/images/network/centrality.webp" class="quarto-figure quarto-figure-center" style="width:100.0%"></a></p>
 </figure>
 </div>
 </div><div class="column" style="width:50%;">
@@ -536,7 +541,7 @@ C_B(i) = \sum_{s \neq i \neq t \in V} \frac{\sigma_{st}(i)}{\sigma_{st}}
 <figure>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/network/cluster.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Flavor pairing communities @ahn2011flavor"><img data-src="../../..\assets/images/network/cluster.png" class="quarto-figure quarto-figure-center" style="width:70.0%" alt="Flavor pairing communities Ahn et al. (2011)"></a></p>
+<p><a href="../../..\assets/images/network/cluster.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Flavor pairing communities @ahn2011flavor"><img data-src="../../..\assets/images/network/cluster.webp" class="quarto-figure quarto-figure-center" style="width:70.0%" alt="Flavor pairing communities Ahn et al. (2011)"></a></p>
 </figure>
 </div>
 <figcaption><em>Flavor pairing communities <span class="citation" data-cites="ahn2011flavor">Ahn et al. (<a href="#/refernce-list" role="doc-biblioref" onclick="">2011</a>)</span></em></figcaption>
@@ -764,7 +769,7 @@ D = \max_{i, j \in V} d_{ij}
 <figure>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/network/correlation.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Merchant category correlation matrix and graph @leo2016correlations"><img data-src="../../..\assets/images/network/correlation.png" class="quarto-figure quarto-figure-center" style="width:50.0%" alt="Merchant category correlation matrix and graph Leo et al. (2016)"></a></p>
+<p><a href="../../..\assets/images/network/correlation.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Merchant category correlation matrix and graph @leo2016correlations"><img data-src="../../..\assets/images/network/correlation.webp" class="quarto-figure quarto-figure-center" style="width:50.0%" alt="Merchant category correlation matrix and graph Leo et al. (2016)"></a></p>
 </figure>
 </div>
 <figcaption>Merchant category correlation matrix and graph <span class="citation" data-cites="leo2016correlations">Leo et al. (<a href="#/refernce-list" role="doc-biblioref" onclick="">2016</a>)</span></figcaption>
@@ -856,7 +861,7 @@ D = \max_{i, j \in V} d_{ij}
 <figure>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/network/IGD.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Network showing the relation between IGD, PHQ, and social withdrawal @fong2024comorbidity"><img data-src="../../..\assets/images/network/IGD.png" class="quarto-figure quarto-figure-center" style="width:70.0%" alt="Network showing the relation between IGD, PHQ, and social withdrawal Fong et al. (2024)"></a></p>
+<p><a href="../../..\assets/images/network/IGD.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Network showing the relation between IGD, PHQ, and social withdrawal @fong2024comorbidity"><img data-src="../../..\assets/images/network/IGD.webp" class="quarto-figure quarto-figure-center" style="width:70.0%" alt="Network showing the relation between IGD, PHQ, and social withdrawal Fong et al. (2024)"></a></p>
 </figure>
 </div>
 <figcaption>Network showing the relation between IGD, PHQ, and social withdrawal <span class="citation" data-cites="fong2024comorbidity">Fong et al. (<a href="#/refernce-list" role="doc-biblioref" onclick="">2024</a>)</span></figcaption>
@@ -910,7 +915,7 @@ D = \max_{i, j \in V} d_{ij}
 <figure>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/network/hopeless.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Hopelessness and Suicide Ideation Network @junus2024evaluating"><img data-src="../../..\assets/images/network/hopeless.png" class="quarto-figure quarto-figure-center" style="width:65.0%" alt="Hopelessness and Suicide Ideation Network Junus and Yip (2024)"></a></p>
+<p><a href="../../..\assets/images/network/hopeless.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Hopelessness and Suicide Ideation Network @junus2024evaluating"><img data-src="../../..\assets/images/network/hopeless.webp" class="quarto-figure quarto-figure-center" style="width:65.0%" alt="Hopelessness and Suicide Ideation Network Junus and Yip (2024)"></a></p>
 </figure>
 </div>
 <figcaption>Hopelessness and Suicide Ideation Network <span class="citation" data-cites="junus2024evaluating">Junus and Yip (<a href="#/refernce-list" role="doc-biblioref" onclick="">2024</a>)</span></figcaption>
@@ -1049,7 +1054,7 @@ P(Y = y \mid \theta) = \frac{\exp\left(\theta^\top g(y)\right)}{\kappa(\theta)}
 </div><div class="column" style="width:30%;">
 <div class="quarto-figure quarto-figure-right">
 <figure>
-<p><a href="../../..\assets/images/network/X.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11"><img data-src="../../..\assets/images/network/X.png" class="quarto-figure quarto-figure-right" style="width:80.0%"></a></p>
+<p><a href="../../..\assets/images/network/X.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-11"><img data-src="../../..\assets/images/network/X.webp" class="quarto-figure quarto-figure-right" style="width:80.0%"></a></p>
 </figure>
 </div>
 </div></div>
@@ -1540,6 +1545,23 @@ Yu, Yeon Jung, Christopher McCarty, James Holland Jones, and Xiaoming Li. 2016. 
         ]
       });
     </script>
+    <script>
+    (function () {
+      document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+        var vSecs = hSec.querySelectorAll(":scope > section");
+        if (vSecs.length > 0) {
+          vSecs.forEach(function (vSec, v) {
+            vSec.setAttribute("data-chalk-h", String(h));
+            vSec.setAttribute("data-chalk-v", String(v));
+          });
+        } else {
+          hSec.setAttribute("data-chalk-h", String(h));
+          hSec.setAttribute("data-chalk-v", "0");
+        }
+      });
+    })();
+    </script>
+    <script src="../../../assets/js/print-chalkboard-all.js"></script>
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")

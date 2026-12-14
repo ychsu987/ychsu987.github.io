@@ -12,7 +12,7 @@
 <link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.7.32">
 
-  <meta name="author" content="Dr.&nbsp;Yu Cheng Hsu">
+  <meta name="author" content="Yu Cheng Hsu">
   <title>Yu Cheng Hsu – Epidemiology workshop</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -212,18 +212,23 @@
       margin-right: 0; 
     }
   </style>
+  <script>
+  if (/print-pdf|view=print/i.test(window.location.search)) {
+    window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+  }
+  </script>
 </head>
 <body class="quarto-light">
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-background="/assets/images/epi_workshop/background-1.jpg" data-background-opacity="0.8" data-background-position="right" data-background-size="35% 100%" class="quarto-title-block center">
+<section id="title-slide" data-background="/assets/images/epi_workshop/background-1.webp" data-background-opacity="0.8" data-background-position="right" data-background-size="35% 100%" class="quarto-title-block center">
   <h1 class="title">Epidemiology workshop</h1>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Dr.&nbsp;Yu Cheng Hsu 
+Yu Cheng Hsu 
 </div>
 </div>
 </div>
@@ -281,7 +286,7 @@ Dr.&nbsp;Yu Cheng Hsu
 <p>Investigators want to determine whether drinking from a specific water source increases the risk of infection.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/epi_workshop/illustration.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Illustration"><img data-src="../../..\assets/images/epi_workshop/illustration.png" style="width:95.0%" alt="Illustration"></a></p>
+<p><a href="../../..\assets/images/epi_workshop/illustration.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Illustration"><img data-src="../../..\assets/images/epi_workshop/illustration.webp" style="width:95.0%" alt="Illustration"></a></p>
 <figcaption>Illustration</figcaption>
 </figure>
 </div>
@@ -1162,6 +1167,23 @@ Zou, Guangyong. 2004. <span>“A Modified Poisson Regression Approach to Prospec
         ]
       });
     </script>
+    <script>
+    (function () {
+      document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+        var vSecs = hSec.querySelectorAll(":scope > section");
+        if (vSecs.length > 0) {
+          vSecs.forEach(function (vSec, v) {
+            vSec.setAttribute("data-chalk-h", String(h));
+            vSec.setAttribute("data-chalk-v", String(v));
+          });
+        } else {
+          hSec.setAttribute("data-chalk-h", String(h));
+          hSec.setAttribute("data-chalk-v", "0");
+        }
+      });
+    })();
+    </script>
+    <script src="../../../assets/js/print-chalkboard-all.js"></script>
     
 
     <script>
