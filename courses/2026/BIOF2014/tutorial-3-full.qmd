@@ -1,0 +1,11 @@
+---
+title: "Tutorial 3: Multivariate Statistics (Solutions)"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    html-math-method: katex
+---
+
+{{< include /_content/tutorials/biof2014/t3-multivariate.qmd >}}

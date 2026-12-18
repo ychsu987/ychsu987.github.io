@@ -15,4 +15,5 @@
 .DS_Store
 Thumbs.db
 
-/assets
+# Large raw datasets (exceed GitHub 100 MB limit)
+/assets/data/BBMS7402/

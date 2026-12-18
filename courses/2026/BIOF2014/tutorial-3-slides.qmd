@@ -1,0 +1,8 @@
+---
+title: "Tutorial 3: Multivariate Statistics"
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css, ../../../assets/css/student_view.css]
+---
+
+{{< include /_content/tutorials/biof2014/t3-multivariate.qmd >}}

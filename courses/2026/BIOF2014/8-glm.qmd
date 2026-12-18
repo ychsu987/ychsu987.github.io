@@ -1,0 +1,19 @@
+---
+title: "Generalized Linear Models"
+subtitle: "Logistic, Multinomial, and Ordinal Regression"
+title-slide-attributes:
+    data-background-image: /assets/images/biof2014/triangle.jpg
+    data-background-size: 35% 100%
+    data-background-position: right
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css, ../../../assets/css/student_view.css]
+---
+
+## Intended learning outcomes {.smaller}
+
+- Explain the three components of a Generalized Linear Model (random component, systematic component, and link function).
+- Formulate binary, multinomial, and ordinal logistic regression models and interpret regression coefficients ($\beta$) as log-odds ratios.
+- Connect logistic regression to contingency table analysis and confounding (e.g., Simpson's paradox).
+
+{{< include /_content/stats/glm-logistic.qmd >}}

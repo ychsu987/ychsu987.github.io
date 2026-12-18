@@ -1,0 +1,8 @@
+---
+title: "Tutorial 4: Multivariate Discrete Distributions"
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css, ../../../assets/css/student_view.css]
+---
+
+{{< include /_content/tutorials/biof2014/t4-multinomial.qmd >}}

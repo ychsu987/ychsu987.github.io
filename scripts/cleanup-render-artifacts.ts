@@ -67,6 +67,7 @@ async function removeIfExists(path: string): Promise<void> {
 await walk(".");
 await removeIfExists(join(outputDirRel, "_freeze"));
 await removeIfExists(join(outputDirRel, "site_output"));
+await removeIfExists(join(outputDirRel, "assets/data/BBMS7402"));
 
 console.log(
   `Cleanup finished: ${removedDirs} *_files director${removedDirs === 1 ? "y" : "ies"}, ${removedFiles} .quarto_ipynb file${removedFiles === 1 ? "" : "s"}.`,

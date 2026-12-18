@@ -1,0 +1,11 @@
+---
+title: "Tutorial 4: Multivariate Discrete Distributions (Solutions)"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    html-math-method: katex
+---
+
+{{< include /_content/tutorials/biof2014/t4-multinomial.qmd >}}

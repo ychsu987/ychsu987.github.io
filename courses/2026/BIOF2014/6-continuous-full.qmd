@@ -1,0 +1,19 @@
+---
+title: "Continuous distribution family"
+title-slide-attributes:
+    data-background-image: /assets/images/biof2014/cover-normal.jpg
+    data-background-size: 35% 100%
+    data-background-position: right
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css]
+---
+
+## Intended learning outcomes
+
+- Identify key properties of Normal, $\chi^2$, Student's $t$, and Beta distributions.
+- Understand the application of conjugate priors in Bayesian estimation for Normal parameters.
+- Apply Markov's and Chebyshev's inequalities to bound probabilities.
+- Explain the Law of Large Numbers (LLN) and Central Limit Theorem (CLT) and their implications for statistical inference.
+
+{{< include /_content/stats/continuous-family.qmd >}}

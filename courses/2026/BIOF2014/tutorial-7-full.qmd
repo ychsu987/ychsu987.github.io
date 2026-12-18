@@ -1,0 +1,11 @@
+---
+title: "Tutorial 7: Parametric Estimation and Model Fitting (Solutions)"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    html-math-method: katex
+---
+
+{{< include /_content/tutorials/biof2014/t7-model-fitting.qmd >}}

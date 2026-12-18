@@ -45,10 +45,20 @@ Reusable slide bodies and tutorial sections included via `{{< include /_content/
 |---|---|---|
 | `lr-diagnostics.qmd` | Regression diagnostics & model fit | BBMS2013 (`Linear regression.qmd`, `-full.qmd`) |
 | `lr-ehr.qmd` | Linear regression on EHR data | SBMS7402 (`lr.qmd`) |
+| `categorical-ehr.qmd` | Advanced EHR categorical & count models (calibration, separation, ordinal, multinomial, Poisson/NB + offset) | SBMS7402 (`categorical.qmd`) |
 | `doe.qmd` | Design of experiments / study design | SBMS7402 (`Study design.qmd`) |
 | `its.qmd` | Interrupted time series analysis | BIOF4002 (`its.qmd`) |
 | `ode.qmd` | ODE modeling & numerical integration | BIOF3001 (`adt-model.qmd`, `-full.qmd`) |
 | `network.qmd` | Network science fundamentals | `courses/talks/Network-science/network.qmd` |
+| `uniform-distribution.qmd` | Uniform & empirical distributions, expectation | BIOF2014 (`1-distribution.qmd`, `-full.qmd`) |
+| `binomial-family.qmd` | Bernoulli, binomial, geometric, negative binomial, hypergeometric | BIOF2014 (`2-binomial.qmd`, `-full.qmd`) |
+| `multivariate-stats.qmd` | Joint, marginal, conditional distributions, Simpson's paradox | BIOF2014 (`3-multivariate.qmd`, `-full.qmd`) |
+| `multinomial-family.qmd` | Categorical, multinomial, Dirichlet distributions | BIOF2014 (`4-multinomial.qmd`, `-full.qmd`) |
+| `poisson-family.qmd` | Poisson, exponential, Gamma distributions | BIOF2014 (`5-poisson.qmd`, `-full.qmd`) |
+| `continuous-family.qmd` | Normal, $\chi^2$, conjugate priors, LLN, CLT | BIOF2014 (`6-continuous.qmd`, `-full.qmd`) |
+| `mle-hypothesis-testing.qmd` | Likelihood, MLE, MAP, Fisher Info, hypothesis testing, AIC/BIC, FDR | BIOF2014 (`7-model-fitting.qmd`, `-full.qmd`) |
+| `glm-logistic.qmd` | Generalized linear models, logistic, multinomial & ordinal regression | BIOF2014 (`8-glm.qmd`, `-full.qmd`) |
+| `em-algorithm.qmd` | Latent variables, EM algorithm, ELBO, GMM, K-means comparison | BIOF2014 (`9-em.qmd`, `-full.qmd`) |
 
 ## Bioinformatics & Clinical Applications (`_content/bioinformatics/`)
 
@@ -72,5 +82,6 @@ Reusable slide bodies and tutorial sections included via `{{< include /_content/
 | `tutorials/bbms1021/t1.qmd`, `t1-1.qmd`, `t2.qmd`, `t3.qmd` | 2026 BBMS1021 live-html `{webr}` tutorials | `courses/2026/BBMS1021/tutorial_*.qmd` |
 | `tutorials/bbms1021/legacy-2025/t2.qmd`, `t3.qmd` | 2025 BBMS1021 tutorial bodies | `courses/2025/BBMS1021/tutorial/tutorial_*.qmd` |
 | `tutorials/sbms7202/r-basic.qmd`, `ggplot.qmd` | SBMS7202 practice exercises | `courses/2026/SBMS7202/practice-question-*.qmd` |
+| `tutorials/biof2014/t1-discrete.qmd` … `t7-model-fitting.qmd`, `t9-em.qmd` | 2026 BIOF2014 tutorial question sets (t1 & t9 use `{webr}`) | `courses/2026/BIOF2014/tutorial-*.qmd` (HTML, `-full`, `-slides`) |
 | `revisions/bbms1021-exam.qmd` | BBMS1021 exam revision slides | `courses/2026/BBMS1021/revision.qmd` |
 | `talks/ai-watermark.qmd` | AI watermarking talk | `courses/talks/AI-watermark/ai-watermark.qmd` |

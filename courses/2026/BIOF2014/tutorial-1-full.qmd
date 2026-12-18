@@ -1,0 +1,20 @@
+---
+title: "Tutorial 1: Uniform and Empirical Distributions (Solutions)"
+format:
+  live-html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    self-contained: true
+resources: ../../../assets/data/biof2014/uk-daily-births.csv
+webr:
+  packages:
+    - readr
+    - dplyr
+    - lubridate
+    - ggplot2
+engine: knitr
+eval: false
+---
+
+{{< include /_content/tutorials/biof2014/t1-discrete.qmd >}}

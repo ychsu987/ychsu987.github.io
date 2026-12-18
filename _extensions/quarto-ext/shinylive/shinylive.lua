@@ -40,16 +40,40 @@ function throw_quarto_error(err_msg, ...)
   assert(false, err_msg .. "\n")
 end
 
+-- Escape non-ASCII characters in JSON strings to ASCII \uXXXX (including
+-- UTF-16 surrogate pairs for > U+FFFF) so Windows non-UTF-8 Python stdin
+-- locales (e.g. cp950) do not corrupt UTF-8 bytes into lone surrogates.
+local function escapeNonAsciiJson(str)
+  if not str or str == "" then
+    return str
+  end
+  local out = {}
+  for _, cp in utf8.codes(str) do
+    if cp < 128 then
+      out[#out + 1] = string.char(cp)
+    elseif cp <= 0xFFFF then
+      out[#out + 1] = string.format("\\u%04x", cp)
+    else
+      local v = cp - 0x10000
+      local hi = 0xD800 + (v >> 10)
+      local lo = 0xDC00 + (v & 0x3FF)
+      out[#out + 1] = string.format("\\u%04x\\u%04x", hi, lo)
+    end
+  end
+  return table.concat(out)
+end
+
 -- Python specific method to call py-shinylive
 -- @param args: list of string arguments to pass to py-shinylive
 -- @param input: string to pipe into to py-shinylive
 function callPythonShinylive(args, input)
   -- Try calling `pandoc.pipe('shinylive', ...)` and if it fails, print a message
   -- about installing shinylive python package.
+  local safeInput = escapeNonAsciiJson(input)
   local res
   local status, err = pcall(
     function()
-      res = pandoc.pipe("shinylive", args, input)
+      res = pandoc.pipe("shinylive", args, safeInput)
     end
   )
 

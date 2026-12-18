@@ -1,0 +1,8 @@
+---
+title: "Tutorial 6: Continuous Distribution Family"
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css, ../../../assets/css/student_view.css]
+---
+
+{{< include /_content/tutorials/biof2014/t6-continuous.qmd >}}

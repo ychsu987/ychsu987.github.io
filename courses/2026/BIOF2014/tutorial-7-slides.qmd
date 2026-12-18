@@ -1,0 +1,8 @@
+---
+title: "Tutorial 7: Parametric Estimation and Model Fitting"
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css, ../../../assets/css/student_view.css]
+---
+
+{{< include /_content/tutorials/biof2014/t7-model-fitting.qmd >}}

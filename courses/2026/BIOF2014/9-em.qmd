@@ -1,0 +1,23 @@
+---
+title: "Parametric Estimation"
+subtitle: "Expectation-Maximization Algorithm"
+title-slide-attributes:
+    data-background-image: /assets/images/biof2014/cover-normal.jpg
+    data-background-size: 35% 100%
+    data-background-position: right
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css, ../../../assets/css/student_view.css]
+    code-line-numbers: true
+engine: knitr
+---
+
+## Intended learning outcomes {.smaller}
+
+
+- Understand the conceptual framework of latent variables and missing data.
+- Explain the mathematical objective of the Expectation-Maximization (EM) algorithm.
+- Step through the E-step and M-step to update parameter estimates.
+- Implement a basic EM algorithm for a Gaussian Mixture Model in Python/R.
+
+{{< include /_content/stats/em-algorithm.qmd >}}

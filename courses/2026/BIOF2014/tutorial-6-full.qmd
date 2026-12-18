@@ -1,0 +1,11 @@
+---
+title: "Tutorial 6: Continuous Distribution Family (Solutions)"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    html-math-method: katex
+---
+
+{{< include /_content/tutorials/biof2014/t6-continuous.qmd >}}

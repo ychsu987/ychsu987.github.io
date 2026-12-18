@@ -1,22 +1,22 @@
-## Synthea COVID-19 EHR
+# EHR Data Architecture & Vocabularies
 
+## Synthea COVID-19 EHR
 
 ::: {.columns}
 
 ::: {.column width="62%"}
 
-- Data Source **Synthea Open-Source Synthetic EHR Relational Dataset** 
+- **Data Source:** Synthea Open-Source Synthetic EHR Relational Dataset (Walonoski et al., 2020)
 
-- Data Generation methods: 
-  - Researchers simulate the open-source Synthea patient generator calibrated to early epidemiological surveillance.
-  - Synthetic patients are generated with realistic Massachusetts demographics and pre-existing chronic comorbidities 
-
+- **Data Generation Methods:**
+  - Researchers calibrated the open-source Synthea patient generator to early epidemiological surveillance (WHO/CDC).
+  - Synthetic patients are simulated with realistic Massachusetts demographics, pre-existing chronic comorbidities, and longitudinal SARS-CoV-2 clinical trajectories.
 
 :::
 
 ::: {.column width="35%"}
 
-**Data structure**
+**Data Structure**
 
 ```
 └── data/
@@ -41,7 +41,7 @@ library(tidyr)
 library(stringr)
 library(lubridate)
 
-# Base URL for open-access Synthea 100-patient relational CSV tables
+# Base path for open-access Synthea relational CSV tables
 base_url <- "../../../assets/data/BBMS7402/data/"
 
 patients     <- read.csv(paste0(base_url, "patients.csv"))
@@ -50,12 +50,19 @@ conditions   <- read.csv(paste0(base_url, "conditions.csv"))
 observations <- read.csv(paste0(base_url, "observations.csv"))
 medications  <- read.csv(paste0(base_url, "medications.csv"))
 
-# Inspect table dimensions (100 patients across thousands of longitudinal clinical events)
-sapply(list(patients = patients, encounters = encounters, 
-            conditions = conditions, observations = observations), nrow)
+# Inspect table dimensions across longitudinal clinical tables
+sapply(
+  list(
+    patients     = patients,
+    encounters   = encounters,
+    conditions   = conditions,
+    observations = observations
+  ),
+  nrow
+)
 ```
 
-## Data Architecture 
+## Data Architecture
 
 Electronic Health Record (EHR) and administrative claims databases are **normalized** into separate relational tables to avoid data redundancy and handle irregular patient visit schedules.
 
@@ -66,7 +73,7 @@ Electronic Health Record (EHR) and administrative claims databases are **normali
 
 ---
 
-- A composite primary key is a primary key formed by combining two or more columns
+- A **composite primary key** is a primary key formed by combining two or more columns (e.g., `PATIENT` + `ENCOUNTER` + `CODE` + `DATE`) when no single column guarantees uniqueness.
 
 | Table Name | Primary Key | Foreign Key(s) | Granularity (1 Row = ...) | Synthea Clinical Fields |
 |:----|:---|:---|:--------------|:--------------|
@@ -78,9 +85,9 @@ Electronic Health Record (EHR) and administrative claims databases are **normali
 
 Real-world healthcare queries rely on standardized terminology rather than free-text names:
 
--   **SNOMED CT / ICD-10:** Hierarchical diagnosis codes (e.g., SNOMED `44054006` = Type 2 diabetes mellitus; ICD-10 `E11.9`).
--   **LOINC (Logical Observation Identifiers Names and Codes):** Laboratory and vital sign measurements (e.g., `4548-4` = Hemoglobin A1c; `8480-6` = Systolic Blood Pressure; `39156-5` = Body Mass Index).
--   **RxNorm / ATC:** Medication classification (e.g., `860975` = Metformin).
+- **SNOMED CT / ICD-10:** Hierarchical diagnosis codes (e.g., SNOMED `840539006` = Confirmed COVID-19; `44054006` = Type 2 diabetes mellitus; ICD-10 `E11.9`).
+- **LOINC (Logical Observation Identifiers Names and Codes):** Laboratory and vital sign measurements (e.g., `4548-4` = Hemoglobin A1c; `8480-6` = Systolic Blood Pressure; `39156-5` = Body Mass Index).
+- **RxNorm / ATC:** Medication classification (e.g., `860975` = Metformin).
 
 ## Filtering on `conditions` & `observations`
 
@@ -102,45 +109,43 @@ head(t2d_conditions |> select(PATIENT, ENCOUNTER, dx_date, CODE, DESCRIPTION))
 ```{r}
 #| echo: true
 #| eval: true
-
 # 2. Extract numeric BMI (LOINC 39156-5) and HbA1c (LOINC 4548-4) measurements
 clinical_labs <- observations |>
   filter(CODE %in% c("39156-5", "4548-4")) |>
   mutate(
-    obs_date = as.Date(DATE),
+    obs_date    = as.Date(DATE),
     numeric_val = as.numeric(VALUE)
   ) |>
   filter(!is.na(numeric_val))
+
 clinical_labs |> head()
 ```
 
 # Relational Joins & Cohort Construction
 
-## Merging data from different
+## Merging Data from Different Tables
 
-- Statistical model `lm()`, `glm()`  expects a **single rectangular design matrix** where **1 row = 1 patient** and every column represents an exposure, covariate, or outcome
-- Modern database does not design to directly for statistical model
-  - **Fragmented Clinical Domains**: No single table has the full picture
-  - **Irregular Longitudinal Schedules**: 1-to-Many Cardinality, One patient may have 1 demographic record, 15 clinic/hospital visits, 8 chronic diagnoses, and 120 lab results.
-  - **Defining Denominators & Exclusions Without Data Loss**: A patient with no rows in encounters.csv for an inpatient admission is still a valid study subject.
-- **Relational joins** bridges between normalized hospital data storage and patient-level statistical modeling
+- Statistical models (`lm()`, `glm()`, `coxph()`) expect a **single rectangular design matrix** where **1 row = 1 patient** and every column represents an exposure, covariate, or outcome.
+- Modern clinical databases are not stored as flat matrices because of:
+  - **Fragmented Clinical Domains:** No single table holds demographics, diagnoses, labs, and admissions together.
+  - **Irregular Longitudinal Schedules (1-to-Many):** One patient may have $1$ demographic record, $15$ hospital visits, $8$ chronic diagnoses, and $120$ lab results.
+  - **Preserving Denominators Without Data Loss:** A patient with zero inpatient rows in `encounters.csv` is still a valid study subject (`hospitalized = 0`).
+- **Relational joins** bridge normalized hospital storage and patient-level statistical modeling.
 
 ## Mutating Joins
 
-
 ::: {.columns}
 
-::: {.column width = "60%"}
+::: {.column width="60%"}
 
--   **`left_join(x, y, by = ...)`**: Retains **all rows** in your primary cohort table `x`, attaching matching columns from `y` (filling `NA` where no match exists). 
--   **`inner_join(x, y, by = ...)`**: Retains **only rows** present in both `x` and `y`.
--   **`right_join(x, y, by = ...)`**: Retains all rows in the right table `y`, attaching matching columns from `x` (filling `NA` where `x` has no match). Functionally equivalent to `left_join(y, x)`.
--   **`full_join(x, y, by = ...)`** (Full Outer Join): Retains all rows from both `x` and `y`.
-
+- **`left_join(x, y, by = ...)`**: Retains **all rows** in your primary cohort table `x`, attaching matching columns from `y` (filling `NA` where no match exists).
+- **`inner_join(x, y, by = ...)`**: Retains **only rows** present in both `x` and `y`.
+- **`right_join(x, y, by = ...)`**: Retains all rows in the right table `y`, attaching matching columns from `x` (filling `NA` where `x` has no match). Functionally equivalent to `left_join(y, x)`.
+- **`full_join(x, y, by = ...)`** *(Full Outer Join)*: Retains all rows from both `x` and `y`.
 
 :::
 
-::: {.column width = "37%"}
+::: {.column width="37%"}
 
 ![Illustration of different join methods](https://arc2r.github.io/book/images/joins.png)
 
@@ -148,29 +153,34 @@ clinical_labs |> head()
 
 :::
 
-## Example data
+## Example Data
 
-**Table X**: Confirmed COVID-19 patients
+**Table X: Confirmed COVID-19 patients**
+
 ```{r}
 #| echo: true
-#| Eval: true
+#| eval: true
 #| output-location: column
 
 # Table X: Confirmed COVID-19 patients
 covid_dx_tbl <- conditions |>
   filter(CODE == "840539006") |>
   group_by(PATIENT) |>
-  summarise(covid_date = min(as.Date(START)), 
-  .groups = "drop")
+  summarise(
+    covid_date = min(as.Date(START)),
+    .groups = "drop"
+  )
 
 covid_dx_tbl |> head(3)
 ```
 
 **Table Y: Inpatient admission patients**
+
 ```{r}
 #| echo: true
-#| Eval: true
+#| eval: true
 #| output-location: column
+
 inpatient_tbl <- encounters |>
   filter(ENCOUNTERCLASS == "inpatient") |>
   group_by(PATIENT) |>
@@ -183,19 +193,168 @@ inpatient_tbl <- encounters |>
 inpatient_tbl |> head(3)
 ```
 
-## Ilustration of join
+## Illustration of Mutating Joins
+
+**`left_join`**: ALL confirmed COVID-19 patients, whether admitted or treated outpatient (`NA`)
 
 ```{r}
 #| echo: true
-#| Eval: true
+#| eval: true
+all_covid_cohort <- covid_dx_tbl |>
+  left_join(inpatient_tbl, by = "PATIENT", relationship = "one-to-one") |>
+  mutate(ever_hospitalized = if_else(!is.na(inpatient_visits), 1L, 0L))
 
-covid_dx_tbl |>
-  inner_join(inpatient_tbl, by = "PATIENT", relationship = "one-to-one") |> head(3)
+all_covid_cohort |> head(3)
 ```
 
-## B. Filtering Joins as Reproducible Audit Trails
+**`inner_join`**: ONLY patients who have BOTH confirmed COVID-19 AND an inpatient admission
+
+```{r}
+#| echo: true
+#| eval: true
+both_covid_and_inpatient <- covid_dx_tbl |>
+  inner_join(inpatient_tbl, by = "PATIENT", relationship = "one-to-one")
+
+both_covid_and_inpatient |> head(3)
+```
+
+## Filtering Joins
 
 Rather than silently dropping patients with `filter()`, use **filtering joins** to construct an explicit **STROBE / CONSORT cohort attrition flowchart**:
 
--   **`semi_join(x, y, by = ...)`**: Keeps rows in `x` that have a match in `y` (without duplicating rows if `y` has multiple matches).
--   **`anti_join(x, y, by = ...)`**: Keeps rows in `x` that **do not** have a match in `y`—ideal for logging and inspecting excluded patients.
+- **`semi_join(x, y, by = ...)`**: Keeps rows in `x` that have a match in `y` (without duplicating rows if `y` has multiple matches).
+- **`anti_join(x, y, by = ...)`**: Keeps rows in `x` that **do not** have a match in `y`—ideal for logging and inspecting excluded patients.
+
+**Scenario:** Construct an adult confirmed COVID-19 cohort ($\ge 18$ years at diagnosis), while explicitly logging patients who only had suspected COVID-19 (`840544004`) without laboratory confirmation (`840539006`).
+
+## R Example: Attrition Audit with `anti_join()`
+
+```{r}
+#| echo: true
+#| eval: true
+# Step 1: Identify first confirmed COVID-19 diagnosis per patient (Index Date)
+first_confirmed <- conditions |>
+  filter(CODE == "840539006") |>
+  mutate(index_date = as.Date(START)) |>
+  group_by(PATIENT) |>
+  summarise(index_date = min(index_date, na.rm = TRUE), .groups = "drop")
+
+first_confirmed |> head(3)
+```
+
+```{r}
+#| echo: true
+#| eval: true
+# Step 2: Identify patients with suspected COVID-19 who were NEVER confirmed
+suspected_only <- conditions |>
+  filter(CODE == "840544004") |>
+  distinct(PATIENT) |>
+  anti_join(first_confirmed, by = "PATIENT")
+
+suspected_only |> head(3)
+cat("Suspected-only patients excluded:", nrow(suspected_only), "\n")
+```
+
+## Filtering Join vs. `filter()`
+
+| Dimension | `anti_join(x, y, by = ...)` | `filter(!id %in% y$id)` |
+| --- | ----- | ----- |
+| **Composite Keys** | Natively matches multiple columns cleanly. | Only checks a single vector. |
+| **Handling of `NA`** | Explicit, predictable control (`na_matches = "never"` or `"na"`). | If `excluded_ids` contains an `NA`, rows in `x` with `id = NA` can be silently dropped or misclassified. |
+| **Database & SQL Scaling** | Translates directly into native SQL (`WHERE NOT EXISTS`). | Generates massive clauses that hit query length limits or force large ID lists into RAM. |
+| **Code Readability & STROBE Auditing** | Self-documenting relational intent; partitions included vs. excluded cohorts. | Blends value-based clinical thresholds (`age >= 18`) with cross-table relational exclusions. |
+
+# Longitudinal Reshaping & Temporal Windows
+
+## Reshaping Between Long and Wide Formats (`tidyr`)
+
+- **Long format** (`PATIENT`, `DATE`, `biomarker`, `numeric_val`): Optimal for storage, filtering by time windows, and `ggplot2` visualization.
+- **Wide format** (`PATIENT`, `ENCOUNTER`, `body_temp_c`, `spo2_pct`): Required as the design matrix for regression (`lm`, `glm`) and survival models (`coxph`).
+
+## Example Long Table
+
+```{r}
+#| echo: true
+#| eval: true
+target_loincs <- c(
+  "8310-5"  = "body_temp_c",
+  "8867-4"  = "heart_rate_bpm",
+  "2708-6"  = "spo2_pct",
+  "48065-7" = "d_dimer_ng_ml",
+  "1988-5"  = "crp_mg_l"
+)
+
+# Step 1: Filter to target biomarkers and standardize variable names
+vitals_long <- observations |>
+  filter(CODE %in% names(target_loincs)) |>
+  mutate(
+    biomarker   = recode(CODE, !!!target_loincs),
+    numeric_val = as.numeric(VALUE)
+  ) |>
+  filter(!is.na(numeric_val)) |>
+  select(PATIENT, ENCOUNTER, DATE, biomarker, numeric_val)
+
+vitals_long |> head(3)
+```
+
+## Long $\rightarrow$ Wide (`pivot_wider()`)
+
+`values_fn`: If a patient has two temperature or $\text{SpO}_2$ readings recorded during the same encounter, omitting `values_fn` causes `pivot_wider()` to return list-columns (`<dbl [2]>`). Passing `values_fn = mean` guarantees a clean numeric design matrix.
+
+```{r}
+#| echo: true
+#| eval: true
+# Note: values_fn = mean safely collapses duplicate draws taken on the same encounter
+vitals_wide <- vitals_long |>
+  pivot_wider(
+    id_cols     = c(PATIENT, ENCOUNTER),
+    names_from  = biomarker,
+    values_from = numeric_val,
+    values_fn   = mean
+  )
+
+vitals_wide |> head(3)
+```
+
+## Wide $\rightarrow$ Long (`pivot_longer()`)
+
+```{r}
+#| echo: true
+#| eval: true
+# Reshape the wide vitals matrix back to LONG format for multi-panel visualization
+vitals_tidy_long <- vitals_wide |>
+  pivot_longer(
+    cols           = c(body_temp_c, heart_rate_bpm, spo2_pct, d_dimer_ng_ml, crp_mg_l),
+    names_to       = "biomarker",
+    values_to      = "measurement",
+    values_drop_na = TRUE
+  )
+
+vitals_tidy_long |> head(3)
+```
+
+## Comparison
+
+
+| Dimension | Wider Format | Longer Format |
+| --- | ----- | ----- |
+| **Unit of Observation (Row)** | One row per **subject or encounter**. | One row per **clinical event or measurement**. |
+| **Storage Efficiency in EHRs** | **Sparse & memory-heavy** when tests are ordered irregularly. | **Compact & normalized**; only tests performed are stored, avoiding empty `NA`s. |
+| **Primary Analytical Use Cases** | • Fitting multivariable regression models (`lm`, `glm`, `coxph`)<br>• Feature engineering | • Longitudinal/mixed-effects models (`lme4`)<br>• Scoring multi-item questionnaires & batch unit cleaning |
+| **Handling Repeated Measurements** | Requires explicit aggregation (`values_fn = mean`). | Natively accommodates irregular repeat timestamps. |
+
+# Summary & Wrap-Up
+
+## Key Takeaways: From Raw EHRs to Analysis-Ready Cohorts
+
+1. **Respect Relational Normalization:** EHRs separate demographics, visits, diagnoses, and labs across normalized tables linked by **primary/composite keys** and **SNOMED/LOINC/RxNorm** vocabularies.
+2. **Choose Joins Intentionally:**
+   - Use **`left_join()`** anchored on a master cohort spine (`1 row = 1 patient`) to preserve denominators and validate cardinality with `relationship = "one-to-one"` or `"many-to-one"`.
+   - Use **`semi_join()`** and **`anti_join()`** to document STROBE cohort inclusion and exclusion criteria reproducibly.
+3. **Reshape for the Task:** Store and filter clinical events in **long format** (`pivot_longer()`), and collapse/pivot into **wide format** (`pivot_wider(..., values_fn = ...)`) for statistical modeling.
+
+## Bridge to Upcoming SBMS7402 Lectures
+
+- **Lecture 6 (*Categorical & Questionnaire Data*):** Use `pivot_longer()` to score multi-item Likert scales and fit logistic regression on binary outcomes (`hosp_30d`).
+- **Lecture 7 (*Survival Analysis*):** Compute `time_to_event = pmin(event_date, censor_date) - index_date` inside your temporal pipeline for Kaplan-Meier and Cox PH models.
+- **Lecture 9 (*Comorbidity Networks*):** Apply a self-join (`inner_join(dx, dx, by = "PATIENT")`) on long diagnosis tables to construct disease co-occurrence networks.

@@ -1,0 +1,14 @@
+---
+title: "Tutorial 9: Expectation-Maximization (EM) Algorithm"
+format:
+  live-html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    self-contained: true
+    css: ../../../assets/css/tutorial_student.css
+engine: knitr
+eval: false
+---
+
+{{< include /_content/tutorials/biof2014/t9-em.qmd >}}

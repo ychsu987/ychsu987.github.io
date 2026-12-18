@@ -1,0 +1,18 @@
+---
+title: "Measuring in Intervals"
+subtitle: "Poisson and Related Distributions"
+title-slide-attributes:
+    data-background-image: /assets/images/biof2014/cover-poisson.png
+    data-background-size: 30% 100%
+    data-background-position: right
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css, ../../../assets/css/student_view.css]
+---
+
+## Intended Learning Outcomes {.c}
+
+- Characterize Poisson, Exponential, and Gamma distribution
+- Apply Bayesian priors for Poisson, Exponential, and Gamma distribution
+
+{{< include /_content/stats/poisson-family.qmd >}}

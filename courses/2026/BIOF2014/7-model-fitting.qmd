@@ -1,0 +1,19 @@
+---
+title: "Parametric Estimation"
+subtitle: "MLE and hypothesis testing"
+title-slide-attributes:
+    data-background-image: /assets/images/biof2014/cover-normal.jpg
+    data-background-size: 35% 100%
+    data-background-position: right
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css, ../../../assets/css/student_view.css]
+---
+
+## Intended learning outcomes {.smaller}
+
+- Define and formulate the likelihood function ($\mathcal{L}_n(\theta)$) as the joint density of IID observations, and interpret Fisher Information as the curvature governing estimator uncertainty.
+- Differentiate between MLE and Maximum A Posteriori (MAP) estimates, and recognize when numerical optimization is needed.
+- Compare hypothesis testing approaches (Wald, LRT, permutation), model selection (AIC/BIC), and multiple testing correction (Bonferroni vs. FDR).
+
+{{< include /_content/stats/mle-hypothesis-testing.qmd >}}

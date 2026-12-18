@@ -1,0 +1,497 @@
+## Quick Recap {.smaller}
+
+| Dimension | SBMS7202 (L3) | SBMS7402 W02 | **Today** |
+|--|---|---|---|
+| **Framing** | ML binary classifier on a clean table | 2×2 tables, RR vs. OR, Modified Poisson | **Clinical inference, calibration & EHR edge cases** |
+| **Outcomes** | Binary $\{0, 1\}$ | Binary $\{0, 1\}$ | **Binary pitfalls, Ordinal, Multinomial, Counts/Rates** |
+| **Evaluation** | Accuracy, ROC-AUC, $p > 0.5$ cutoff | $p$-values, Fisher's exact, 95% CI | **Calibration, Brier score, separation, overdispersion** |
+| **Follow-up** | Ignored (static snapshot) | Fixed cohort window | **Unequal person-time (`offset`)** → bridge to **W07** |
+
+# Beyond Classification
+
+## Prediction vs. Inference: don't drop confounders by $p$-value! {.smaller}
+
+
+
+We learned to drop predictors with $p > 0.05$ to simplify a classifier. In **observational EHR research**, that rule can **bias your clinical conclusion**:
+
+
+::: {.columns}
+
+::: {.column}
+
+**ML / Prediction Model ($\hat{Y}$)**
+
+- **Goal**: Predict who will die (`death`), using the most parsimonious feature set.
+- **Variable selection**: Drop weak predictors ($p>0.05$), use stepwise AIC, or LASSO.
+- **Why it's fine here**: If `drug` is mostly prescribed to frail patients, drug acts as a valid proxy for frailty, the model still predicts risk accurately!
+
+:::
+
+::: {.column}
+
+**Clinical / EHR Inference ($\hat{\beta}$)**
+
+- **Goal**: Estimate the causal / adjusted effect of a specific exposure (e.g., Does drug increase mortality?).
+- **Variable selection**: Guided by clinical knowledg
+- **Why dropping hurts**: Removing a confounder (even if $p>0.05$) forces `drug` to absorb the confounder's effect (omitted-variable bias / confounding by indication).
+
+:::
+
+:::
+
+## Example: Confounders
+
+Suppose frailer patients are more likely to receive a `drug`, while the drug itself has no true effect on mortality (true OR=1.0)
+
+
+```{r}
+#| echo: true
+#| eval: true
+set.seed(7402)
+n <- 600
+frail <- rnorm(n)                                       # Confounder
+drug    <- rbinom(n, 1, plogis(0.9 * frail))            # Sicker patients get drug
+death   <- rbinom(n, 1, plogis(-1.8 + 0.0 * drug + 0.55 * frail)) # True drug OR = 1.0
+```
+
+$$
+\small 
+\begin{aligned}
+\text{Death} = & 0.55\times\text{frail} \\
+\text{drug} = & 0.9\times\text{frail}
+\end{aligned}
+$$
+
+::: {.columns}
+
+::: {.column}
+
+```{r}
+#| echo: true
+#| eval: true
+m_crude <- glm(death ~ drug, family = binomial())
+round(c(
+  crude_OR_drug = exp(coef(m_crude)["drug"]),
+  p_drug_crude  = summary(m_crude)$coef["drug", 4]
+), 2)
+
+```
+
+:::
+
+::: {.column}
+
+```{r}
+#| echo: true
+#| eval: true
+m_ad <- glm(death ~ drug + frail, family = binomial())
+round(c(
+  adj_OR_drug   = exp(coef(m_ad)["drug"]),
+  p_drug_adj    = summary(m_ad)$coef["drug", 4]
+), 2)
+```
+
+:::
+
+:::
+
+> **Rule of thumb:** Never use variable selection to decide which confounders to keep when estimating an exposure or treatment effect in EHR.
+
+## Beyond ROC-AUC
+
+Suppose we build a 30-day sepsis mortality model at **Hospital A** (a tertiary referral ICU with high baseline mortality), and deploy it unchanged at **Hospital B** (a community hospital with healthier patients).
+
+- Risk factors (e.g., age, lactate, SOFA score) rank patients the same way at both hospitals.
+- For an average patient (`lp = -1.6`), Hospital A has a higher baseline risk (**37.8%**) than Hospital B (**16.8%**).
+
+We compare 2 models deployed at **Hospital B**:
+
+- **Model A:** Trained on Hospital B data → deployed at Hospital B
+- **Model B:** Trained on Hospital A data → deployed at Hospital B
+
+```{r}
+#| echo: true
+m_a <- plogis(-1.6)       # True risk at Hospital B = 16.8%
+m_b <- plogis(-1.6 + 1.1) # Model B's inflated prediction = 37.8%
+```
+
+
+---
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 10
+#| fig-height: 3.0
+library(ggplot2)
+set.seed(7402)
+n <- 2500
+lp <- rnorm(n, mean = -1.6, sd = 1.1)
+p_true <- plogis(lp)
+y <- rbinom(n, 1, p_true)
+
+# Model A: well-calibrated; Model B: monotonic shift (+1.1 on logit scale -> SAME AUC!)
+p_A <- p_true
+p_B <- plogis(lp + 1.1)
+
+calc_roc <- function(y, p) {
+  ord <- order(p, decreasing = TRUE)
+  yo <- y[ord]
+  tpr <- c(0, cumsum(yo) / sum(yo))
+  fpr <- c(0, cumsum(1 - yo) / sum(1 - yo))
+  auc <- sum(diff(fpr) * (head(tpr, -1) + tail(tpr, -1)) / 2)
+  list(df = data.frame(fpr = fpr, tpr = tpr), auc = auc)
+}
+
+rocA <- calc_roc(y, p_A)
+rocB <- calc_roc(y, p_B)
+brierA <- mean((y - p_A)^2)
+brierB <- mean((y - p_B)^2)
+
+cal_df <- function(y, p, label) {
+  bins <- cut(p, breaks = quantile(p, probs = seq(0, 1, length.out = 11)), include.lowest = TRUE)
+  data.frame(
+    pred = as.numeric(tapply(p, bins, mean)),
+    obs  = as.numeric(tapply(y, bins, mean)),
+    Model = label
+  )
+}
+cal_all <- rbind(
+  cal_df(y, p_A, sprintf("Model A: Calibrated (Brier = %.3f)", brierA)),
+  cal_df(y, p_B, sprintf("Model B: Miscalibrated (Brier = %.3f)", brierB))
+)
+
+par(mfrow = c(1, 2), mar = c(3.0, 3.1, 1.8, 0.8), mgp = c(1.8, 0.5, 0), tcl = -0.3)
+
+plot(rocA$df$fpr, rocA$df$tpr, type = "l", col = "navy", lwd = 3,
+     xlab = "False Positive Rate", ylab = "True Positive Rate")
+title(main = sprintf("ROC Curve: IDENTICAL AUC = %.3f", rocA$auc), line = 0.6)
+lines(rocB$df$fpr, rocB$df$tpr, col = "#DC143C", lwd = 2, lty = 2)
+abline(0, 1, lty = 3, col = "gray55")
+legend("bottomright", legend = c("Model A (Calibrated)", "Model B (Miscalibrated)"),
+       col = c("navy", "#DC143C"), lwd = c(3, 2), lty = c(1, 2), bty = "n", cex = 0.9)
+grid()
+
+plot(cal_all$pred[1:10], cal_all$obs[1:10], type = "b", pch = 19, col = "navy", lwd = 2.2,
+     xlim = c(0, 0.85), ylim = c(0, 0.85),
+     xlab = "Mean predicted risk", ylab = "Observed event rate")
+title(main = "Calibration Plot (Truth vs. Predicted)", line = 0.6)
+lines(cal_all$pred[11:20], cal_all$obs[11:20], type = "b", pch = 17, col = "#DC143C", lwd = 2.2)
+abline(0, 1, lty = 2, col = "gray45")
+legend("topleft",
+       legend = c(sprintf("Model A (Brier = %.3f)", brierA),
+                  sprintf("Model B (Brier = %.3f)", brierB)),
+       col = c("navy", "#DC143C"), pch = c(19, 17), lwd = 2, bty = "n", cex = 0.9)
+grid()
+```
+
+- Ranking is identical: Adding a constant `+1.1` is monotonic, so the patient order never changes: ROC-AUC is identical!
+- Clinical danger: If ICU admission is triggered at ($\hat{p}\geq 0.25$), Hospital B will over-treat low-risk patients and suffer severe alarm fatigue.
+- **Brier Score** $= \frac{1}{n}\sum (y_i - \hat{p}_i)^2$ captures both discrimination and calibration (lower is better).
+- **why ROC alone isn't enough** Clinicians intervene at a threshold (e.g. $\hat{p} \ge 0.10$ )choice depends on the **cost of a false negative vs. false positive** (*Decision Curve Analysis / Net Benefit*).
+
+## Numerical pitfall: quasi-complete separation
+
+In EHR data with sparse ICD-10 or procedure codes, a predictor can **perfectly** (or nearly perfectly) predict the outcome (e.g., **ALL** patients with a palliative-care code die within 30 days). Standard MLE breaks down:
+
+```{r}
+#| echo: true
+#| warning: true
+set.seed(7402)
+n <- 400
+age_10     <- rnorm(n, 6.5, 1.2)
+palliative <- rbinom(n, 1, 0.06)
+# Every palliative patient experiences the outcome -> quasi-complete separation
+death_30d  <- ifelse(palliative == 1, 1, rbinom(n, 1, plogis(-4.5 + 0.45 * age_10)))
+
+fit_sep <- glm(death_30d ~ age_10 + palliative, family = binomial())
+round(summary(fit_sep)$coefficients, 2)
+```
+
+## 
+
+
+**How to spot it immediately**
+
+- R warns: `fitted probabilities numerically 0 or 1 occurred`.
+- Coefficient $\hat{\beta}$ explodes ($\sim 19$) while **Std. Error explodes** ($\sim 693$), making the Wald $p$-value $= 0.98$ even though 100% of palliative patients died!
+
+**How to fix in R**
+
+- **Firth's penalized likelihood:** `logistf::logistf()` (finite, bias-reduced OR + profile-likelihood CI).
+- **Penalized logistic regression (Ridge / LASSO):** `glmnet::cv.glmnet(..., family = "binomial")`, also handles hundreds of collinear ICD codes.
+
+
+# Beyond Binary: Ordinal & Multinomial Outcomes
+
+## Multi-category clinical endpoints
+
+Not every EHR outcome is a binary $\{0, 1\}$ flag — dichotomizing throws away clinical resolution!
+
+| Outcome type | EHR / clinical examples | R function | Effect measure |
+|---|------|--|---|
+| **Ordinal** ($1 < 2 < \dots < K$) | Disease severity, clinical scales  | `MASS::polr()` | **Common (cumulative) OR** |
+| **Nominal** (unordered $1, \dots, K$) | Discharge disposition (*Home, Rehab, Hospice/Death*), first-line drug choice (*Metformin, SU, SGLT2i*) | `nnet::multinom()` | **Relative Risk Ratio (RRR)** vs. baseline |
+
+::: {.callout-warning}
+## Why not treat ordinal scores (1–5) as continuous in `lm()`?
+1. **Unequal spacing:** The clinical jump from *Outpatient (1) → Ward (2)* is not the same distance as *Ward (2) → ICU/Death (3)*.
+2. **Bounded & discrete:** OLS predicts impossible scores (e.g., `0.4` or `5.8`) and violates homoscedasticity.
+:::
+
+## Ordinal logistic regression{.smaller}
+
+For an ordered outcome $Y \in \{1, 2, \dots, K\}$ (e.g., `1 = Outpatient`, `2 = Hospital Ward`, `3 = ICU/Death`), we model the **cumulative odds** across each cutpoint $k = 1, \dots, K-1$:
+
+$$
+\log\left(\frac{P(Y \le k \mid \mathbf{x})}{P(Y > k \mid \mathbf{x})}\right) = \alpha_k - \boldsymbol{\beta}^\top \mathbf{x}
+\quad \Longleftrightarrow \quad
+\log\left(\frac{P(Y > k \mid \mathbf{x})}{P(Y \le k \mid \mathbf{x})}\right) = -\alpha_k + \boldsymbol{\beta}^\top \mathbf{x}
+$$
+
+- **Cutpoints ($\alpha_1 < \alpha_2 < \dots < \alpha_{K-1}$):** separate the ordered categories (each threshold has its own intercept).
+- **One shared slope ($\boldsymbol{\beta}$):** the **Proportional Odds (parallel lines) assumption**, the effect of $x_j$ on being in a *worse* category ($Y > k$ vs. $Y \le k$) is the **same** regardless of which threshold $k$ we choose ((the Proportional Odds Model))
+- **Interpretation:** With the `MASS::polr()` parameterization ($\alpha_k - \boldsymbol{\beta}^\top \mathbf{x}$), a positive $\beta_j > 0$ means higher $x_j$ shifts patients toward **higher (worse) categories**, with common $\text{OR} = e^{\beta_j}$.
+
+## Worked example: COVID severity  {.smaller}
+
+Simulate $N = 1{,}200$ EHR respiratory infection encounters with ordered outcome `severity`: **Outpatient < Ward < ICU/Death**.
+
+```{r}
+#| echo: true
+#| message: false
+library(MASS)
+set.seed(7402)
+n <- 1200
+df_ord <- data.frame(
+  age_10     = rnorm(n, 5.8, 1.5),
+  vaccinated = rbinom(n, 1, 0.55),
+  cci        = rpois(n, 1.8)
+)
+eta <- 0.45 * df_ord$age_10 - 0.85 * df_ord$vaccinated + 0.50 * df_ord$cci
+# Cumulative probabilities for cutpoints alpha = (2.8, 4.8)
+p_le1 <- plogis(2.8 - eta)
+p_le2 <- plogis(4.8 - eta)
+u <- runif(n)
+df_ord$severity <- factor(
+  ifelse(u < p_le1, "Outpatient", ifelse(u < p_le2, "Ward", "ICU_Death")),
+  levels = c("Outpatient", "Ward", "ICU_Death"), ordered = TRUE
+)
+
+fit_ord <- polr(severity ~ age_10 + vaccinated + cci, data = df_ord, Hess = TRUE)
+est <- coef(fit_ord)
+se  <- sqrt(diag(vcov(fit_ord)))[names(est)]
+round(data.frame(
+  beta    = est,
+  cOR     = exp(est),
+  CI_low  = exp(est - 1.96 * se),
+  CI_high = exp(est + 1.96 * se)
+), 3)
+```
+
+- **Interpretation:** Being vaccinated reduces the odds of escalating to a worse severity tier (Ward/ICU vs. Outpatient, *or* ICU vs. Ward/Outpatient) by ~47% ($\text{cOR} = 0.53$, 95% CI $0.43$–$0.67$).
+
+## Checking the Proportional Odds assumption
+
+How do we know one single slope $\beta$ is valid across all cutpoints? Compare separate **binary logistic regressions** at each cumulative split ($Y \ge \text{Ward}$ vs. $Y = \text{ICU/Death}$):
+
+```{r}
+#| echo: true
+m_ge_ward <- glm(I(severity >= "Ward")      ~ age_10 + vaccinated + cci, data = df_ord, family = binomial())
+m_icu     <- glm(I(severity == "ICU_Death") ~ age_10 + vaccinated + cci, data = df_ord, family = binomial())
+
+round(rbind(
+  "Cut 1: Ward/ICU vs Outpatient" = coef(m_ge_ward)[-1],
+  "Cut 2: ICU vs Outpatient/Ward" = coef(m_icu)[-1],
+  "Proportional Odds (polr)"      = coef(fit_ord)
+), 3)
+```
+
+The slopes across Cut 1 and Cut 2 are very similar → proportional odds holds nicely!
+
+- **Formal test in R:** `brant::brant(fit_ord)`.
+- **If violated**: **partial proportional odds** (`VGAM::vglm`) or fall back to **multinomial logistic regression**.
+
+## Multinomial logistic regression
+
+When categories have **no natural ordering** (e.g., hospital discharge disposition: **Home** [baseline], **Rehab**, **Hospice/Death**), fit $K - 1$ baseline-category logit equations simultaneously:
+
+$$
+\log\left(\frac{P(Y = k \mid \mathbf{x})}{P(Y = \text{Home} \mid \mathbf{x})}\right) = \alpha_k + \boldsymbol{\beta}_k^\top \mathbf{x}, \qquad k \in \{\text{Rehab},\; \text{Hospice/Death}\}
+$$
+
+## Worked example: COVID severity
+
+```{r}
+#| echo: true
+#| message: false
+library(nnet)
+set.seed(7402)
+n <- 1200
+df_nom <- data.frame(age_10 = rnorm(n, 6.5, 1.3), cci = rpois(n, 2.0), fall_hx = rbinom(n, 1, 0.25))
+
+# Linear predictors vs. reference category "Home"
+lp_rehab   <- -3.8 + 0.35 * df_nom$age_10 + 0.15 * df_nom$cci + 1.20 * df_nom$fall_hx
+lp_hospice <- -6.2 + 0.50 * df_nom$age_10 + 0.75 * df_nom$cci + 0.10 * df_nom$fall_hx
+denom <- 1 + exp(lp_rehab) + exp(lp_hospice)
+probs <- cbind(1 / denom, exp(lp_rehab) / denom, exp(lp_hospice) / denom)
+df_nom$disposition <- factor(
+  apply(probs, 1, function(p) sample(c("Home", "Rehab", "Hospice_Death"), 1, prob = p)),
+  levels = c("Home", "Rehab", "Hospice_Death")
+)
+
+fit_nom <- multinom(disposition ~ age_10 + cci + fall_hx, data = df_nom, trace = FALSE)
+round(exp(coef(fit_nom)), 2)  # Relative Risk Ratios (RRR) vs. Home
+```
+
+- **Clinical insight captured only by multinomial:** History of falls (`fall_hx`) strongly drives **Rehab** ($\text{RRR} = 3.12$) but *not* Hospice/Death ($\text{RRR} = 0.87$), whereas comorbidity burden (`cci`) strongly drives **Hospice/Death** ($\text{RRR} = 2.09$)!
+
+# 3. True Count & Rate Models in EHR
+
+## Beyond W02 Modified Poisson: real event counts & follow-up time {.smaller}
+
+In **Week 2**, Modified Poisson was a trick to estimate Risk Ratios for **binary** outcomes. Here we model **actual event counts** $Y_i \in \{0, 1, 2, \dots\}$ (ED visits, hospitalizations, asthma exacerbations).
+
+In EHR cohorts, patients have **unequal observation windows** $t_i$ (e.g., 4 months vs. 5 years). We model the **incidence rate** $\lambda_i = \mu_i / t_i$ using an **`offset`**:
+
+$$
+\log\left(\frac{\mu_i}{t_i}\right) = \beta_0 + \beta_1 x_{1i} + \dots
+\quad \Longleftrightarrow \quad
+\log(\mu_i) = \underbrace{\log(t_i)}_{\text{fixed coef = 1}} + \beta_0 + \beta_1 x_{1i} + \dots
+$$
+
+- $e^{\beta_j}$ is the **Incidence Rate Ratio (IRR)** — multiplicative change in event rate per unit increase in $x_j$.
+- **Never put `person_years` as a normal predictor** (that estimates an arbitrary slope instead of scaling expected counts proportionally to exposure time!).
+
+## Overdispersion: the "frequent flyer" reality of EHR counts {.smaller}
+
+Poisson assumes **equidispersion**: $\text{Var}(Y_i) = \mathbb{E}[Y_i] = \mu_i$. In EHR utilization data, a small subset of complex patients ("frequent flyers") creates massive variance ($\text{Var}(Y_i) \gg \mu_i$):
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 9.8
+#| fig-height: 3.7
+set.seed(7402)
+n <- 1500
+df_cnt <- data.frame(
+  person_years = runif(n, 0.5, 5.0),
+  copd         = rbinom(n, 1, 0.25),
+  age_10       = rnorm(n, 6.0, 1.3),
+  noise_var    = rnorm(n) # Pure noise predictor (true IRR = 1.0!)
+)
+mu_true <- df_cnt$person_years * exp(-1.5 + 0.55 * df_cnt$copd + 0.15 * df_cnt$age_10)
+# Generate realistic overdispersed counts (Negative Binomial, theta = 0.7)
+df_cnt$ed_visits <- rnbinom(n, size = 0.7, mu = mu_true)
+
+fit_pois <- glm(ed_visits ~ copd + age_10 + noise_var + offset(log(person_years)),
+                data = df_cnt, family = poisson())
+fit_nb   <- MASS::glm.nb(ed_visits ~ copd + age_10 + noise_var + offset(log(person_years)),
+                         data = df_cnt)
+
+# Compare observed distribution vs Poisson & NB expected frequencies (0..10 visits)
+k_vals <- 0:10
+obs_p  <- sapply(k_vals, function(k) mean(df_cnt$ed_visits == k))
+mu_p   <- fitted(fit_pois)
+pois_p <- sapply(k_vals, function(k) mean(dpois(k, lambda = mu_p)))
+mu_nb  <- fitted(fit_nb)
+nb_p   <- sapply(k_vals, function(k) mean(dnbinom(k, size = fit_nb$theta, mu = mu_nb)))
+
+df_dist <- data.frame(
+  Visits = rep(k_vals, 3),
+  Proportion = c(obs_p, pois_p, nb_p),
+  Source = factor(rep(c("Observed EHR data", "Poisson fit", "Negative Binomial fit"), each = length(k_vals)),
+                  levels = c("Observed EHR data", "Poisson fit", "Negative Binomial fit"))
+)
+
+ggplot(df_dist, aes(x = Visits, y = Proportion, fill = Source)) +
+  geom_col(position = position_dodge(width = 0.78), width = 0.72) +
+  scale_x_continuous(breaks = k_vals) +
+  scale_fill_manual(name = NULL, values = c(
+    "Observed EHR data" = "gray35", "Poisson fit" = "#DC143C", "Negative Binomial fit" = "steelblue"
+  )) +
+  labs(
+    title = sprintf("Overdispersed EHR ED Visits (Dispersion φ = %.2f): Poisson Misses Zeros & Heavy Tail",
+                    fit_pois$deviance / fit_pois$df.residual),
+    x = "Number of ED visits per patient", y = "Proportion of patients"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "top")
+```
+
+Notice how **Poisson** under-predicts both **0 visits** and the **heavy right tail** ($\ge 6$ visits), whereas **Negative Binomial** matches the EHR distribution!
+
+## What happens if you ignore overdispersion? (Poisson vs. NB in R) {.smaller}
+
+Look at what happens to our **pure noise variable** (`noise_var`, true $\text{IRR} = 1.0$) and the standard errors when we compare `glm(..., poisson())` vs. `MASS::glm.nb()`:
+
+```{r}
+#| echo: true
+# 1. Check dispersion ratio (Deviance / df; >> 1 indicates overdispersion)
+c(dispersion_ratio = round(fit_pois$deviance / fit_pois$df.residual, 2),
+  nb_theta         = round(fit_nb$theta, 2))
+
+# 2. Compare Standard Errors and p-values: Poisson vs. Negative Binomial
+p_coef  <- summary(fit_pois)$coefficients
+nb_coef <- summary(fit_nb)$coefficients
+
+round(data.frame(
+  IRR_Pois = exp(p_coef[, 1]),  SE_Pois = p_coef[, 2],  p_Pois = p_coef[, 4],
+  IRR_NB   = exp(nb_coef[, 1]), SE_NB   = nb_coef[, 2], p_NB   = nb_coef[, 4]
+), 3)
+```
+
+- **Point estimates (IRR)** stay very similar, **but Poisson underestimates SEs by ~2×**, inflating false positives!
+- **Negative Binomial** models $\text{Var}(Y_i) = \mu_i + \mu_i^2 / \theta$ directly (and you can formally compare models via `AIC(fit_pois, fit_nb)`).
+
+## Excess zeros: Zero-Inflated vs. Hurdle models (concept) {.smaller}
+
+In healthcare utilization (e.g., annual hospitalizations or specialist visits), **70–90% of patients have `0` events**. Even Negative Binomial may not capture two distinct clinical mechanisms:
+
+:::{.columns}
+:::{.column}
+**Zero-Inflated Models (ZIP / ZINB)**
+
+- Assumes **two latent subpopulations**:
+  1. **Structural zeros** (healthy non-utilizers who will never visit)
+  2. **At-risk population** (whose counts follow Poisson/NB — *can still produce 0 by chance*)
+- In R: `pscl::zeroinfl(y ~ x | z, dist = "negbin")`
+:::
+
+:::{.column}
+**Hurdle Models (Two-Part Models)**
+
+- Models healthcare use as **two sequential decisions**:
+  1. **Part 1 (Logistic):** *Does the patient cross the "hurdle" to seek care at all?* ($Y = 0$ vs. $Y > 0$)
+  2. **Part 2 (Truncated Poisson/NB):** *Given $Y > 0$, how many visits occur?*
+- Often **more clinically interpretable** in health economics & EHR!
+- In R: `pscl::hurdle(y ~ x | z, dist = "negbin")`
+:::
+:::
+
+# 4. Looking Ahead: How Today Connects to the Rest of SBMS7402
+
+## One assumption we still made today... {.smaller}
+
+Every model today (`glm`, `polr`, `multinom`, `glm.nb`) still assumes **independent rows (i.i.d.)** and a **constant event rate over follow-up**. In real EHR, two things break those assumptions:
+
+1. **Time-to-event & right-censoring** *(Next week — W07 Survival Analysis, Prof. Eric Wan)*
+   - What if we care about **when** an event happens, risk changes over time (e.g., high mortality right after surgery), and patients are lost to follow-up?
+   - `glm(..., poisson, offset)` assumes a constant rate → **Kaplan–Meier & Cox Proportional Hazards (`survival::coxph`)** solve this.
+2. **Repeated visits & hospital clustering** *(W10 Mixed-Effects Models, Dr. Ray Hsu)*
+   - What if the same patient contributes **multiple hospitalizations**, or patients are nested within **different hospitals/districts**?
+   - Standard `glm()` underestimates SEs again → **Mixed-Effects Models (`lme4::lmer` / `glmer`)** and **GEE (`geepack::geeglm`)**!
+
+## Semester modeling roadmap {.smaller}
+
+| Week | EHR Endpoint / Structure | Core R Model | Key Takeaway |
+|---|---|---|---|
+| **W03** | Continuous, i.i.d. | `lm()` | Mean difference ($\beta$), residual diagnostics |
+| **W06 *(Today)*** | Binary pitfalls, Ordinal, Multinomial, Counts + unequal follow-up | `glm()`, `MASS::polr()`, `nnet::multinom()`, `MASS::glm.nb()` | Calibration, separation, cOR / RRR / IRR, `offset()`, overdispersion |
+| **W07** | Time-to-event + right-censoring | `survival::coxph()` | Hazard Ratio (HR) when risk varies over time |
+| **W09** | Thousands of binary ICD-10 codes | Comorbidity networks | Pairwise co-occurrence / OR graphs across diseases |
+| **W10** | Repeated patient visits / hospital clusters | `lme4::lmer()` / `glmer()` | Random effects for **non-independent** EHR hierarchies |
+| **W11** | Geographic disease rates + neighbor correlation | Spatial models (`sf`, CAR) | Extending W06 Poisson offsets + W10 random effects to **space** |

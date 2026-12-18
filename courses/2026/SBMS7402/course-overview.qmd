@@ -59,7 +59,7 @@ format:
 
 | Session | Date  | Topic / Activity | Instructor |
 | :--: | :---: | :---------- | :--- |
-| **W06** | 01/03/2027 | Categorical Data Analysis I: Handling Questionnaire Data | Dr. Ray Hsu |
+| **W06** | 01/03/2027 | Categorical Data Analysis I: Binary & Count Outcomes | Dr. Ray Hsu |
 | **W07** | 08/03/2027 | Categorical Data Analysis II: Survival Analysis *(Reading Week)* | Prof. Eric Wan |
 | **W08** | 15/03/2027 | Temporal Perspective: Infectious Disease Modeling | Prof. Joseph Wu |
 | **W09** | 22/03/2027 | Network Analysis: Comorbidity & Health Networks | Prof. Qingpeng Zhang |
@@ -70,8 +70,8 @@ format:
 
 | Session | Date  | Topic / Activity | Instructor |
 | :--: | :---: | :---------- | :--- |
-| **W10** | 12/04/2027 | Spatial Perspective: Spatial Analysis of Disease | Dr. Ray Hsu |
-| **W11** | 19/04/2027 | Temporal Perspective: Disease Surveillance & Monitoring | Dr. Ray Hsu |
+| **W10** | 12/04/2027 | Longitudinal & Clustered EHR Data: Mixed-Effects Models | Dr. Ray Hsu |
+| **W11** | 19/04/2027 | Spatial Perspective: Spatial Analysis of Disease | Dr. Ray Hsu |
 | **W12** | 26/04/2027 | Synthesis & Discussion: Privacy, Concerns & Future of EHR Data | Dr. Ray Hsu |
 | **Rev** | 03/05/2027 | Revision Week: Zoom Tutorial & Consultation (4-hr block) | Dr. Ray Hsu |
 | **Exam**| 10/05/2027 | Final Written Examination (2-hr exam, 18:30 – 20:30) | Course Team |

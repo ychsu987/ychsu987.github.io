@@ -1,0 +1,18 @@
+---
+title: "Uniform Distribution"
+title-slide-attributes:
+    data-background-image: /assets/images/biof2014/cover-distribution.jpg
+    data-background-size: 35% 100%
+    data-background-position: right
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css]
+---
+
+## Intended learning outcomes 
+
+- Recognize and apply uniform distributions in statistical models
+- Derive expected values of random variables
+- Apply empirical probability mass functions in models
+
+{{< include /_content/stats/uniform-distribution.qmd >}}

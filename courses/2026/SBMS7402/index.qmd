@@ -9,3 +9,4 @@ Lecture materials for SBMS7402. Use **Blank** for student-facing slides and **�
 |---|---|---|
 | Course overview (schedule, assessment, policies) | [Blank](course-overview.qmd) | — |
 | EHR data and linear regression | [Blank](lr.qmd) | — |
+| Categorical Data Analysis I: Binary & Count Outcomes | [Blank](categorical.qmd) | — |

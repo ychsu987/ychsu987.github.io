@@ -1,0 +1,18 @@
+---
+title: "Discrete Distribution Family"
+subtitle: "Binomial distribution family"
+title-slide-attributes:
+    data-background-image: /assets/images/biof2014/cover-binomial.jpg
+    data-background-size: 35% 100%
+    data-background-position: right
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css]
+---
+
+## Intended learning outcomes {.c}
+
+- Recognize and apply Bernoulli and binomial distributions in statistical models
+- Derive the binomial and negative binomial distributions
+
+{{< include /_content/stats/binomial-family.qmd >}}

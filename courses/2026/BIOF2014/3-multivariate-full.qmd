@@ -1,0 +1,17 @@
+---
+title: "Multivariate statistics"
+title-slide-attributes:
+    data-background-image: /assets/images/biof2014/cover-multivariate.jpg
+    data-background-size: 35% 100%
+    data-background-position: right
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css]
+---
+
+## Intended learning outcomes {.c}
+
+- Apply definitions and theorems regarding joint, conditional, and marginal distributions.
+- Recognize and explain Simpson's paradox.
+
+{{< include /_content/stats/multivariate-stats.qmd >}}

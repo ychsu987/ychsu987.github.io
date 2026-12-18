@@ -1,0 +1,18 @@
+---
+title: "Discrete Distribution Family"
+subtitle: "Multivariate discrete distribution"
+title-slide-attributes:
+    data-background-image: /assets/images/biof2014/triangle.jpg
+    data-background-size: 35% 100%
+    data-background-position: right
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css]
+---
+
+## Intended learning outcomes 
+
+- Define the properties of Categorical, Multinomial, and Dirichlet distributions.
+- Explain the use of the Dirichlet distribution as a conjugate prior and the concept of pseudo-counts.
+
+{{< include /_content/stats/multinomial-family.qmd >}}

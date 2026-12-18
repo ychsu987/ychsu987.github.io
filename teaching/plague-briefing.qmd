@@ -1,6 +1,6 @@
 ---
-title: "🦠 校園公衛偵探：傳染病傳播與監測"
-subtitle: "三回合階梯式互動教學簡報"
+title: "Hong Kong Disease Detectives: Spatial Spread & Surveillance"
+subtitle: "Three-Round Tiered Interactive Teaching Briefing (18-District Edition)"
 author: "Yu Cheng Hsu"
 format:
   revealjs:
@@ -8,152 +8,150 @@ format:
     slide-number: true
     transition: slide
     chalkboard: false
-    footer: "傳染病傳播與監測互動式教學專案"
+    footer: "Hong Kong 18-District Epidemic Transmission & Surveillance Project"
 ---
 
-## 歡迎來到公衛指揮中心 {.center}
+## Welcome to the Hong Kong Public Health Command Center {.center}
 
 ::: {.callout-tip}
-## 本堂課配備
-- **行動指揮面板**：[開啟互動式模擬器](plague-sim.qmd){target="_blank"}
-- **任務節奏**：共三個回合，每回合 **16 分鐘**
-  1. **5 分鐘** 微講解
-  2. **8 分鐘** 小組操作驗證
-  3. **3 分鐘** 揭曉與討論
+## Session Setup
+- **Interactive Dashboard**: [Open the HK 18-District Simulator](plague-sim.qmd){target="_blank"} *(Best viewed on a laptop or classroom projector)*
+- **Pacing**: Three rounds, **16 minutes** per round
+  1. **5 min** Micro-lecture
+  2. **8 min** Group hands-on investigation (Map + Local SIR Curve + Play/Pause)
+  3. **3 min** Reveal & debrief
 :::
 
 ---
 
-# 第一回合：看懂疫情怎麼燒 {background-color="#f8f9fa"}
+# Round 1: How Does an Outbreak Spread Across Hong Kong? {background-color="#f8f9fa"}
 
-**學習目標**：認識 S-I-R 模型與基本再生數 $R_0$ 的門檻意義
+**Learning Goal**: Understand S-I-R dynamics, $R_0$, and neighbor-district transmission
 
 ---
 
-## ⏱️ 5 分鐘微講解：如果病毒是一則校園八卦？
+## 5-Min Micro-Lecture: From One District to All 18 Districts
 
-想像一下，全校有 **1,000 位同學**，一開始只有 **5 個人** 知道一個超勁爆的八卦（病毒）：
+Suppose an outbreak starts with **200 cases in Kwun Tong**. Every district tracks three groups:
 
-1. **S — 易感者 (Susceptible)**：還沒聽過八卦、隨時可能被傳染的人。
-2. **I — 感染者 (Infected)**：正在四處傳播八卦的人。
-3. **R — 康復／免疫者 (Recovered)**：聽膩了不再傳播、或已經免疫的人。
+1. **S — Susceptible**: Residents who have not been infected yet.
+2. **I — Infected**: Residents actively transmitting the virus locally and to **neighboring districts** (e.g., Wong Tai Sin, Kowloon City, Sai Kung, Eastern).
+3. **R — Recovered / Immune**: Residents who have recovered and no longer transmit.
 
 ::: {.callout-important}
-## 關鍵密碼：$R_0$（基本再生數）
-平均 **1 個感染者** 在康復前會傳給幾個人？
-
-- 若 $R_{\text{eff}} \ge 1$：一傳二、二傳四，疫情 **指數爆發** 🔥
-- 若 $R_{\text{eff}} < 1$：傳播鏈越傳越弱，疫情 **自然消退** ✅
+## Two Key Drivers
+- **Effective Reproduction Number ($R_{\text{eff}}$)**: If $R_{\text{eff}} \ge 1$, cases explode; if $R_{\text{eff}} < 1$, chains fade out.
+- **Neighbor Mobility**: Commuters crossing district borders and harbour tunnels carry the wave from the origin district to adjacent districts first!
 :::
 
 ---
 
-## 💻 8 分鐘小組操作：關卡一「傳播模擬」
+## 8-Min Group Activity: Scenario 1 "Transmission"
 
-請打開模擬器的 **[關卡一：傳播模擬](plague-sim.qmd)**，小組合作完成以下任務：
+Open **[Scenario 1: Transmission](plague-sim.qmd)** and click **Play** on the Day slider:
 
-1. **觀察基準情境**：在預設參數（$\beta = 0.53$、口罩 20%、傳染 8 天）下，$R_{\text{eff}}$ 是多少？最高同時有多少人感染？
-2. **尋找壓制門檻**：
-   - 若大家**不戴口罩（0%）**，每日社交接觸 $\beta$ 必須降到多少以下，$R_{\text{eff}}$ 才會 $< 1$？
-   - 若維持 $\beta = 0.53$，校園戴口罩比例至少要達到多少 %，才能讓綠色達標橫幅出現？
-
----
-
-## 💡 3 分鐘揭曉討論：為什麼「壓平曲線」這麼重要？
-
-- **雙重防線**：降低接觸強度（減少群聚）＋ 提高口罩覆蓋率，能直接壓低有效接觸率 $\beta_{\text{eff}}$。
-- **時間就是醫療量能**：即使最後總感染人數相近，把高峰從 400 人壓低到 100 人，就能避免校護室與醫院瞬間崩潰。
+1. **Watch the Spatial Wave**: Starting from `Kwun Tong`, which districts light up red first? Switch `Inspect District` between `Kwun Tong`, `Sha Tin`, and `Tuen Mun` — how many days later does `Tuen Mun` peak?
+2. **Test Containment**:
+   - Set `Neighbor Mobility` to `0%` (full district lockdown). What happens to the other 17 districts?
+   - Restore mobility to `10%` and find the minimum `Mask-Wearing Rate (%)` that brings $R_{\text{eff}} < 1.0$.
 
 ---
 
-# 第二回合：看見看不見的病毒 {background-color="#f8f9fa"}
+## 3-Min Debrief: Geography & Flattening the Curve
 
-**學習目標**：理解「監測冰山理論」與通報延遲造成的數據落差
+- **Spatial Lag**: Outbreaks do not hit every district at once — neighboring districts experience the surge days before distant districts like Tuen Mun or North.
+- **Two Control Levers**: Lowering $\beta_{\text{eff}}$ (masks & contact reduction) shrinks the local peak, while reducing cross-district mobility buys precious preparation time for unaffected districts.
 
 ---
 
-## ⏱️ 5 分鐘微講解：醫院數字就是全部真相嗎？
+# Round 2: Seeing the Invisible Virus on the Map {background-color="#f8f9fa"}
+
+**Learning Goal**: Understand the "Surveillance Iceberg" and spatial reporting blind spots
+
+---
+
+## 5-Min Micro-Lecture: Are Hospital Maps the Whole Truth?
 
 ::: {.columns}
 ::: {.column width="55%"}
-### 🧊 監測冰山理論
-我們在新聞上看到的「每日確診數」，往往只是浮在水面上的冰山一角：
+### The Surveillance Iceberg
+The "confirmed cases" plotted on official maps are only the tip of the iceberg:
 
-- **水面之上**：有症狀、去就醫、且完成快篩通報的人。
-- **水面之下**：無症狀感染者、症狀輕微沒就醫、或還在等檢驗結果的人。
+- **Visible**: Symptomatic residents who visit clinics and get tested.
+- **Hidden**: Asymptomatic carriers, mild cases staying home, and people waiting for lab results.
 :::
 
 ::: {.column width="45%"}
-### ⏳ 通報延遲的時間差
-從「被傳染」→「發病就醫」→「檢驗陽性」→「系統通報」，往往需要 **3～7 天**。
+### The Reporting Delay Lag
+Exposure → symptoms → clinic visit → lab test → official report often takes **3–7 days**.
 
-當醫院數字開始上升時，真實世界的感染潮可能早已悄悄擴散！
+A district that looks pale blue or "safe" on today's hospital map may already be a red hotspot in reality!
 :::
 :::
 
 ---
 
-## 💻 8 分鐘小組操作：關卡二「監測盲區」
+## 8-Min Group Activity: Scenario 2 "Blind Spots"
 
-請切換至模擬器的 **[關卡二：監測盲區](plague-sim.qmd)**：
+Switch to **[Scenario 2: Blind Spots](plague-sim.qmd)**:
 
-1. **盲測預測（先別開上帝視角！）**：
-   - 將篩檢率設為 `25%`、通報延遲設為 `6 天`。
-   - 觀察藍色實線「醫院通報確診」：請問這波疫情最高峰看起來是第幾天？有多少人？
-2. **開啟「上帝視角」開關**：
-   - 真實感染高峰其實發生在第幾天？比醫院通報早了幾天？
-   - 橘色半透明的「監測盲區」面積代表什麼意義？
-
----
-
-## 💡 3 分鐘揭曉討論：別只看後照鏡開車
-
-- **只看醫院通報就像「看著後照鏡開車」**：看到的永遠是好幾天前的路況。
-- **提高篩檢率 vs. 縮短延遲**：哪一項能更快幫我們抓到疫情轉折點？如果病毒有很多無症狀感染者，光靠醫院通報還夠嗎？
+1. **Blind Prediction (Keep God's-Eye View OFF!)**:
+   - Set `Screening Rate` to `25%` and `Reporting Delay` to `6 days`.
+   - Pause on **Day 24** and inspect both the HK map (blue) and the `Kwun Tong` curve: how severe does the outbreak look?
+2. **Turn ON "God's-Eye View"**:
+   - Watch the HK map switch from hospital reports (blue) to **true hidden infections (red)**!
+   - How many districts that looked quiet were actually surging? How large is the orange blind-spot gap?
 
 ---
 
-# 第三回合：誰能最早發出警報 {background-color="#f8f9fa"}
+## 3-Min Debrief: Don't Drive Using Only the Rearview Mirror
 
-**學習目標**：認識早期預警指標，並在有限預算下做出最佳公衛決策
+- **Hospital maps always lag behind reality**: Waiting for hospital numbers to turn dark red means responding days too late.
+- **Higher Screening vs. Shorter Delay**: Which lever shrinks the blind spot faster, and why can hospital data alone still miss asymptomatic spread?
 
 ---
 
-## ⏱️ 5 分鐘微講解：比醫院更早一步的偵探線索
+# Round 3: Who Sounds the Alarm First? {background-color="#f8f9fa"}
 
-除了等病人走進醫院，公衛偵探還會監測哪些「早期預警指標」？
+**Learning Goal**: Combine early-warning indicators with transmission control under a fixed `$1.0M` budget
 
-| 監測來源 | 領先醫院通報時間 | 優點與特性 |
+---
+
+## 5-Min Micro-Lecture: Clues Earlier Than Hospital Reports
+
+Public health detectives combine hospital confirmations with **early-warning indicators**:
+
+| Data Source | Lead Time vs. Hospital | Why It Helps |
 | :--- | :---: | :--- |
-| **🏫 校園請假率** | 提早 2～4 天 | 學生發燒或身體不適就會請假，反應極快 |
-| **💊 退燒藥／感冒藥銷量** | 提早 2～4 天 | 民眾通常先買成藥，不舒服才去醫院 |
-| **🚰 汙水病毒監測** | 提早 3～5 天 | 不論有無症狀都會排毒，完全不受篩檢意願影響 |
+| **School Absenteeism** | 2–4 days earlier | Students stay home as soon as fever or fatigue hits |
+| **OTC Fever Med Sales** | 2–4 days earlier | Residents buy pharmacy meds before visiting clinics |
+| **Wastewater Surveillance** | 3–5 days earlier | Detects viral shedding across districts regardless of testing |
 
 ---
 
-## 💻 8 分鐘小組操作：關卡三「指揮官實戰」
+## 8-Min Group Activity: Scenario 3 "Commander"
 
-請切換至模擬器的 **[關卡三：指揮官實戰](plague-sim.qmd)**：
+Switch to **[Scenario 3: Commander](plague-sim.qmd)** and press **Play**:
 
-> **🚨 緊急情資**：下週（第 14～18 天）全校將舉辦「園遊會」，若無介入，接觸率將暴增至 **1.8 倍**！
+> **Breaking Intel**: During **Days 14–18**, a **City-wide Festival** will boost social contact rates by **1.8×** across Hong Kong unless cancelled!
 
-**你們小組只有 `100 萬` 預算，請決定如何組合以下政策**：
-- **校園請假＋汙水早期預警系統（30 萬）**：提前 3 天看見風險升溫
-- **免費快篩試劑（40 萬）**：提高篩檢率並加速隔離（降 15% 傳播）
-- **大型活動停辦與口罩令（50 萬）**：阻斷園遊會群聚並強制戴口罩
+**Your team has a strict `$1.0M` budget. Choose your policy mix:**
+- **Wastewater + Absence Early Warning (`$300K`)**: Spot district surges 3 days earlier
+- **Free Rapid Test Kits (`$400K`)**: Raise detection & speed up isolation (-15% transmission)
+- **Cancel Festival & Mask Mandate (`$500K`)**: Block the Days 14–18 surge, cut mobility & enforce masking
 
-⚠️ *注意：總花費超過 100 萬會導致預算破產、所有政策失效！*
+*Warning: Spending over `$1.0M` exceeds the budget cap and disables all policies!*
 
 ---
 
-## 💡 3 分鐘揭曉討論與頒獎復盤 🏆
+## 3-Min Debrief & Awards
 
-### 小組分享時間
-1. 你們選擇了哪一組政策組合？（`30+40=70萬`、`30+50=80萬`、還是 `40+50=90萬`？）
-2. 面對有限資源，你們選擇優先投資「看清戰場（早期預警）」還是「直接阻斷（停辦活動）」？理由是什麼？
+### Team Sharing
+1. Which policy combination did your team pick (`$700K`, `$800K`, or `$900K`)?
+2. Did you invest in **seeing the surge earlier** (Early Warning) or **blocking spread directly** (Cancel Festival & Masks)? How did the 18-district map change when you clicked **Play**?
 
 ::: {.callout-note}
-## 今日榮譽榜
-- 🥇 **最佳防疫指揮官**：在預算內將全校累計感染率壓到最低的小組
-- 🔍 **最佳數據偵探**：最精準預測並解釋「監測盲區」與「早期預警」時間差的小組
+## Class Awards
+- **Top Public Health Commander**: Lowest city-wide cumulative attack rate within the `$1.0M` budget
+- **Top Spatial Detective**: Best explanation of how neighbor mobility, reporting delays, and early warning shape the 18-district outbreak wave
 :::

@@ -1,0 +1,260 @@
+## Recall on Linear regression
+
+In standard Ordinary Least Squares (OLS) linear regression:
+
+$$Y_i = \beta_0 + \beta_1 X_i + \epsilon_i, \quad \epsilon_i \stackrel{\text{iid}}{\sim} \mathcal{N}(0, \sigma^2)$$
+
+- A fundamental assumption is that the observations are drawn from i.i.d. assumption
+  - **Independent**
+  - Identically distributed
+
+In real-world **Global Health Analytics**, populations are naturally nested inside geographical, institutional, or temporal hierarchies
+
+## Why i.i.d. Does Not Work
+
+- **Shared Context & Confounders:**
+  - **Countries over Time (Longitudinal Panel):** Repeated annual health indicators (e.g., child stunting prevalence from 2000 to 2023) measured inside the **same country** share national health systems, geography, governance, and baseline socio-economic structure.
+  - **Health Facilities & Communities:** Patients within the same district hospital or village share clinical staff, water sources, and local transmission environments.
+- Observations within the same cluster inherently share common attributes and are **not independent**.
+
+## If You Ignore Clustering...
+
+Repeated annual measurements from the same country share national infrastructure, nutrition policy, and historical baseline. Therefore, observations within the same country are **positively correlated**:
+
+* **Underestimated Standard Errors:** Treating $3,662$ country-years across $155$ countries as $3,662$ independent data points artificially inflates your effective sample size.
+* **False Positives (Inflated Type I Error):** $p$-values become artificially tiny, leading researchers to declare policy or economic effects significant when they are simply persistent country-level background differences.
+
+> **Core Solution:** **Linear Mixed-Effects Models (LMMs)**—also called *Multilevel Models* or *Hierarchical Linear Models (HLM)*—explicitly separate **population-average relationships (Fixed Effects)** from **cluster-level variation (Random Effects)**.
+
+## Fixed Effects vs. Random Effects
+
+| Feature | Fixed Effects ($\beta$) | Random Effects ($u_j$) |
+| :-- | :----- | :----- |
+| **What it represents** | The average relationship across all countries in the study population. | How much a specific country $j$ deviates from the overall global average. |
+| **Examples** | • Global annual trend in stunting (`time_c_2000`)<br>• Average effect of GDP per capita (`log_gdp_pc_ppp`)<br>• Average effect of health expenditure (`che_pct_gdp`) | • Country-specific baseline stunting differences in year 2000 ($u_{0j}$)<br>• Country-specific annual rates of stunting decline ($u_{1j}$) |
+| **Parameterization** | Estimated directly as single regression coefficients ($\beta_0, \beta_1, \dots$). | Modeled as $\mathcal{N}(0, \tau^2)$ (so you don't waste 150+ degrees of freedom on country dummy variables). |
+
+# Mixed-Effect Model
+
+## Multilevel Notation
+
+Consider year $t$ (Level 1) nested within country $j$ (Level 2):
+
+$$
+Y_{tj} = \underbrace{\beta_0 + \beta_1 X_{tj}}_{\text{Fixed Effects (Global Average)}} + \underbrace{u_{0j} + \epsilon_{tj}}_{\text{Random Effects (Error Terms)}}
+$$
+
+- **Fixed Effects ($\beta_0, \beta_1$):** The overall global-average intercept and slope across all countries (interpreted just like standard regression coefficients).
+- **Country-Level Random Intercept ($u_{0j} \sim \mathcal{N}(0, \tau_{00})$):** How much country $j$'s baseline average differs from the overall global intercept $\beta_0$.
+- **Within-Country Residual ($\epsilon_{tj} \sim \mathcal{N}(0, \sigma_\epsilon^2)$):** How much year $t$ in country $j$ deviates from that country's own fitted trajectory.
+
+## Overview
+
+| Component | **Intercept** (Baseline Level at $X = 0$) | **Slope** (Rate of Change / Predictor Effect $\beta_1$) |
+|:--|:-----------------------|:-----------------------|
+| **Fixed Effect**<br>*(Global Average)* | $\beta_0$ (Fixed Intercept)<br>• **Meaning:** The global average baseline outcome across all countries at $X = 0$. | $\beta_1$ (Fixed Slope)<br>• **Meaning:** The average effect of a 1-unit change in $X$ on $Y$ across all countries. |
+| **Random Effect**<br>*(Country-Specific Deviation)* | $u_{0j} \sim \mathcal{N}(0, \tau_{00})$ (Random Intercept)<br>• **Meaning:** How much country $j$'s baseline sits above ($+$) or below ($-$) the global average $\beta_0$. | $u_{1j} \sim \mathcal{N}(0, \tau_{11})$ (Random Slope)<br>• **Meaning:** How much country $j$'s annual trend or sensitivity to $X$ is steeper ($+$) or flatter ($-$) than the global average $\beta_1$. |
+
+## The Null Model (No Predictors)
+
+$$
+Y_{tj} = \beta_0 + u_{0j} + \epsilon_{tj}
+$$
+
+* $\beta_0$: Global grand intercept across all countries and years.
+* $u_{0j} \sim \mathcal{N}(0, \tau_{00})$: **Between-country variance** (how much country averages vary around the global mean).
+* $\epsilon_{tj} \sim \mathcal{N}(0, \sigma_\epsilon^2)$: **Within-country residual variance** (how much a country's outcome fluctuates over time around its own mean).
+
+**The Intraclass Correlation Coefficient (ICC)**
+
+- **ICC ($\rho$):** The proportion of total variance in the outcome attributable to differences *between* countries:
+
+$$
+\text{ICC} = \frac{\tau_{00}}{\tau_{00} + \sigma_\epsilon^2}
+$$
+
+## Interpretation of ICC
+
+* **Rule of Thumb in Public Health:**
+  * $\text{ICC} < 0.05$: Minimal clustering (standard OLS may be acceptable, though LMM is still safe).
+  * $\text{ICC} = 0.05 \text{ to } 0.20$: Moderate clustering (typical in regional health surveys; LMM is mandatory).
+  * $\text{ICC} > 0.20$: Strong clustering (very common in longitudinal repeated-measures data nested within countries or individuals).
+
+## Other Specifications
+
+**Random Intercept Model**
+$$
+Y_{tj} = \beta_0 + \beta_1 X_{1,tj} + \beta_2 X_{2,tj} + u_{0j} + \epsilon_{tj}
+$$
+
+* Each country $j$ is allowed its own baseline starting intercept ($\beta_0 + u_{0j}$), while the slopes of $X_1$ (e.g., time) and $X_2$ (e.g., GDP) are assumed to be identical across all countries.
+
+**Random Intercept & Random Slope Model**
+$$
+Y_{tj} = \beta_0 + \beta_1 X_{tj} + u_{0j} + u_{1j} X_{tj} + \epsilon_{tj}
+$$
+
+* Here, $u_{1j}$ allows the rate of change over time ($X_{tj}$) to vary from country to country (e.g., faster stunting decline in some countries than others).
+
+---
+
+* **Intercept–Slope Covariance ($\tau_{01}$):** When using an **Unstructured (`UN`)** covariance matrix in SPSS, the model also estimates $\tau_{01} = \text{Cov}(u_{0j}, u_{1j})$ to test whether countries starting with higher baseline stunting ($u_{0j} > 0$) experience faster or slower declines ($u_{1j}$).
+
+# Case Study: Global Child Stunting & Health Financing
+
+## Case Study Dataset
+* **Setting:** A longitudinal country-level panel of child stunting worldwide (2000–2023), merged from WHO Global Health Observatory (GHO) and World Bank WDI (`stunting_panel_complete_no_missing.csv`, $N = 3,662$ country-years across $155$ countries, $0$ missing values).
+* **Outcome ($Y_{tj}$):** `stunting_prev_model`: Model-based stunting prevalence among children under 5 
+* `country_id` (ISO3 country code, $155$ countries).
+* *Time-Varying predictors:**
+  * `time_c_2000`: Centered year (`year - 2000`, ranging from `0` to `23`), so the intercept represents baseline stunting in year **2000**.
+  * `log_gdp_pc_ppp`: Natural log of GDP per capita (constant 2021 PPP int\$). *(Alternative health-spending predictor: `che_pct_gdp`, current health expenditure as % of GDP).*
+
+## Model 1: Null Model
+
+**Import Data & Fit the Null Model**
+
+1. Open IBM SPSS Statistics and import the CSV: **File > Import Data > CSV Data...** $\rightarrow$ select `stunting_panel_complete_no_missing.csv`.
+2. Navigate to **Analyze > Mixed Models > Linear...**
+3. **Specify Subjects and Repeated Dialog:**
+   * Drag `country_id` into the **Subjects** box.
+   * Leave *Repeated* empty for this basic two-level growth specification (time `time_c_2000` will be modeled explicitly as a Level-1 predictor).
+   * Click **Continue**.
+4. **Main Linear Mixed Models Dialog:**
+   * **Dependent Variable:** `stunting_prev_model`
+   * *(Leave Factor(s) and Covariate(s) empty for the Null Model).*
+
+---
+
+5. **Configure Random Effects:**
+   * Click **Random...**
+   * Check **Include intercept**.
+   * At the bottom under *Subject Groupings*, move `country_id` from *Subjects* into **Combinations**.
+   * Set *Covariance Type* to **Variance Components (VC)**.
+   * Click **Continue**.
+6. **Configure Output Statistics:**
+   * Click **Statistics...**
+   * Check **Parameter estimates** and **Tests for covariance parameters**.
+   * Click **Continue**.
+7. Click **OK** to run.
+
+## Equivalent SPSS Syntax (Model 1 — Null Model)
+```spss
+MIXED stunting_prev_model
+  /CRITERIA=DFMETHOD(SATTERTHWAITE) CIN(95) MXITER(100) MXSTEP(10) SCORING(1)
+    SINGULAR(0.000000000001) HCONVERGE(0.00000001, RELATIVE) LCONVERGE(0, ABSOLUTE) PCONVERGE(0, ABSOLUTE)
+  /FIXED=| SSTYPE(3)
+  /METHOD=REML
+  /PRINT=SOLUTION TESTCOV
+  /RANDOM=INTERCEPT | SUBJECT(country_id) COVTYPE(VC).
+```
+
+## Interpreting result
+s
+Using the 155-country panel ($N = 3,662$), the variance components decompose total stunting variation into within-country (over time) and between-country variance (ANOVA-based benchmark):
+
+| Parameter | Variance Component | Meaning in This Dataset |
+| :--- | :--: | :------- |
+| **Residual** ($\sigma_\epsilon^2$) | `~19.61` | **Within-country variance** (how much a country's stunting rate fluctuates over 2000–2023 around its own mean). |
+| **Intercept [subject = country_id]** ($\tau_{00}$) | `~191.08` | **Between-country variance** (how much countries differ from one another in average stunting prevalence). |
+
+## ICC Calculation:
+  $$\text{ICC} = \frac{\tau_{00}}{\tau_{00} + \sigma_\epsilon^2} \approx \frac{191.08}{191.08 + 19.61} = \frac{191.08}{210.69} \approx \mathbf{0.907 \ (90.7\%)}$$
+* **Interpretation:** Roughly **90.7% of the total variation** in child stunting prevalence lies *between* countries, while **9.3%** reflects *within-country* change over time. Because $\text{ICC} \gg 0.20$ and the Wald $Z$ test for the random intercept is highly significant ($p < .001$), a multilevel mixed-effects model is essential.
+
+## Model 2: Random Intercept with Time & GDP
+
+**Fit the Random Intercept Model with Predictors**
+
+Next, we add `time_c_2000` (to estimate the global annual trend) and `log_gdp_pc_ppp` (to test whether rising national income predicts lower stunting):
+
+1. Return to **Analyze > Mixed Models > Linear...** (SPSS remembers your `country_id` Subject setup).
+2. **Add Predictors:**
+   * Move `time_c_2000` and `log_gdp_pc_ppp` into **Covariate(s)**.
+   * *(Optional alternative: replace or pair with `che_pct_gdp` if focusing on health expenditure as % of GDP).*
+
+--- 
+
+3. **Specify Fixed Effects:**
+   * Click **Fixed...**
+   * Select `time_c_2000` and `log_gdp_pc_ppp` and click **Add** (ensure *Main effects* is selected in the dropdown).
+   * Ensure **Include intercept** is checked $\rightarrow$ Click **Continue**.
+4. **Verify Random Effects:**
+   * Click **Random...** $\rightarrow$ Confirm **Include intercept** is checked and `country_id` is in **Combinations** $\rightarrow$ Click **Continue**.
+5. Click **OK**.
+
+## Equivalent SPSS Syntax (Model 2 — Random Intercept with Time & GDP)
+```spss
+MIXED stunting_prev_model WITH time_c_2000 log_gdp_pc_ppp
+  /FIXED=time_c_2000 log_gdp_pc_ppp | SSTYPE(3)
+  /METHOD=REML
+  /PRINT=SOLUTION TESTCOV
+  /RANDOM=INTERCEPT | SUBJECT(country_id) COVTYPE(VC).
+```
+
+## Interpreting results
+
+When SPSS prints the **Estimates of Fixed Effects** table, interpret each row as follows:
+
+* **Intercept ($\beta_0$):** Predicted stunting prevalence (%) in year **2000** (`time_c_2000 = 0`) at `log_gdp_pc_ppp = 0` *(note: centering `log_gdp_pc_ppp` around its grand mean makes the intercept directly interpretable as the 2000 average at mean global GDP)*.
+* **`time_c_2000` ($\beta_1$):** Expected annual change in stunting prevalence (percentage points per year), holding `log_gdp_pc_ppp` constant. A negative estimate (e.g., $\beta_1 < 0, p < .001$) confirms a statistically significant global decline in stunting over time.
+* **`log_gdp_pc_ppp` ($\beta_2$):** Expected change in stunting prevalence (%) for a 1-unit increase in $\ln(\text{GDP per capita})$. Because $\ln(2) \approx 0.693$, multiplying $\beta_2 \times 0.693$ gives the estimated change in stunting when a country's GDP per capita **doubles**.
+
+
+## Model 3: Random Intercept & Random Slope
+
+**Adding a Random Slope for Time**
+
+Model 2 assumes every country declines at the *exact same* annual rate ($\beta_1$). To allow each country to have both its **own baseline ($u_{0j}$)** and its **own rate of decline ($u_{1j}$)**:
+
+1. Open **Analyze > Mixed Models > Linear...** $\rightarrow$ Click **Random...**
+2. Move `time_c_2000` into the **Model** box inside the Random Effects dialog (alongside *Include intercept*).
+3. Change **Covariance Type** from `Variance Components (VC)` to **`Unstructured (UN)`**.
+   * *Why `UN`?* It estimates three parameters: random intercept variance $\tau_{00}$, random slope variance $\tau_{11}$, and their covariance $\tau_{01}$ (testing whether countries with higher stunting in 2000 declined faster or slower).
+4. Click **Continue** $\rightarrow$ **OK**.
+
+## Equivalent SPSS Syntax (Model 3: Random Intercept & Random Slope)
+
+```spss
+MIXED stunting_prev_model WITH time_c_2000 log_gdp_pc_ppp
+  /FIXED=time_c_2000 log_gdp_pc_ppp | SSTYPE(3)
+  /METHOD=REML
+  /PRINT=SOLUTION TESTCOV
+  /RANDOM=INTERCEPT time_c_2000 | SUBJECT(country_id) COVTYPE(UN).
+```
+
+## Interpreting results
+
+| Parameter | Estimate | Std. Error | Wald $Z$ | Sig. | 95% Confidence Interval |
+| :----- | :---: | :--: | :--: | :--: | :----: |
+| **Residual** ($\sigma_\epsilon^2$) | `1.185` | `0.029` | `40.865` | `< .001` | `[1.130, 1.244]` |
+| **UN (1,1)** ($\tau_{00}$, Intercept Var.) | `206.064` | `24.024` | `8.578` | `< .001` | `[163.971, 258.964]` |
+| **UN (2,1)** ($\tau_{01}$, Intercept–Slope Cov.) | `-3.947` | `0.548` | `-7.197` | `< .001` | `[-5.022, -2.872]` |
+| **UN (2,2)** ($\tau_{11}$, Time Slope Var.) | `0.145` | `0.017` | `8.700` | `< .001` | `[0.116, 0.182]` |
+
+---
+
+* **Residual ($\sigma_\epsilon^2 = 1.185$):** Within-country residual variance dropped sharply from `~19.61` (Null Model) to `1.185`, showing that country-specific linear trends + GDP explain most within-country variation over time.
+* **UN (1,1) ($\tau_{00} = 206.064, p < .001$):** Significant baseline variation across countries in year 2000 ($\text{SD} = \sqrt{206.064} \approx 14.35$ percentage points).
+* **UN (2,2) ($\tau_{11} = 0.145, p < .001$):** Significant variation in annual rates of decline ($\text{SD} = \sqrt{0.145} \approx 0.38$ percentage points/year), confirming that a **Random Slope** model is warranted.
+* **UN (2,1) ($\tau_{01} = -3.947, p < .001$):** Strong negative correlation between baseline and slope ($r = \frac{-3.947}{\sqrt{206.064 \times 0.145}} \approx -0.72$), indicating **global convergence**: countries with higher stunting in 2000 experienced faster annual declines over 2000–2023.
+
+## Common Pitfalls
+
+
+1. **Check Model Convergence:** If SPSS prints a warning (*"The final Hessian matrix is not positive definite"*), your random-effects structure may be over-parameterized—simplify an `Unstructured (UN)` random slope model back to a **Random Intercept** model (`COVTYPE(VC)`).
+2. **Avoid Multicollinearity in Simple Models:** `log_gdp_pc_ppp`, `gdp_pc_usd`, and `log_che_pc_usd` are strongly correlated. In a basic classroom model, include **one** economic or health-spending predictor alongside `time_c_2000` (e.g., `log_gdp_pc_ppp` or `che_pct_gdp`).
+3. **Check Residuals (`Save...` menu):** Save **Residuals (`RESID`)** and **Predicted Values (`PRED`)** to verify normality (histogram/Q-Q plot) and homoscedasticity.
+
+# Optional materials
+
+## REML vs. ML & estimation
+
+In the **Estimation** dialog (`Analyze > Mixed Models > Linear... > Estimation...`), SPSS offers two estimation methods:
+
+| Estimation Method | When to Use It |
+| :-- | :------ |
+| **Restricted Maximum Likelihood** *(REML, default)* | Best for obtaining **unbiased variance component estimates** ($\tau_{00}, \tau_{11}, \sigma_\epsilon^2$) and reporting final model results. Also appropriate for comparing **nested Random Effects** (e.g., Model 2 vs. Model 3, which share the same Fixed Effects). |
+| **Full Maximum Likelihood** *(ML)* | Required **when comparing two nested models that differ in their Fixed Effects** (e.g., `time_c_2000` only vs. `time_c_2000 + log_gdp_pc_ppp`) using Information Criteria (**AIC**, **BIC**) or Likelihood Ratio Tests ($\Delta -2\text{LL}$). |
+
+* **Rule for Comparing Models in SPSS (`Information Criteria` table):** Lower **AIC** and **BIC** values indicate a better-fitting model.

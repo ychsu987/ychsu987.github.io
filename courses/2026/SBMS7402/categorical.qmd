@@ -1,0 +1,31 @@
+---
+title: "Categorical Data Analysis I"
+subtitle: "Binary & Count Outcomes"
+title-slide-attributes:
+    data-background: /assets/images/functional-genomics/background-1.png
+    data-background-size:  40% 100%
+    data-background-position: right
+    data-background-opacity: "0.8"
+format: 
+    revealjs:
+        theme: [default, ../../../assets/css/general_style.css]
+engine: knitr
+---
+
+## Intended learning outcomes
+
+By the end of this session, you will be able to:
+
+- Distinguish **prediction vs. inference** in EHR logistic regression, evaluate **calibration** alongside ROC-AUC, and diagnose **quasi-complete separation**
+- Fit and interpret **ordinal** (proportional odds) and **multinomial** logistic regression models in R for multi-category clinical endpoints
+- Model **event counts and rates** in EHR using Poisson and Negative Binomial regression with **person-time offsets**, and diagnose **overdispersion** and **excess zeros**
+- Recognize when EHR data violate independence or constant-rate assumptions, connecting to **Survival Analysis (W07)** and **Mixed-Effects Models (W10)**
+
+## This week's path
+
+1. **Beyond ML classification** — upgrading 7202 logistic regression for clinical EHR (confounders, calibration, separation)
+2. **Beyond binary outcomes** — ordinal severity / clinical scales (`MASS::polr`) and unordered outcomes (`nnet::multinom`)
+3. **True count & rate models** — unequal follow-up (`offset`), overdispersion (`MASS::glm.nb`), and excess zeros
+4. **Looking ahead** — bridging to Survival Analysis (W07), Comorbidity Networks (W09), Mixed-Effects (W10), and Spatial Analysis (W11)
+
+{{< include /_content/stats/categorical-ehr.qmd >}}

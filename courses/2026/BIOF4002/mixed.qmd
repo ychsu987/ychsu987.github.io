@@ -1,0 +1,21 @@
+---
+title: "Mixed-effect model"
+subtitle: "with SPSS and R example"
+title-slide-attributes:
+    data-background: /assets/images/its/background-1.jpg
+    data-background-size:  40% 100%
+    data-background-position: right
+    data-background-opacity: "0.8"
+format: 
+    revealjs:
+        theme: [default, ../../../assets/css/general_style.css]
+---
+
+## Learning objectives
+
+- Recognize Hierarchical & Clustered Data Structures
+- Distinguish Fixed Effects from Random Effect
+- Quantify Cluster-Level Variance Using the Intraclass Correlation Coefficient (ICC)
+- Translate Multilevel Findings into Public Health Interventions
+
+{{< include /_content/stats/mixed-effect.qmd >}}
