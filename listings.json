@@ -1,5 +1,13 @@
 [
   {
+    "listing": "/hybridPBL.html",
+    "items": [
+      "/courses/2025/BIOF4002/Global health informatics.html",
+      "/courses/2025/BIOF4002/mHealth and telemedicine.html",
+      "/courses/2025/BIOF3001/suicide-media-slides.html"
+    ]
+  },
+  {
     "listing": "/quant copy.html",
     "items": [
       "/courses/2025/BBMS3009/System biology.html",
@@ -19,14 +27,6 @@
       "/courses/2025/BIOF2014/5-Question sets-poisson.html",
       "/courses/2025/BIOF2014/6-Question sets-continuous.html",
       "/courses/2025/BIOF2014/7-Question sets-model.html"
-    ]
-  },
-  {
-    "listing": "/hybridPBL.html",
-    "items": [
-      "/courses/2025/BIOF4002/Global health informatics.html",
-      "/courses/2025/BIOF4002/mHealth and telemedicine.html",
-      "/courses/2025/BIOF3001/suicide-media-slides.html"
     ]
   },
   {

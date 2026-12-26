@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.32">
+
+  <meta name="author" content="Yu Cheng Hsu">
+  <title>Yu Cheng Hsu – Mixed-effect model</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="../../../site_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../../../site_libs/revealjs/dist/reveal.css">
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../../site_libs/revealjs/dist/theme/quarto-ed38e28f065dabf014fc15cdac891daf.css">
+  <link href="../../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../../../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="../../../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="../../../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <script>
+  if (/print-pdf|view=print/i.test(window.location.search)) {
+    window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+  }
+  </script>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background="/assets/images/its/background-1.jpg" data-background-opacity="0.8" data-background-position="right" data-background-size="40% 100%" class="quarto-title-block center">
+  <h1 class="title">Mixed-effect model</h1>
+  <p class="subtitle">with SPSS and R example</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Yu Cheng Hsu 
+</div>
+</div>
+</div>
+
+</section>
+<section id="learning-objectives" class="slide level2">
+<h2>Learning objectives</h2>
+<ul>
+<li>Recognize Hierarchical &amp; Clustered Data Structures</li>
+<li>Distinguish Fixed Effects from Random Effect</li>
+<li>Quantify Cluster-Level Variance Using the Intraclass Correlation Coefficient (ICC)</li>
+<li>Translate Multilevel Findings into Public Health Interventions</li>
+</ul>
+</section>
+<section id="recall-on-linear-regression" class="slide level2">
+<h2>Recall on Linear regression</h2>
+<p>In standard Ordinary Least Squares (OLS) linear regression:</p>
+<p><span class="math display">\[Y_i = \beta_0 + \beta_1 X_i + \epsilon_i, \quad \epsilon_i \stackrel{\text{iid}}{\sim} \mathcal{N}(0, \sigma^2)\]</span></p>
+<ul>
+<li>A fundamental assumption is that the observations are drawn from i.i.d. assumption
+<ul>
+<li><strong>Independent</strong></li>
+<li>Identically distributed</li>
+</ul></li>
+</ul>
+<p>In real-world <strong>Global Health Analytics</strong>, populations are naturally nested inside geographical, institutional, or temporal hierarchies</p>
+</section>
+<section id="why-i.i.d.-does-not-work" class="slide level2">
+<h2>Why i.i.d. Does Not Work</h2>
+<ul>
+<li><strong>Shared Context &amp; Confounders:</strong>
+<ul>
+<li><strong>Countries over Time (Longitudinal Panel):</strong> Repeated annual health indicators (e.g., child stunting prevalence from 2000 to 2023) measured inside the <strong>same country</strong> share national health systems, geography, governance, and baseline socio-economic structure.</li>
+<li><strong>Health Facilities &amp; Communities:</strong> Patients within the same district hospital or village share clinical staff, water sources, and local transmission environments.</li>
+</ul></li>
+<li>Observations within the same cluster inherently share common attributes and are <strong>not independent</strong>.</li>
+</ul>
+</section>
+<section id="if-you-ignore-clustering" class="slide level2">
+<h2>If You Ignore Clustering…</h2>
+<p>Repeated annual measurements from the same country share national infrastructure, nutrition policy, and historical baseline. Therefore, observations within the same country are <strong>positively correlated</strong>:</p>
+<ul>
+<li><strong>Underestimated Standard Errors:</strong> Treating <span class="math inline">\(3,662\)</span> country-years across <span class="math inline">\(155\)</span> countries as <span class="math inline">\(3,662\)</span> independent data points artificially inflates your effective sample size.</li>
+<li><strong>False Positives (Inflated Type I Error):</strong> <span class="math inline">\(p\)</span>-values become artificially tiny, leading researchers to declare policy or economic effects significant when they are simply persistent country-level background differences.</li>
+</ul>
+<blockquote>
+<p><strong>Core Solution:</strong> <strong>Linear Mixed-Effects Models (LMMs)</strong>—also called <em>Multilevel Models</em> or <em>Hierarchical Linear Models (HLM)</em>—explicitly separate <strong>population-average relationships (Fixed Effects)</strong> from <strong>cluster-level variation (Random Effects)</strong>.</p>
+</blockquote>
+</section>
+<section id="fixed-effects-vs.-random-effects" class="slide level2">
+<h2>Fixed Effects vs.&nbsp;Random Effects</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 40%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Feature</th>
+<th style="text-align: left;">Fixed Effects (<span class="math inline">\(\beta\)</span>)</th>
+<th style="text-align: left;">Random Effects (<span class="math inline">\(u_j\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>What it represents</strong></td>
+<td style="text-align: left;">The average relationship across all countries in the study population.</td>
+<td style="text-align: left;">How much a specific country <span class="math inline">\(j\)</span> deviates from the overall global average.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Examples</strong></td>
+<td style="text-align: left;">• Global annual trend in stunting (<code>time_c_2000</code>)<br>• Average effect of GDP per capita (<code>log_gdp_pc_ppp</code>)<br>• Average effect of health expenditure (<code>che_pct_gdp</code>)</td>
+<td style="text-align: left;">• Country-specific baseline stunting differences in year 2000 (<span class="math inline">\(u_{0j}\)</span>)<br>• Country-specific annual rates of stunting decline (<span class="math inline">\(u_{1j}\)</span>)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Parameterization</strong></td>
+<td style="text-align: left;">Estimated directly as single regression coefficients (<span class="math inline">\(\beta_0, \beta_1, \dots\)</span>).</td>
+<td style="text-align: left;">Modeled as <span class="math inline">\(\mathcal{N}(0, \tau^2)\)</span> (so you don’t waste 150+ degrees of freedom on country dummy variables).</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section>
+<section id="mixed-effect-model" class="title-slide slide level1 center">
+<h1>Mixed-Effect Model</h1>
+
+</section>
+<section id="multilevel-notation" class="slide level2">
+<h2>Multilevel Notation</h2>
+<p>Consider year <span class="math inline">\(t\)</span> (Level 1) nested within country <span class="math inline">\(j\)</span> (Level 2):</p>
+<p><span class="math display">\[
+Y_{tj} = \underbrace{\beta_0 + \beta_1 X_{tj}}_{\text{Fixed Effects (Global Average)}} + \underbrace{u_{0j} + \epsilon_{tj}}_{\text{Random Effects (Error Terms)}}
+\]</span></p>
+<ul>
+<li><strong>Fixed Effects (<span class="math inline">\(\beta_0, \beta_1\)</span>):</strong> The overall global-average intercept and slope across all countries (interpreted just like standard regression coefficients).</li>
+<li><strong>Country-Level Random Intercept (<span class="math inline">\(u_{0j} \sim \mathcal{N}(0, \tau_{00})\)</span>):</strong> How much country <span class="math inline">\(j\)</span>’s baseline average differs from the overall global intercept <span class="math inline">\(\beta_0\)</span>.</li>
+<li><strong>Within-Country Residual (<span class="math inline">\(\epsilon_{tj} \sim \mathcal{N}(0, \sigma_\epsilon^2)\)</span>):</strong> How much year <span class="math inline">\(t\)</span> in country <span class="math inline">\(j\)</span> deviates from that country’s own fitted trajectory.</li>
+</ul>
+</section>
+<section id="overview" class="slide level2">
+<h2>Overview</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 5%">
+<col style="width: 47%">
+<col style="width: 47%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Component</th>
+<th style="text-align: left;"><strong>Intercept</strong> (Baseline Level at <span class="math inline">\(X = 0\)</span>)</th>
+<th style="text-align: left;"><strong>Slope</strong> (Rate of Change / Predictor Effect <span class="math inline">\(\beta_1\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Fixed Effect</strong><br><em>(Global Average)</em></td>
+<td style="text-align: left;"><span class="math inline">\(\beta_0\)</span> (Fixed Intercept)<br>• <strong>Meaning:</strong> The global average baseline outcome across all countries at <span class="math inline">\(X = 0\)</span>.</td>
+<td style="text-align: left;"><span class="math inline">\(\beta_1\)</span> (Fixed Slope)<br>• <strong>Meaning:</strong> The average effect of a 1-unit change in <span class="math inline">\(X\)</span> on <span class="math inline">\(Y\)</span> across all countries.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Random Effect</strong><br><em>(Country-Specific Deviation)</em></td>
+<td style="text-align: left;"><span class="math inline">\(u_{0j} \sim \mathcal{N}(0, \tau_{00})\)</span> (Random Intercept)<br>• <strong>Meaning:</strong> How much country <span class="math inline">\(j\)</span>’s baseline sits above (<span class="math inline">\(+\)</span>) or below (<span class="math inline">\(-\)</span>) the global average <span class="math inline">\(\beta_0\)</span>.</td>
+<td style="text-align: left;"><span class="math inline">\(u_{1j} \sim \mathcal{N}(0, \tau_{11})\)</span> (Random Slope)<br>• <strong>Meaning:</strong> How much country <span class="math inline">\(j\)</span>’s annual trend or sensitivity to <span class="math inline">\(X\)</span> is steeper (<span class="math inline">\(+\)</span>) or flatter (<span class="math inline">\(-\)</span>) than the global average <span class="math inline">\(\beta_1\)</span>.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-null-model-no-predictors" class="slide level2">
+<h2>The Null Model (No Predictors)</h2>
+<p><span class="math display">\[
+Y_{tj} = \beta_0 + u_{0j} + \epsilon_{tj}
+\]</span></p>
+<ul>
+<li><span class="math inline">\(\beta_0\)</span>: Global grand intercept across all countries and years.</li>
+<li><span class="math inline">\(u_{0j} \sim \mathcal{N}(0, \tau_{00})\)</span>: <strong>Between-country variance</strong> (how much country averages vary around the global mean).</li>
+<li><span class="math inline">\(\epsilon_{tj} \sim \mathcal{N}(0, \sigma_\epsilon^2)\)</span>: <strong>Within-country residual variance</strong> (how much a country’s outcome fluctuates over time around its own mean).</li>
+</ul>
+<p><strong>The Intraclass Correlation Coefficient (ICC)</strong></p>
+<ul>
+<li><strong>ICC (<span class="math inline">\(\rho\)</span>):</strong> The proportion of total variance in the outcome attributable to differences <em>between</em> countries:</li>
+</ul>
+<p><span class="math display">\[
+\text{ICC} = \frac{\tau_{00}}{\tau_{00} + \sigma_\epsilon^2}
+\]</span></p>
+</section>
+<section id="interpretation-of-icc" class="slide level2">
+<h2>Interpretation of ICC</h2>
+<ul>
+<li><strong>Rule of Thumb in Public Health:</strong>
+<ul>
+<li><span class="math inline">\(\text{ICC} &lt; 0.05\)</span>: Minimal clustering (standard OLS may be acceptable, though LMM is still safe).</li>
+<li><span class="math inline">\(\text{ICC} = 0.05 \text{ to } 0.20\)</span>: Moderate clustering (typical in regional health surveys; LMM is mandatory).</li>
+<li><span class="math inline">\(\text{ICC} &gt; 0.20\)</span>: Strong clustering (very common in longitudinal repeated-measures data nested within countries or individuals).</li>
+</ul></li>
+</ul>
+</section>
+<section id="other-specifications" class="slide level2">
+<h2>Other Specifications</h2>
+<p><strong>Random Intercept Model</strong> <span class="math display">\[
+Y_{tj} = \beta_0 + \beta_1 X_{1,tj} + \beta_2 X_{2,tj} + u_{0j} + \epsilon_{tj}
+\]</span></p>
+<ul>
+<li>Each country <span class="math inline">\(j\)</span> is allowed its own baseline starting intercept (<span class="math inline">\(\beta_0 + u_{0j}\)</span>), while the slopes of <span class="math inline">\(X_1\)</span> (e.g., time) and <span class="math inline">\(X_2\)</span> (e.g., GDP) are assumed to be identical across all countries.</li>
+</ul>
+<p><strong>Random Intercept &amp; Random Slope Model</strong> <span class="math display">\[
+Y_{tj} = \beta_0 + \beta_1 X_{tj} + u_{0j} + u_{1j} X_{tj} + \epsilon_{tj}
+\]</span></p>
+<ul>
+<li>Here, <span class="math inline">\(u_{1j}\)</span> allows the rate of change over time (<span class="math inline">\(X_{tj}\)</span>) to vary from country to country (e.g., faster stunting decline in some countries than others).</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<ul>
+<li><strong>Intercept–Slope Covariance (<span class="math inline">\(\tau_{01}\)</span>):</strong> When using an <strong>Unstructured (<code>UN</code>)</strong> covariance matrix in SPSS, the model also estimates <span class="math inline">\(\tau_{01} = \text{Cov}(u_{0j}, u_{1j})\)</span> to test whether countries starting with higher baseline stunting (<span class="math inline">\(u_{0j} &gt; 0\)</span>) experience faster or slower declines (<span class="math inline">\(u_{1j}\)</span>).</li>
+</ul>
+</section></section>
+<section>
+<section id="case-study-global-child-stunting-health-financing" class="title-slide slide level1 center">
+<h1>Case Study: Global Child Stunting &amp; Health Financing</h1>
+
+</section>
+<section id="case-study-dataset" class="slide level2">
+<h2>Case Study Dataset</h2>
+<ul>
+<li><strong>Setting:</strong> A longitudinal country-level panel of child stunting worldwide (2000–2023), merged from WHO Global Health Observatory (GHO) and World Bank WDI (<code>stunting_panel_complete_no_missing.csv</code>, <span class="math inline">\(N = 3,662\)</span> country-years across <span class="math inline">\(155\)</span> countries, <span class="math inline">\(0\)</span> missing values).</li>
+<li><strong>Outcome (<span class="math inline">\(Y_{tj}\)</span>):</strong> <code>stunting_prev_model</code>: Model-based stunting prevalence among children under 5</li>
+<li><code>country_id</code> (ISO3 country code, <span class="math inline">\(155\)</span> countries).</li>
+<li>*Time-Varying predictors:**
+<ul>
+<li><code>time_c_2000</code>: Centered year (<code>year - 2000</code>, ranging from <code>0</code> to <code>23</code>), so the intercept represents baseline stunting in year <strong>2000</strong>.</li>
+<li><code>log_gdp_pc_ppp</code>: Natural log of GDP per capita (constant 2021 PPP int$). <em>(Alternative health-spending predictor: <code>che_pct_gdp</code>, current health expenditure as % of GDP).</em></li>
+</ul></li>
+</ul>
+</section>
+<section id="model-1-null-model" class="slide level2">
+<h2>Model 1: Null Model</h2>
+<p><strong>Import Data &amp; Fit the Null Model</strong></p>
+<ol type="1">
+<li>Open IBM SPSS Statistics and import the CSV: <strong>File &gt; Import Data &gt; CSV Data…</strong> <span class="math inline">\(\rightarrow\)</span> select <code>stunting_panel_complete_no_missing.csv</code>.</li>
+<li>Navigate to <strong>Analyze &gt; Mixed Models &gt; Linear…</strong></li>
+<li><strong>Specify Subjects and Repeated Dialog:</strong>
+<ul>
+<li>Drag <code>country_id</code> into the <strong>Subjects</strong> box.</li>
+<li>Leave <em>Repeated</em> empty for this basic two-level growth specification (time <code>time_c_2000</code> will be modeled explicitly as a Level-1 predictor).</li>
+<li>Click <strong>Continue</strong>.</li>
+</ul></li>
+<li><strong>Main Linear Mixed Models Dialog:</strong>
+<ul>
+<li><strong>Dependent Variable:</strong> <code>stunting_prev_model</code></li>
+<li><em>(Leave Factor(s) and Covariate(s) empty for the Null Model).</em></li>
+</ul></li>
+</ol>
+</section>
+<section class="slide level2">
+
+<ol start="5" type="1">
+<li><strong>Configure Random Effects:</strong>
+<ul>
+<li>Click <strong>Random…</strong></li>
+<li>Check <strong>Include intercept</strong>.</li>
+<li>At the bottom under <em>Subject Groupings</em>, move <code>country_id</code> from <em>Subjects</em> into <strong>Combinations</strong>.</li>
+<li>Set <em>Covariance Type</em> to <strong>Variance Components (VC)</strong>.</li>
+<li>Click <strong>Continue</strong>.</li>
+</ul></li>
+<li><strong>Configure Output Statistics:</strong>
+<ul>
+<li>Click <strong>Statistics…</strong></li>
+<li>Check <strong>Parameter estimates</strong> and <strong>Tests for covariance parameters</strong>.</li>
+<li>Click <strong>Continue</strong>.</li>
+</ul></li>
+<li>Click <strong>OK</strong> to run.</li>
+</ol>
+</section>
+<section id="equivalent-spss-syntax-model-1-null-model" class="slide level2">
+<h2>Equivalent SPSS Syntax (Model 1 — Null Model)</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource spss number-lines code-with-copy"><code class="sourceCode"><span id="cb1-1"><a></a>MIXED stunting_prev_model</span>
+<span id="cb1-2"><a></a>  /CRITERIA=DFMETHOD(SATTERTHWAITE) CIN(95) MXITER(100) MXSTEP(10) SCORING(1)</span>
+<span id="cb1-3"><a></a>    SINGULAR(0.000000000001) HCONVERGE(0.00000001, RELATIVE) LCONVERGE(0, ABSOLUTE) PCONVERGE(0, ABSOLUTE)</span>
+<span id="cb1-4"><a></a>  /FIXED=| SSTYPE(3)</span>
+<span id="cb1-5"><a></a>  /METHOD=REML</span>
+<span id="cb1-6"><a></a>  /PRINT=SOLUTION TESTCOV</span>
+<span id="cb1-7"><a></a>  /RANDOM=INTERCEPT | SUBJECT(country_id) COVTYPE(VC).</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="interpreting-result" class="slide level2">
+<h2>Interpreting result</h2>
+<p>s Using the 155-country panel (<span class="math inline">\(N = 3,662\)</span>), the variance components decompose total stunting variation into within-country (over time) and between-country variance (ANOVA-based benchmark):</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: center;">Variance Component</th>
+<th style="text-align: left;">Meaning in This Dataset</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Residual</strong> (<span class="math inline">\(\sigma_\epsilon^2\)</span>)</td>
+<td style="text-align: center;"><code>~19.61</code></td>
+<td style="text-align: left;"><strong>Within-country variance</strong> (how much a country’s stunting rate fluctuates over 2000–2023 around its own mean).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Intercept [subject = country_id]</strong> (<span class="math inline">\(\tau_{00}\)</span>)</td>
+<td style="text-align: center;"><code>~191.08</code></td>
+<td style="text-align: left;"><strong>Between-country variance</strong> (how much countries differ from one another in average stunting prevalence).</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="icc-calculation" class="slide level2">
+<h2>ICC Calculation:</h2>
+<p><span class="math display">\[\text{ICC} = \frac{\tau_{00}}{\tau_{00} + \sigma_\epsilon^2} \approx \frac{191.08}{191.08 + 19.61} = \frac{191.08}{210.69} \approx \mathbf{0.907 \ (90.7\%)}\]</span> * <strong>Interpretation:</strong> Roughly <strong>90.7% of the total variation</strong> in child stunting prevalence lies <em>between</em> countries, while <strong>9.3%</strong> reflects <em>within-country</em> change over time. Because <span class="math inline">\(\text{ICC} \gg 0.20\)</span> and the Wald <span class="math inline">\(Z\)</span> test for the random intercept is highly significant (<span class="math inline">\(p &lt; .001\)</span>), a multilevel mixed-effects model is essential.</p>
+</section>
+<section id="model-2-random-intercept-with-time-gdp" class="slide level2">
+<h2>Model 2: Random Intercept with Time &amp; GDP</h2>
+<p><strong>Fit the Random Intercept Model with Predictors</strong></p>
+<p>Next, we add <code>time_c_2000</code> (to estimate the global annual trend) and <code>log_gdp_pc_ppp</code> (to test whether rising national income predicts lower stunting):</p>
+<ol type="1">
+<li>Return to <strong>Analyze &gt; Mixed Models &gt; Linear…</strong> (SPSS remembers your <code>country_id</code> Subject setup).</li>
+<li><strong>Add Predictors:</strong>
+<ul>
+<li>Move <code>time_c_2000</code> and <code>log_gdp_pc_ppp</code> into <strong>Covariate(s)</strong>.</li>
+<li><em>(Optional alternative: replace or pair with <code>che_pct_gdp</code> if focusing on health expenditure as % of GDP).</em></li>
+</ul></li>
+</ol>
+</section>
+<section class="slide level2">
+
+<ol start="3" type="1">
+<li><strong>Specify Fixed Effects:</strong>
+<ul>
+<li>Click <strong>Fixed…</strong></li>
+<li>Select <code>time_c_2000</code> and <code>log_gdp_pc_ppp</code> and click <strong>Add</strong> (ensure <em>Main effects</em> is selected in the dropdown).</li>
+<li>Ensure <strong>Include intercept</strong> is checked <span class="math inline">\(\rightarrow\)</span> Click <strong>Continue</strong>.</li>
+</ul></li>
+<li><strong>Verify Random Effects:</strong>
+<ul>
+<li>Click <strong>Random…</strong> <span class="math inline">\(\rightarrow\)</span> Confirm <strong>Include intercept</strong> is checked and <code>country_id</code> is in <strong>Combinations</strong> <span class="math inline">\(\rightarrow\)</span> Click <strong>Continue</strong>.</li>
+</ul></li>
+<li>Click <strong>OK</strong>.</li>
+</ol>
+</section>
+<section id="equivalent-spss-syntax-model-2-random-intercept-with-time-gdp" class="slide level2">
+<h2>Equivalent SPSS Syntax (Model 2 — Random Intercept with Time &amp; GDP)</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource spss number-lines code-with-copy"><code class="sourceCode"><span id="cb2-1"><a></a>MIXED stunting_prev_model WITH time_c_2000 log_gdp_pc_ppp</span>
+<span id="cb2-2"><a></a>  /FIXED=time_c_2000 log_gdp_pc_ppp | SSTYPE(3)</span>
+<span id="cb2-3"><a></a>  /METHOD=REML</span>
+<span id="cb2-4"><a></a>  /PRINT=SOLUTION TESTCOV</span>
+<span id="cb2-5"><a></a>  /RANDOM=INTERCEPT | SUBJECT(country_id) COVTYPE(VC).</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="interpreting-results" class="slide level2">
+<h2>Interpreting results</h2>
+<p>When SPSS prints the <strong>Estimates of Fixed Effects</strong> table, interpret each row as follows:</p>
+<ul>
+<li><strong>Intercept (<span class="math inline">\(\beta_0\)</span>):</strong> Predicted stunting prevalence (%) in year <strong>2000</strong> (<code>time_c_2000 = 0</code>) at <code>log_gdp_pc_ppp = 0</code> <em>(note: centering <code>log_gdp_pc_ppp</code> around its grand mean makes the intercept directly interpretable as the 2000 average at mean global GDP)</em>.</li>
+<li><strong><code>time_c_2000</code> (<span class="math inline">\(\beta_1\)</span>):</strong> Expected annual change in stunting prevalence (percentage points per year), holding <code>log_gdp_pc_ppp</code> constant. A negative estimate (e.g., <span class="math inline">\(\beta_1 &lt; 0, p &lt; .001\)</span>) confirms a statistically significant global decline in stunting over time.</li>
+<li><strong><code>log_gdp_pc_ppp</code> (<span class="math inline">\(\beta_2\)</span>):</strong> Expected change in stunting prevalence (%) for a 1-unit increase in <span class="math inline">\(\ln(\text{GDP per capita})\)</span>. Because <span class="math inline">\(\ln(2) \approx 0.693\)</span>, multiplying <span class="math inline">\(\beta_2 \times 0.693\)</span> gives the estimated change in stunting when a country’s GDP per capita <strong>doubles</strong>.</li>
+</ul>
+</section>
+<section id="model-3-random-intercept-random-slope" class="slide level2">
+<h2>Model 3: Random Intercept &amp; Random Slope</h2>
+<p><strong>Adding a Random Slope for Time</strong></p>
+<p>Model 2 assumes every country declines at the <em>exact same</em> annual rate (<span class="math inline">\(\beta_1\)</span>). To allow each country to have both its <strong>own baseline (<span class="math inline">\(u_{0j}\)</span>)</strong> and its <strong>own rate of decline (<span class="math inline">\(u_{1j}\)</span>)</strong>:</p>
+<ol type="1">
+<li>Open <strong>Analyze &gt; Mixed Models &gt; Linear…</strong> <span class="math inline">\(\rightarrow\)</span> Click <strong>Random…</strong></li>
+<li>Move <code>time_c_2000</code> into the <strong>Model</strong> box inside the Random Effects dialog (alongside <em>Include intercept</em>).</li>
+<li>Change <strong>Covariance Type</strong> from <code>Variance Components (VC)</code> to <strong><code>Unstructured (UN)</code></strong>.
+<ul>
+<li><em>Why <code>UN</code>?</em> It estimates three parameters: random intercept variance <span class="math inline">\(\tau_{00}\)</span>, random slope variance <span class="math inline">\(\tau_{11}\)</span>, and their covariance <span class="math inline">\(\tau_{01}\)</span> (testing whether countries with higher stunting in 2000 declined faster or slower).</li>
+</ul></li>
+<li>Click <strong>Continue</strong> <span class="math inline">\(\rightarrow\)</span> <strong>OK</strong>.</li>
+</ol>
+</section>
+<section id="equivalent-spss-syntax-model-3-random-intercept-random-slope" class="slide level2">
+<h2>Equivalent SPSS Syntax (Model 3: Random Intercept &amp; Random Slope)</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource spss number-lines code-with-copy"><code class="sourceCode"><span id="cb3-1"><a></a>MIXED stunting_prev_model WITH time_c_2000 log_gdp_pc_ppp</span>
+<span id="cb3-2"><a></a>  /FIXED=time_c_2000 log_gdp_pc_ppp | SSTYPE(3)</span>
+<span id="cb3-3"><a></a>  /METHOD=REML</span>
+<span id="cb3-4"><a></a>  /PRINT=SOLUTION TESTCOV</span>
+<span id="cb3-5"><a></a>  /RANDOM=INTERCEPT time_c_2000 | SUBJECT(country_id) COVTYPE(UN).</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="interpreting-results-1" class="slide level2">
+<h2>Interpreting results</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 17%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: center;">Estimate</th>
+<th style="text-align: center;">Std. Error</th>
+<th style="text-align: center;">Wald <span class="math inline">\(Z\)</span></th>
+<th style="text-align: center;">Sig.</th>
+<th style="text-align: center;">95% Confidence Interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Residual</strong> (<span class="math inline">\(\sigma_\epsilon^2\)</span>)</td>
+<td style="text-align: center;"><code>1.185</code></td>
+<td style="text-align: center;"><code>0.029</code></td>
+<td style="text-align: center;"><code>40.865</code></td>
+<td style="text-align: center;"><code>&lt; .001</code></td>
+<td style="text-align: center;"><code>[1.130, 1.244]</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>UN (1,1)</strong> (<span class="math inline">\(\tau_{00}\)</span>, Intercept Var.)</td>
+<td style="text-align: center;"><code>206.064</code></td>
+<td style="text-align: center;"><code>24.024</code></td>
+<td style="text-align: center;"><code>8.578</code></td>
+<td style="text-align: center;"><code>&lt; .001</code></td>
+<td style="text-align: center;"><code>[163.971, 258.964]</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>UN (2,1)</strong> (<span class="math inline">\(\tau_{01}\)</span>, Intercept–Slope Cov.)</td>
+<td style="text-align: center;"><code>-3.947</code></td>
+<td style="text-align: center;"><code>0.548</code></td>
+<td style="text-align: center;"><code>-7.197</code></td>
+<td style="text-align: center;"><code>&lt; .001</code></td>
+<td style="text-align: center;"><code>[-5.022, -2.872]</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>UN (2,2)</strong> (<span class="math inline">\(\tau_{11}\)</span>, Time Slope Var.)</td>
+<td style="text-align: center;"><code>0.145</code></td>
+<td style="text-align: center;"><code>0.017</code></td>
+<td style="text-align: center;"><code>8.700</code></td>
+<td style="text-align: center;"><code>&lt; .001</code></td>
+<td style="text-align: center;"><code>[0.116, 0.182]</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<ul>
+<li><strong>Residual (<span class="math inline">\(\sigma_\epsilon^2 = 1.185\)</span>):</strong> Within-country residual variance dropped sharply from <code>~19.61</code> (Null Model) to <code>1.185</code>, showing that country-specific linear trends + GDP explain most within-country variation over time.</li>
+<li><strong>UN (1,1) (<span class="math inline">\(\tau_{00} = 206.064, p &lt; .001\)</span>):</strong> Significant baseline variation across countries in year 2000 (<span class="math inline">\(\text{SD} = \sqrt{206.064} \approx 14.35\)</span> percentage points).</li>
+<li><strong>UN (2,2) (<span class="math inline">\(\tau_{11} = 0.145, p &lt; .001\)</span>):</strong> Significant variation in annual rates of decline (<span class="math inline">\(\text{SD} = \sqrt{0.145} \approx 0.38\)</span> percentage points/year), confirming that a <strong>Random Slope</strong> model is warranted.</li>
+<li><strong>UN (2,1) (<span class="math inline">\(\tau_{01} = -3.947, p &lt; .001\)</span>):</strong> Strong negative correlation between baseline and slope (<span class="math inline">\(r = \frac{-3.947}{\sqrt{206.064 \times 0.145}} \approx -0.72\)</span>), indicating <strong>global convergence</strong>: countries with higher stunting in 2000 experienced faster annual declines over 2000–2023.</li>
+</ul>
+</section>
+<section id="common-pitfalls" class="slide level2">
+<h2>Common Pitfalls</h2>
+<ol type="1">
+<li><strong>Check Model Convergence:</strong> If SPSS prints a warning (<em>“The final Hessian matrix is not positive definite”</em>), your random-effects structure may be over-parameterized—simplify an <code>Unstructured (UN)</code> random slope model back to a <strong>Random Intercept</strong> model (<code>COVTYPE(VC)</code>).</li>
+<li><strong>Avoid Multicollinearity in Simple Models:</strong> <code>log_gdp_pc_ppp</code>, <code>gdp_pc_usd</code>, and <code>log_che_pc_usd</code> are strongly correlated. In a basic classroom model, include <strong>one</strong> economic or health-spending predictor alongside <code>time_c_2000</code> (e.g., <code>log_gdp_pc_ppp</code> or <code>che_pct_gdp</code>).</li>
+<li><strong>Check Residuals (<code>Save...</code> menu):</strong> Save <strong>Residuals (<code>RESID</code>)</strong> and <strong>Predicted Values (<code>PRED</code>)</strong> to verify normality (histogram/Q-Q plot) and homoscedasticity.</li>
+</ol>
+</section></section>
+<section>
+<section id="optional-materials" class="title-slide slide level1 center">
+<h1>Optional materials</h1>
+
+</section>
+<section id="reml-vs.-ml-estimation" class="slide level2">
+<h2>REML vs.&nbsp;ML &amp; estimation</h2>
+<p>In the <strong>Estimation</strong> dialog (<code>Analyze &gt; Mixed Models &gt; Linear... &gt; Estimation...</code>), SPSS offers two estimation methods:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 70%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Estimation Method</th>
+<th style="text-align: left;">When to Use It</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Restricted Maximum Likelihood</strong> <em>(REML, default)</em></td>
+<td style="text-align: left;">Best for obtaining <strong>unbiased variance component estimates</strong> (<span class="math inline">\(\tau_{00}, \tau_{11}, \sigma_\epsilon^2\)</span>) and reporting final model results. Also appropriate for comparing <strong>nested Random Effects</strong> (e.g., Model 2 vs.&nbsp;Model 3, which share the same Fixed Effects).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Full Maximum Likelihood</strong> <em>(ML)</em></td>
+<td style="text-align: left;">Required <strong>when comparing two nested models that differ in their Fixed Effects</strong> (e.g., <code>time_c_2000</code> only vs.&nbsp;<code>time_c_2000 + log_gdp_pc_ppp</code>) using Information Criteria (<strong>AIC</strong>, <strong>BIC</strong>) or Likelihood Ratio Tests (<span class="math inline">\(\Delta -2\text{LL}\)</span>).</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Rule for Comparing Models in SPSS (<code>Information Criteria</code> table):</strong> Lower <strong>AIC</strong> and <strong>BIC</strong> values indicate a better-fitting model.</li>
+</ul>
+
+
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../../../site_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../../../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../../../site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../../../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="../../../site_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../../../site_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../../../site_libs/revealjs/plugin/search/search.js"></script>
+  <script src="../../../site_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../../../site_libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true,"theme":"whiteboard","src":"None"},
+'smaller': true,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script>
+    (function () {
+      document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+        var vSecs = hSec.querySelectorAll(":scope > section");
+        if (vSecs.length > 0) {
+          vSecs.forEach(function (vSec, v) {
+            vSec.setAttribute("data-chalk-h", String(h));
+            vSec.setAttribute("data-chalk-v", String(v));
+          });
+        } else {
+          hSec.setAttribute("data-chalk-h", String(h));
+          hSec.setAttribute("data-chalk-v", "0");
+        }
+      });
+    })();
+    </script>
+    <script src="../../../assets/js/print-chalkboard-all.js"></script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+            const codeEl = trigger.previousElementSibling.cloneNode(true);
+            for (const childEl of codeEl.children) {
+              if (isCodeAnnotation(childEl)) {
+                childEl.remove();
+              }
+            }
+            return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/ychsu987\.github\.io\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

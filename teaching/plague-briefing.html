@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.7.32">
 
   <meta name="author" content="Yu Cheng Hsu">
-  <title>Yu Cheng Hsu – 🦠 Campus Disease Detectives: Epidemic Spread &amp; Surveillance</title>
+  <title>Yu Cheng Hsu – Hong Kong Disease Detectives: Spatial Spread &amp; Surveillance</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -132,8 +132,8 @@
     <div class="slides">
 
 <section id="title-slide" class="quarto-title-block center">
-  <h1 class="title">🦠 Campus Disease Detectives: Epidemic Spread &amp; Surveillance</h1>
-  <p class="subtitle">Three-Round Tiered Interactive Teaching Briefing</p>
+  <h1 class="title">Hong Kong Disease Detectives: Spatial Spread &amp; Surveillance</h1>
+  <p class="subtitle">Three-Round Interactive Bio-Command Briefing (18-District SIRD Edition)</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -144,8 +144,8 @@ Yu Cheng Hsu
 </div>
 
 </section>
-<section id="welcome-to-the-public-health-command-center" class="slide level2 center">
-<h2>Welcome to the Public Health Command Center</h2>
+<section id="welcome-to-hk-bio-command-center" class="slide level2 center">
+<h2>Welcome to HK Bio-Command Center</h2>
 <div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -156,12 +156,12 @@ Yu Cheng Hsu
 </div>
 <div class="callout-content">
 <ul>
-<li><strong>Interactive Dashboard</strong>: <a href="../teaching/plague-sim.html" target="_blank">Open the Epidemic Simulator</a></li>
+<li><strong>Interactive Simulator</strong>: <a href="../teaching/plague-sim-v2.html" target="_blank">Open HK Bio-Command v2.3</a> <em>(Instant load — works on laptops, iPads &amp; classroom projectors)</em></li>
 <li><strong>Pacing</strong>: Three rounds, <strong>16 minutes</strong> per round
 <ol type="1">
 <li><strong>5 min</strong> Micro-lecture</li>
-<li><strong>8 min</strong> Group hands-on investigation</li>
-<li><strong>3 min</strong> Reveal &amp; debrief</li>
+<li><strong>8 min</strong> Group hands-on game mission (Interactive 18-District Map + Fog-of-War SIRD Curve)</li>
+<li><strong>3 min</strong> Debrief &amp; Mission Report Card comparison</li>
 </ol></li>
 </ul>
 </div>
@@ -172,17 +172,18 @@ Yu Cheng Hsu
 
 </section>
 <section>
-<section id="round-1-how-does-an-outbreak-catch-fire" class="title-slide slide level1 center" data-background-color="#f8f9fa">
-<h1>Round 1: How Does an Outbreak Catch Fire?</h1>
-<p><strong>Learning Goal</strong>: Understand the S-I-R model and the <span class="math inline">\(R_0\)</span> threshold</p>
+<section id="round-1-pathogen-architect-how-outbreaks-spread" class="title-slide slide level1 center" data-background-color="#f8f9fa">
+<h1>Round 1: Pathogen Architect — How Outbreaks Spread</h1>
+<p><strong>Learning Goal</strong>: Understand S-I-R-D dynamics, <span class="math inline">\(R_{\text{eff}}\)</span>, spatial spread, and the <strong>Transmission vs.&nbsp;Lethality</strong> trade-off</p>
 </section>
-<section id="min-micro-lecture-what-if-a-virus-were-campus-gossip" class="slide level2">
-<h2>⏱️ 5-Min Micro-Lecture: What If a Virus Were Campus Gossip?</h2>
-<p>Imagine a school of <strong>1,000 students</strong>. At the start, only <strong>5 students</strong> know a juicy rumor (the virus):</p>
+<section id="min-micro-lecture-from-s-i-r-to-s-i-r-d-across-18-districts" class="slide level2">
+<h2>5-Min Micro-Lecture: From S-I-R to S-I-R-D Across 18 Districts</h2>
+<p>Every district in Hong Kong tracks four compartments:</p>
 <ol type="1">
-<li><strong>S — Susceptible</strong>: Students who haven’t heard the rumor yet and can catch it.</li>
-<li><strong>I — Infected</strong>: Students actively spreading the rumor right now.</li>
-<li><strong>R — Recovered / Immune</strong>: Students who have moved on and no longer spread it.</li>
+<li><strong>S — Susceptible</strong>: Residents who have not been infected yet.</li>
+<li><strong>I — Infected</strong>: Active carriers transmitting locally and across <strong>neighboring districts</strong> (via MTR, tunnels, and commuters).</li>
+<li><strong>R — Recovered</strong>: Residents who recovered with immunity.</li>
+<li><strong>D — Deceased</strong>: Fatalities driven by the pathogen’s <strong>Case Fatality Rate (CFR)</strong>.</li>
 </ol>
 <div class="callout callout-important callout-titled callout-style-default">
 <div class="callout-body">
@@ -190,142 +191,135 @@ Yu Cheng Hsu
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
-<p><strong>The Key Number: <span class="math inline">\(R_0\)</span> (Reproduction Number)</strong></p>
+<p><strong>The Epidemiological Trade-off</strong></p>
 </div>
 <div class="callout-content">
-<p>How many people does <strong>1 infected student</strong> pass the virus to before recovering?</p>
 <ul>
-<li>If <span class="math inline">\(R_{\text{eff}} \ge 1\)</span>: Exponential growth — the outbreak <strong>explodes</strong> 🔥</li>
-<li>If <span class="math inline">\(R_{\text{eff}} &lt; 1\)</span>: Chains break — the outbreak <strong>fades out</strong> ✅</li>
+<li><strong>Effective Reproduction Number (<span class="math inline">\(R_{\text{eff}}\)</span>)</strong>: If <span class="math inline">\(R_{\text{eff}} \ge 1\)</span>, the outbreak grows; if <span class="math inline">\(R_{\text{eff}} &lt; 1\)</span>, chains fade out.</li>
+<li><strong>Why Ultra-Lethal Viruses Often Burn Out</strong>: Very high lethality incapacitates hosts quickly (shortening the infectious window) and triggers immediate hospital alarms!</li>
 </ul>
 </div>
 </div>
 </div>
 </section>
-<section id="min-group-activity-level-1-transmission" class="slide level2">
-<h2>💻 8-Min Group Activity: Level 1 “Transmission”</h2>
-<p>Open <strong><a href="../teaching/plague-sim.html">Level 1: Transmission</a></strong> in the simulator and work together to answer:</p>
+<section id="min-group-mission-level-1-pathogen-architect" class="slide level2">
+<h2>8-Min Group Mission: Level 1 “Pathogen Architect”</h2>
+<p>Open <strong><a href="../teaching/plague-sim-v2.html">Level 1: Pathogen Architect</a></strong>, name your pathogen, and click any district on the map to place <strong>Patient Zero</strong>:</p>
 <ol type="1">
-<li><strong>Baseline Check</strong>: With default settings (<span class="math inline">\(\beta = 0.53\)</span>, 20% masks, 8 infectious days), what is <span class="math inline">\(R_{\text{eff}}\)</span>? What is the peak number of simultaneous infections?</li>
-<li><strong>Find the Control Threshold</strong>:
-<ul>
-<li>With <strong>0% masks</strong>, how low must the daily contact rate <span class="math inline">\(\beta\)</span> drop for <span class="math inline">\(R_{\text{eff}} &lt; 1\)</span>?</li>
-<li>Keeping <span class="math inline">\(\beta = 0.53\)</span>, what minimum mask-wearing percentage turns the banner green?</li>
-</ul></li>
+<li><strong>Phase 1 (Day 0 — 4 DNA Points)</strong>: Allocate your starter 4 points across <em>Droplet Transmission</em>, <em>Asymptomatic Stealth</em>, <em>MTR Commuter Spread</em>, <em>Long Shedding</em>, or <em>Lethality</em>. Press <strong>Play</strong>!</li>
+<li><strong>Phase 2 Mutation (Day 10 — +6 DNA Points)</strong>: The simulation auto-pauses on Day 10 and unlocks 6 more DNA points (10 total). Adapt your strategy mid-outbreak!</li>
+<li><strong>Record Your Shareable DNA Code</strong>: Copy your team’s 5-digit DNA code (e.g.&nbsp;<code>3-2-2-1-2</code>) from the final Mission Debrief Dashboard — you can challenge another team to defend against it in Round 3!</li>
 </ol>
 </section>
-<section id="min-debrief-why-flattening-the-curve-matters" class="slide level2">
-<h2>💡 3-Min Debrief: Why “Flattening the Curve” Matters</h2>
+<section id="min-debrief-geography-stealth-burnout" class="slide level2">
+<h2>3-Min Debrief: Geography, Stealth &amp; Burnout</h2>
 <ul>
-<li><strong>Two Levers</strong>: Reducing social contact (fewer crowded gatherings) + increasing mask coverage directly lowers the effective transmission rate <span class="math inline">\(\beta_{\text{eff}}\)</span>.</li>
-<li><strong>Buying Time for Care</strong>: Even if total infections are similar, cutting the peak from 400 to 100 active cases prevents the school clinic and local hospitals from being overwhelmed.</li>
+<li><strong>Spatial Lag</strong>: Outbreaks radiate from Patient Zero to neighboring districts first before reaching outer districts like Tuen Mun or North.</li>
+<li><strong>Lethality Trade-off</strong>: Did teams that maxed out <em>Lethality</em> on Day 0 infect fewer people than teams that spread silently first and mutated on Day 10?</li>
 </ul>
 </section>
 <section class="slide level2">
 
 </section></section>
 <section>
-<section id="round-2-seeing-the-invisible-virus" class="title-slide slide level1 center" data-background-color="#f8f9fa">
-<h1>Round 2: Seeing the Invisible Virus</h1>
-<p><strong>Learning Goal</strong>: Understand the “Surveillance Iceberg” and reporting-delay gaps</p>
+<section id="round-2-mystery-origin-the-surveillance-iceberg" class="title-slide slide level1 center" data-background-color="#f8f9fa">
+<h1>Round 2: Mystery Origin &amp; The Surveillance Iceberg</h1>
+<p><strong>Learning Goal</strong>: Deduce an unknown outbreak origin and uncover the <strong>Surveillance Iceberg</strong> under reporting delays</p>
 </section>
-<section id="min-micro-lecture-are-hospital-numbers-the-whole-truth" class="slide level2">
-<h2>⏱️ 5-Min Micro-Lecture: Are Hospital Numbers the Whole Truth?</h2>
+<section id="min-micro-lecture-are-hospital-maps-the-whole-truth" class="slide level2">
+<h2>5-Min Micro-Lecture: Are Hospital Maps the Whole Truth?</h2>
 <div class="columns">
 <div class="column" style="width:55%;">
-<h3 id="the-surveillance-iceberg">🧊 The Surveillance Iceberg</h3>
-<p>The “daily confirmed cases” shown in news reports are only the tip of the iceberg:</p>
+<h3 id="the-surveillance-iceberg">The Surveillance Iceberg</h3>
+<p>Official confirmed case maps only show the tip of the iceberg:</p>
 <ul>
-<li><strong>Above the surface</strong>: Symptomatic patients who visit a clinic and get tested.</li>
-<li><strong>Below the surface</strong>: Asymptomatic carriers, mild cases staying home, and people waiting for test results.</li>
+<li><strong>Visible</strong>: Symptomatic patients who visit clinics and get tested.</li>
+<li><strong>Hidden</strong>: Asymptomatic carriers, mild cases at home, and pending lab results.</li>
 </ul>
 </div><div class="column" style="width:45%;">
-<h3 id="the-reporting-delay-lag">⏳ The Reporting Delay Lag</h3>
-<p>From exposure → symptoms → clinic visit → lab test → official report often takes <strong>3–7 days</strong>.</p>
-<p>By the time hospital numbers start climbing, real-world transmission has already been surging for days!</p>
+<h3 id="the-reporting-delay-lag">The Reporting Delay Lag</h3>
+<p>Exposure → symptoms → clinic → lab test → official report often takes <strong>3–7 days</strong>.</p>
+<p>A district that looks pale blue on today’s hospital map may already be surging in reality!</p>
 </div></div>
 </section>
-<section id="min-group-activity-level-2-blind-spots" class="slide level2">
-<h2>💻 8-Min Group Activity: Level 2 “Blind Spots”</h2>
-<p>Switch to <strong><a href="../teaching/plague-sim.html">Level 2: Blind Spots</a></strong> in the simulator:</p>
+<section id="min-group-mission-level-2-mystery-origin" class="slide level2">
+<h2>8-Min Group Mission: Level 2 “Mystery Origin”</h2>
+<p>Switch to <strong><a href="../teaching/plague-sim-v2.html">Level 2: Mystery Origin</a></strong> <em>(each run starts Patient Zero in a <strong>random</strong> HK district!)</em>:</p>
 <ol type="1">
-<li><strong>Blind Prediction (Keep God’s-Eye View OFF!)</strong>:
-<ul>
-<li>Set Screening Rate to <code>25%</code> and Reporting Delay to <code>6 days</code>.</li>
-<li>Look at the solid blue line (“Reported Confirmed Cases”): on which day does the outbreak appear to peak, and how high is it?</li>
-</ul></li>
-<li><strong>Turn ON “God’s-Eye View”</strong>:
-<ul>
-<li>On which day did the true outbreak actually peak? How many days earlier was it?</li>
-<li>What does the semi-transparent orange “Surveillance Blind Spot” area represent?</li>
-</ul></li>
+<li><strong>Investigate Under Fog of War</strong>: Press <strong>Play</strong> until the simulation auto-pauses on <strong>Day 24</strong>.</li>
+<li><strong>Minimize &amp; Investigate</strong>: Click <strong><code>− Minimize</code></strong> on the floating Detective Panel so you can click individual districts on the blue hospital map and inspect which district peaked earliest and highest!</li>
+<li><strong>Submit Your Prediction</strong>: Expand the panel, predict (1) <strong>True City-wide Active Infections</strong> and (2) <strong>Patient Zero’s Origin District</strong>, then click <strong>Reveal Ground Truth</strong> to unlock <strong>God’s-Eye View</strong> and check your Detective Accuracy score!</li>
 </ol>
 </section>
 <section id="min-debrief-dont-drive-using-only-the-rearview-mirror" class="slide level2">
-<h2>💡 3-Min Debrief: Don’t Drive Using Only the Rearview Mirror</h2>
+<h2>3-Min Debrief: Don’t Drive Using Only the Rearview Mirror</h2>
 <ul>
-<li><strong>Relying solely on hospital reports is like driving while looking only in the rearview mirror</strong>: you are always reacting to what happened days ago.</li>
-<li><strong>Screening Rate vs.&nbsp;Reporting Delay</strong>: Which lever helps you spot the turning point faster? If many cases are asymptomatic, are hospital reports alone enough?</li>
+<li><strong>Backward Tracing</strong>: Even with a 6-day lag and 25% detection, comparing local curves across neighboring districts lets epidemiologists trace the wave back to Patient Zero.</li>
+<li><strong>Iceberg Multiplier</strong>: How many times larger were the true hidden infections compared to the hospital numbers on Day 24?</li>
 </ul>
 </section>
 <section class="slide level2">
 
 </section></section>
 <section>
-<section id="round-3-who-sounds-the-alarm-first" class="title-slide slide level1 center" data-background-color="#f8f9fa">
-<h1>Round 3: Who Sounds the Alarm First?</h1>
-<p><strong>Learning Goal</strong>: Compare early-warning indicators and make optimal policy choices under a fixed budget</p>
+<section id="round-3-public-health-commander-policy-hub" class="title-slide slide level1 center" data-background-color="#f8f9fa">
+<h1>Round 3: Public Health Commander &amp; Policy Hub</h1>
+<p><strong>Learning Goal</strong>: Defend Hong Kong under <strong>Fog of War</strong> with a <code>$1,200K</code> budget, balancing surveillance, transmission, public compliance, and ICU survival</p>
 </section>
-<section id="min-micro-lecture-clues-earlier-than-hospital-reports" class="slide level2">
-<h2>⏱️ 5-Min Micro-Lecture: Clues Earlier Than Hospital Reports</h2>
-<p>Besides waiting for patients to arrive at clinics, public health detectives track <strong>early-warning indicators</strong>:</p>
+<section id="min-micro-lecture-command-decisions-under-uncertainty" class="slide level2">
+<h2>5-Min Micro-Lecture: Command Decisions Under Uncertainty</h2>
+<p>In a real outbreak, commanders <strong>do not see true infections</strong> until the crisis is over — they only see <strong>delayed hospital confirmations</strong>, <strong>deaths (<code>D</code>)</strong>, and <strong>early-warning signals</strong>:</p>
 <table class="caption-top">
 <colgroup>
-<col style="width: 30%">
-<col style="width: 38%">
-<col style="width: 30%">
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Data Source</th>
-<th style="text-align: center;">Lead Time vs.&nbsp;Hospital</th>
-<th style="text-align: left;">Why It Helps</th>
+<th style="text-align: left;">Policy Category</th>
+<th style="text-align: left;">Key Tools in the Policy Hub</th>
+<th style="text-align: left;">Strategic Trade-off</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><strong>🏫 School Absenteeism</strong></td>
-<td style="text-align: center;">2–4 days earlier</td>
-<td style="text-align: left;">Students stay home as soon as fever or fatigue hits</td>
+<td style="text-align: left;"><strong>🔬 Surveillance</strong></td>
+<td style="text-align: left;">Wastewater EWS (<code>$250K</code>), Free Rapid Tests (<code>$350K</code>)</td>
+<td style="text-align: left;">Sharpen blind-spot data &amp; get zero-lag alerts</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong>💊 Fever &amp; Cold Med Sales</strong></td>
-<td style="text-align: center;">2–4 days earlier</td>
-<td style="text-align: left;">People buy over-the-counter meds before seeing a doctor</td>
+<td style="text-align: left;"><strong>😷 Community</strong></td>
+<td style="text-align: left;">KOL Mask Campaign (<code>$200K</code>), WFH/Schools (<code>$300K</code>), Cancel Festival (<code>$300K</code>)</td>
+<td style="text-align: left;">Cut transmission vs.&nbsp;Public Compliance backlash</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong>🚰 Wastewater Surveillance</strong></td>
-<td style="text-align: center;">3–5 days earlier</td>
-<td style="text-align: left;">Captures viral shedding regardless of symptoms or testing</td>
+<td style="text-align: left;"><strong>🚧 Spatial</strong></td>
+<td style="text-align: left;">District Lockdown (<code>$150K</code> ea.), MTR/Tunnel Cut (<code>$250K</code>)</td>
+<td style="text-align: left;">Slow geographic spread locally or city-wide</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>🏥 Medical Surge</strong></td>
+<td style="text-align: left;">Extra ICU Beds (<code>$300K</code>), Antivirals (<code>$250K</code>)</td>
+<td style="text-align: left;">Expand ICU cap (<code>250K → 400K</code>) &amp; slash mortality</td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="min-group-activity-level-3-commander" class="slide level2">
-<h2>💻 8-Min Group Activity: Level 3 “Commander”</h2>
-<p>Switch to <strong><a href="../teaching/plague-sim.html">Level 3: Commander</a></strong> in the simulator:</p>
+<section id="min-group-mission-level-3-public-health-commander" class="slide level2">
+<h2>8-Min Group Mission: Level 3 “Public Health Commander”</h2>
+<p>Switch to <strong><a href="../teaching/plague-sim-v2.html">Level 3: Public Health Commander</a></strong>:</p>
 <blockquote>
-<p><strong>🚨 Breaking Intel</strong>: Next week (Days 14–18), the Annual School Fair will boost social contact rates by <strong>1.8×</strong> unless intervened!</p>
+<p><strong>Live Command Rules</strong>: - <strong>Fog of War</strong>: True infections remain hidden until Day 59! Only confirmed cases, deaths (<code>D</code>), and EWS alerts are visible. - <strong>Days 14–18 City Festival</strong>: Boosts contact rates <strong>1.8×</strong> unless cancelled — plus watch out for <strong>live random events</strong> (Typhoon No.&nbsp;8 &amp; Kai Tak Mega-Concert)! - <strong>Budget Cap (<code>$1,200K</code>)</strong>: Open the <strong>Policy Hub</strong> anytime to combine policies, or click any hotspot on the map for a 1-click <strong>District Lockdown (<code>$150K</code>)</strong>.</p>
 </blockquote>
-<p><strong>Your team has a strict <code>$1.0M</code> budget. Choose your policy mix:</strong> - <strong>Absence + Wastewater Early Warning (<code>$300K</code>)</strong>: Spot surges 3 days earlier - <strong>Free Rapid Antigen Test Kits (<code>$400K</code>)</strong>: Boost detection &amp; speed up isolation (-15% transmission) - <strong>Cancel Major Events &amp; Mask Mandate (<code>$500K</code>)</strong>: Stop the School Fair surge &amp; enforce masking</p>
-<p>⚠️ <em>Warning: Spending over <code>$1.0M</code> triggers a budget blowout and invalidates all policies!</em></p>
+<p><strong>Bonus Classmate PvP Challenge</strong>: Select <strong><code>⚔️ Classmate Virus (DNA Code)</code></strong> in the Scenario dropdown and enter another team’s Round 1 DNA code to defend Hong Kong against <em>their</em> pathogen!</p>
 </section>
-<section id="min-debrief-awards" class="slide level2">
-<h2>💡 3-Min Debrief &amp; Awards 🏆</h2>
+<section id="min-debrief-class-awards" class="slide level2">
+<h2>3-Min Debrief &amp; Class Awards</h2>
 <h3 id="team-sharing">Team Sharing</h3>
 <ol type="1">
-<li>Which policy combination did your team choose (<code>$300K + $400K = $700K</code>, <code>$300K + $500K = $800K</code>, or <code>$400K + $500K = $900K</code>)?</li>
-<li>With limited funds, did you prioritize <strong>seeing the battlefield clearly</strong> (early warning) or <strong>blocking transmission directly</strong> (cancelling events)? Why?</li>
+<li>Which policy mix did your team choose within <code>$1,200K</code>? Did you invest in <strong>sharper vision</strong> (EWS / Rapid Tests), <strong>blocking spread</strong>, or <strong>saving lives</strong> (ICU Beds / Antivirals)?</li>
+<li>When the Fog of War lifted on Day 59, were you surprised by the true infection curve?</li>
 </ol>
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
@@ -333,12 +327,13 @@ Yu Cheng Hsu
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
-<p><strong>Class Awards</strong></p>
+<p><strong>Class Awards (Check Your Final Debrief Dashboard!)</strong></p>
 </div>
 <div class="callout-content">
 <ul>
-<li>🥇 <strong>Top Public Health Commander</strong>: Lowest cumulative attack rate within the <code>$1.0M</code> budget</li>
-<li>🔍 <strong>Top Data Detective</strong>: Most accurate explanation of surveillance blind spots and early-warning lead time</li>
+<li><strong>🏆 Guardian of Hong Kong (Grade S)</strong>: Kept hospitals below ICU capacity with the lowest true attack rate &amp; deaths within <code>$1,200K</code></li>
+<li><strong>🔍 Master Epidemiologist</strong>: Highest Detective Accuracy in Round 2’s Mystery Origin challenge</li>
+<li><strong>🦠 Pandemic Mastermind</strong>: Created the hardest-to-stop Round 1 DNA Code in Classmate PvP!</li>
 </ul>
 </div>
 </div>
@@ -349,7 +344,7 @@ Yu Cheng Hsu
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">
-<p>Interactive Epidemic Transmission &amp; Surveillance Project</p>
+<p>Hong Kong 18-District Epidemic Transmission &amp; Surveillance Project</p>
 </div>
 </div></div>
 

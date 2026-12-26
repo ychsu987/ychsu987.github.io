@@ -222,20 +222,25 @@ Yu Cheng Hsu
 <li>Understand the pros and cons of different medical data sources</li>
 </ul>
 </section>
+<section>
+<section id="ehr-data-architecture-vocabularies" class="title-slide slide level1 center">
+<h1>EHR Data Architecture &amp; Vocabularies</h1>
+
+</section>
 <section id="synthea-covid-19-ehr" class="slide level2">
 <h2>Synthea COVID-19 EHR</h2>
 <div class="columns">
 <div class="column" style="width:62%;">
 <ul>
-<li><p>Data Source <strong>Synthea Open-Source Synthetic EHR Relational Dataset</strong></p></li>
-<li><p>Data Generation methods:</p>
+<li><p><strong>Data Source:</strong> Synthea Open-Source Synthetic EHR Relational Dataset (Walonoski et al., 2020)</p></li>
+<li><p><strong>Data Generation Methods:</strong></p>
 <ul>
-<li>Researchers simulate the open-source Synthea patient generator calibrated to early epidemiological surveillance.</li>
-<li>Synthetic patients are generated with realistic Massachusetts demographics and pre-existing chronic comorbidities</li>
+<li>Researchers calibrated the open-source Synthea patient generator to early epidemiological surveillance (WHO/CDC).</li>
+<li>Synthetic patients are simulated with realistic Massachusetts demographics, pre-existing chronic comorbidities, and longitudinal SARS-CoV-2 clinical trajectories.</li>
 </ul></li>
 </ul>
 </div><div class="column" style="width:35%;">
-<p><strong>Data structure</strong></p>
+<p><strong>Data Structure</strong></p>
 <pre><code>└── data/
     ├── patients.csv
     ├── encounters.csv
@@ -252,7 +257,7 @@ Yu Cheng Hsu
 <span id="cb2-3"><a></a><span class="fu">library</span>(stringr)</span>
 <span id="cb2-4"><a></a><span class="fu">library</span>(lubridate)</span>
 <span id="cb2-5"><a></a></span>
-<span id="cb2-6"><a></a><span class="co"># Base URL for open-access Synthea 100-patient relational CSV tables</span></span>
+<span id="cb2-6"><a></a><span class="co"># Base path for open-access Synthea relational CSV tables</span></span>
 <span id="cb2-7"><a></a>base_url <span class="ot">&lt;-</span> <span class="st">"../../../assets/data/BBMS7402/data/"</span></span>
 <span id="cb2-8"><a></a></span>
 <span id="cb2-9"><a></a>patients     <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">paste0</span>(base_url, <span class="st">"patients.csv"</span>))</span>
@@ -261,9 +266,16 @@ Yu Cheng Hsu
 <span id="cb2-12"><a></a>observations <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">paste0</span>(base_url, <span class="st">"observations.csv"</span>))</span>
 <span id="cb2-13"><a></a>medications  <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">paste0</span>(base_url, <span class="st">"medications.csv"</span>))</span>
 <span id="cb2-14"><a></a></span>
-<span id="cb2-15"><a></a><span class="co"># Inspect table dimensions (100 patients across thousands of longitudinal clinical events)</span></span>
-<span id="cb2-16"><a></a><span class="fu">sapply</span>(<span class="fu">list</span>(<span class="at">patients =</span> patients, <span class="at">encounters =</span> encounters, </span>
-<span id="cb2-17"><a></a>            <span class="at">conditions =</span> conditions, <span class="at">observations =</span> observations), nrow)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb2-15"><a></a><span class="co"># Inspect table dimensions across longitudinal clinical tables</span></span>
+<span id="cb2-16"><a></a><span class="fu">sapply</span>(</span>
+<span id="cb2-17"><a></a>  <span class="fu">list</span>(</span>
+<span id="cb2-18"><a></a>    <span class="at">patients     =</span> patients,</span>
+<span id="cb2-19"><a></a>    <span class="at">encounters   =</span> encounters,</span>
+<span id="cb2-20"><a></a>    <span class="at">conditions   =</span> conditions,</span>
+<span id="cb2-21"><a></a>    <span class="at">observations =</span> observations</span>
+<span id="cb2-22"><a></a>  ),</span>
+<span id="cb2-23"><a></a>  nrow</span>
+<span id="cb2-24"><a></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    patients   encounters   conditions observations 
        12352       321528       114544      1659750 </code></pre>
@@ -311,7 +323,7 @@ Yu Cheng Hsu
 <section class="slide level2">
 
 <ul>
-<li>A composite primary key is a primary key formed by combining two or more columns</li>
+<li>A <strong>composite primary key</strong> is a primary key formed by combining two or more columns (e.g., <code>PATIENT</code> + <code>ENCOUNTER</code> + <code>CODE</code> + <code>DATE</code>) when no single column guarantees uniqueness.</li>
 </ul>
 <table class="caption-top">
 <colgroup>
@@ -359,7 +371,7 @@ Yu Cheng Hsu
 <h2>Standardized Clinical Coding Systems</h2>
 <p>Real-world healthcare queries rely on standardized terminology rather than free-text names:</p>
 <ul>
-<li><strong>SNOMED CT / ICD-10:</strong> Hierarchical diagnosis codes (e.g., SNOMED <code>44054006</code> = Type 2 diabetes mellitus; ICD-10 <code>E11.9</code>).</li>
+<li><strong>SNOMED CT / ICD-10:</strong> Hierarchical diagnosis codes (e.g., SNOMED <code>840539006</code> = Confirmed COVID-19; <code>44054006</code> = Type 2 diabetes mellitus; ICD-10 <code>E11.9</code>).</li>
 <li><strong>LOINC (Logical Observation Identifiers Names and Codes):</strong> Laboratory and vital sign measurements (e.g., <code>4548-4</code> = Hemoglobin A1c; <code>8480-6</code> = Systolic Blood Pressure; <code>39156-5</code> = Body Mass Index).</li>
 <li><strong>RxNorm / ATC:</strong> Medication classification (e.g., <code>860975</code> = Metformin).</li>
 </ul>
@@ -399,11 +411,12 @@ Yu Cheng Hsu
 <span id="cb6-2"><a></a>clinical_labs <span class="ot">&lt;-</span> observations <span class="sc">|&gt;</span></span>
 <span id="cb6-3"><a></a>  <span class="fu">filter</span>(CODE <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"39156-5"</span>, <span class="st">"4548-4"</span>)) <span class="sc">|&gt;</span></span>
 <span id="cb6-4"><a></a>  <span class="fu">mutate</span>(</span>
-<span id="cb6-5"><a></a>    <span class="at">obs_date =</span> <span class="fu">as.Date</span>(DATE),</span>
+<span id="cb6-5"><a></a>    <span class="at">obs_date    =</span> <span class="fu">as.Date</span>(DATE),</span>
 <span id="cb6-6"><a></a>    <span class="at">numeric_val =</span> <span class="fu">as.numeric</span>(VALUE)</span>
 <span id="cb6-7"><a></a>  ) <span class="sc">|&gt;</span></span>
 <span id="cb6-8"><a></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(numeric_val))</span>
-<span id="cb6-9"><a></a>clinical_labs <span class="sc">|&gt;</span> <span class="fu">head</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb6-9"><a></a></span>
+<span id="cb6-10"><a></a>clinical_labs <span class="sc">|&gt;</span> <span class="fu">head</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        DATE                              PATIENT
 1 2020-01-30 f0f3bc8d-ef38-49ce-a2bd-dfdda982b271
@@ -428,23 +441,23 @@ Yu Cheng Hsu
 6 numeric 2019-10-09        26.4</code></pre>
 </div>
 </div>
-</section>
+</section></section>
 <section>
 <section id="relational-joins-cohort-construction" class="title-slide slide level1 center">
 <h1>Relational Joins &amp; Cohort Construction</h1>
 
 </section>
-<section id="merging-data-from-different" class="slide level2">
-<h2>Merging data from different</h2>
+<section id="merging-data-from-different-tables" class="slide level2">
+<h2>Merging Data from Different Tables</h2>
 <ul>
-<li>Statistical model <code>lm()</code>, <code>glm()</code> expects a <strong>single rectangular design matrix</strong> where <strong>1 row = 1 patient</strong> and every column represents an exposure, covariate, or outcome</li>
-<li>Modern database does not design to directly for statistical model
+<li>Statistical models (<code>lm()</code>, <code>glm()</code>, <code>coxph()</code>) expect a <strong>single rectangular design matrix</strong> where <strong>1 row = 1 patient</strong> and every column represents an exposure, covariate, or outcome.</li>
+<li>Modern clinical databases are not stored as flat matrices because of:
 <ul>
-<li><strong>Fragmented Clinical Domains</strong>: No single table has the full picture</li>
-<li><strong>Irregular Longitudinal Schedules</strong>: 1-to-Many Cardinality, One patient may have 1 demographic record, 15 clinic/hospital visits, 8 chronic diagnoses, and 120 lab results.</li>
-<li><strong>Defining Denominators &amp; Exclusions Without Data Loss</strong>: A patient with no rows in encounters.csv for an inpatient admission is still a valid study subject.</li>
+<li><strong>Fragmented Clinical Domains:</strong> No single table holds demographics, diagnoses, labs, and admissions together.</li>
+<li><strong>Irregular Longitudinal Schedules (1-to-Many):</strong> One patient may have <span class="math inline">\(1\)</span> demographic record, <span class="math inline">\(15\)</span> hospital visits, <span class="math inline">\(8\)</span> chronic diagnoses, and <span class="math inline">\(120\)</span> lab results.</li>
+<li><strong>Preserving Denominators Without Data Loss:</strong> A patient with zero inpatient rows in <code>encounters.csv</code> is still a valid study subject (<code>hospitalized = 0</code>).</li>
 </ul></li>
-<li><strong>Relational joins</strong> bridges between normalized hospital data storage and patient-level statistical modeling</li>
+<li><strong>Relational joins</strong> bridge normalized hospital storage and patient-level statistical modeling.</li>
 </ul>
 </section>
 <section id="mutating-joins" class="slide level2">
@@ -455,7 +468,7 @@ Yu Cheng Hsu
 <li><strong><code>left_join(x, y, by = ...)</code></strong>: Retains <strong>all rows</strong> in your primary cohort table <code>x</code>, attaching matching columns from <code>y</code> (filling <code>NA</code> where no match exists).</li>
 <li><strong><code>inner_join(x, y, by = ...)</code></strong>: Retains <strong>only rows</strong> present in both <code>x</code> and <code>y</code>.</li>
 <li><strong><code>right_join(x, y, by = ...)</code></strong>: Retains all rows in the right table <code>y</code>, attaching matching columns from <code>x</code> (filling <code>NA</code> where <code>x</code> has no match). Functionally equivalent to <code>left_join(y, x)</code>.</li>
-<li><strong><code>full_join(x, y, by = ...)</code></strong> (Full Outer Join): Retains all rows from both <code>x</code> and <code>y</code>.</li>
+<li><strong><code>full_join(x, y, by = ...)</code></strong> <em>(Full Outer Join)</em>: Retains all rows from both <code>x</code> and <code>y</code>.</li>
 </ul>
 </div><div class="column" style="width:37%;">
 <div class="quarto-figure quarto-figure-center">
@@ -467,17 +480,20 @@ Yu Cheng Hsu
 </div></div>
 </section>
 <section id="example-data" class="slide level2">
-<h2>Example data</h2>
-<p><strong>Table X</strong>: Confirmed COVID-19 patients</p>
-<div class="cell columns column-output-location" data-eval="true">
+<h2>Example Data</h2>
+<p><strong>Table X: Confirmed COVID-19 patients</strong></p>
+<div class="cell columns column-output-location">
 <div class="column">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a><span class="co"># Table X: Confirmed COVID-19 patients</span></span>
 <span id="cb8-2"><a></a>covid_dx_tbl <span class="ot">&lt;-</span> conditions <span class="sc">|&gt;</span></span>
 <span id="cb8-3"><a></a>  <span class="fu">filter</span>(CODE <span class="sc">==</span> <span class="st">"840539006"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb8-4"><a></a>  <span class="fu">group_by</span>(PATIENT) <span class="sc">|&gt;</span></span>
-<span id="cb8-5"><a></a>  <span class="fu">summarise</span>(<span class="at">covid_date =</span> <span class="fu">min</span>(<span class="fu">as.Date</span>(START)), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
-<span id="cb8-6"><a></a></span>
-<span id="cb8-7"><a></a>covid_dx_tbl <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb8-5"><a></a>  <span class="fu">summarise</span>(</span>
+<span id="cb8-6"><a></a>    <span class="at">covid_date =</span> <span class="fu">min</span>(<span class="fu">as.Date</span>(START)),</span>
+<span id="cb8-7"><a></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb8-8"><a></a>  )</span>
+<span id="cb8-9"><a></a></span>
+<span id="cb8-10"><a></a>covid_dx_tbl <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div><div class="column">
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 2
@@ -489,7 +505,7 @@ Yu Cheng Hsu
 </div>
 </div></div>
 <p><strong>Table Y: Inpatient admission patients</strong></p>
-<div class="cell columns column-output-location" data-eval="true">
+<div class="cell columns column-output-location">
 <div class="column">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>inpatient_tbl <span class="ot">&lt;-</span> encounters <span class="sc">|&gt;</span></span>
 <span id="cb10-2"><a></a>  <span class="fu">filter</span>(ENCOUNTERCLASS <span class="sc">==</span> <span class="st">"inpatient"</span>) <span class="sc">|&gt;</span></span>
@@ -512,13 +528,30 @@ Yu Cheng Hsu
 </div>
 </div></div>
 </section>
-<section id="section" class="slide level2">
-<h2></h2>
-<div class="cell columns column-output-location" data-eval="true">
-<div class="column">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a>covid_dx_tbl <span class="sc">|&gt;</span></span>
-<span id="cb12-2"><a></a>  <span class="fu">inner_join</span>(inpatient_tbl, <span class="at">by =</span> <span class="st">"PATIENT"</span>, <span class="at">relationship =</span> <span class="st">"one-to-one"</span>) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div><div class="column">
+<section id="illustration-of-mutating-joins" class="slide level2">
+<h2>Illustration of Mutating Joins</h2>
+<p><strong><code>left_join</code></strong>: ALL confirmed COVID-19 patients, whether admitted or treated outpatient (<code>NA</code>)</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a>all_covid_cohort <span class="ot">&lt;-</span> covid_dx_tbl <span class="sc">|&gt;</span></span>
+<span id="cb12-2"><a></a>  <span class="fu">left_join</span>(inpatient_tbl, <span class="at">by =</span> <span class="st">"PATIENT"</span>, <span class="at">relationship =</span> <span class="st">"one-to-one"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-3"><a></a>  <span class="fu">mutate</span>(<span class="at">ever_hospitalized =</span> <span class="fu">if_else</span>(<span class="sc">!</span><span class="fu">is.na</span>(inpatient_visits), <span class="dv">1</span>L, <span class="dv">0</span>L))</span>
+<span id="cb12-4"><a></a></span>
+<span id="cb12-5"><a></a>all_covid_cohort <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 5
+  PATIENT         covid_date inpatient_visits first_admit_date ever_hospitalized
+  &lt;chr&gt;           &lt;date&gt;                &lt;int&gt; &lt;date&gt;                       &lt;int&gt;
+1 0000b247-1def-… 2020-02-18               NA NA                               0
+2 00049ee8-5953-… 2020-03-08               NA NA                               0
+3 00079a57-24a8-… 2020-02-25                3 2020-02-25                       1</code></pre>
+</div>
+</div>
+<p><strong><code>inner_join</code></strong>: ONLY patients who have BOTH confirmed COVID-19 AND an inpatient admission</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a>both_covid_and_inpatient <span class="ot">&lt;-</span> covid_dx_tbl <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a></a>  <span class="fu">inner_join</span>(inpatient_tbl, <span class="at">by =</span> <span class="st">"PATIENT"</span>, <span class="at">relationship =</span> <span class="st">"one-to-one"</span>)</span>
+<span id="cb14-3"><a></a></span>
+<span id="cb14-4"><a></a>both_covid_and_inpatient <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 4
   PATIENT                           covid_date inpatient_visits first_admit_date
@@ -527,14 +560,252 @@ Yu Cheng Hsu
 2 0008a63c-c95c-46c2-9ef3-831d6889… 2020-03-02                1 2020-03-02      
 3 00093cdd-a9f0-4ad8-87e9-53534501… 2020-03-08                1 2020-03-08      </code></pre>
 </div>
-</div></div>
+</div>
 </section>
-<section id="b.-filtering-joins-as-reproducible-audit-trails" class="slide level2">
-<h2>B. Filtering Joins as Reproducible Audit Trails</h2>
+<section id="filtering-joins" class="slide level2">
+<h2>Filtering Joins</h2>
 <p>Rather than silently dropping patients with <code>filter()</code>, use <strong>filtering joins</strong> to construct an explicit <strong>STROBE / CONSORT cohort attrition flowchart</strong>:</p>
 <ul>
 <li><strong><code>semi_join(x, y, by = ...)</code></strong>: Keeps rows in <code>x</code> that have a match in <code>y</code> (without duplicating rows if <code>y</code> has multiple matches).</li>
 <li><strong><code>anti_join(x, y, by = ...)</code></strong>: Keeps rows in <code>x</code> that <strong>do not</strong> have a match in <code>y</code>—ideal for logging and inspecting excluded patients.</li>
+</ul>
+<p><strong>Scenario:</strong> Construct an adult confirmed COVID-19 cohort (<span class="math inline">\(\ge 18\)</span> years at diagnosis), while explicitly logging patients who only had suspected COVID-19 (<code>840544004</code>) without laboratory confirmation (<code>840539006</code>).</p>
+</section>
+<section id="r-example-attrition-audit-with-anti_join" class="slide level2">
+<h2>R Example: Attrition Audit with <code>anti_join()</code></h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a></a><span class="co"># Step 1: Identify first confirmed COVID-19 diagnosis per patient (Index Date)</span></span>
+<span id="cb16-2"><a></a>first_confirmed <span class="ot">&lt;-</span> conditions <span class="sc">|&gt;</span></span>
+<span id="cb16-3"><a></a>  <span class="fu">filter</span>(CODE <span class="sc">==</span> <span class="st">"840539006"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-4"><a></a>  <span class="fu">mutate</span>(<span class="at">index_date =</span> <span class="fu">as.Date</span>(START)) <span class="sc">|&gt;</span></span>
+<span id="cb16-5"><a></a>  <span class="fu">group_by</span>(PATIENT) <span class="sc">|&gt;</span></span>
+<span id="cb16-6"><a></a>  <span class="fu">summarise</span>(<span class="at">index_date =</span> <span class="fu">min</span>(index_date, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb16-7"><a></a></span>
+<span id="cb16-8"><a></a>first_confirmed <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 2
+  PATIENT                              index_date
+  &lt;chr&gt;                                &lt;date&gt;    
+1 0000b247-1def-417a-a783-41c8682be022 2020-02-18
+2 00049ee8-5953-4edd-a277-b9c1b1a7f16b 2020-03-08
+3 00079a57-24a8-430f-b4f8-a1cf34f90060 2020-02-25</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a></a><span class="co"># Step 2: Identify patients with suspected COVID-19 who were NEVER confirmed</span></span>
+<span id="cb18-2"><a></a>suspected_only <span class="ot">&lt;-</span> conditions <span class="sc">|&gt;</span></span>
+<span id="cb18-3"><a></a>  <span class="fu">filter</span>(CODE <span class="sc">==</span> <span class="st">"840544004"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-4"><a></a>  <span class="fu">distinct</span>(PATIENT) <span class="sc">|&gt;</span></span>
+<span id="cb18-5"><a></a>  <span class="fu">anti_join</span>(first_confirmed, <span class="at">by =</span> <span class="st">"PATIENT"</span>)</span>
+<span id="cb18-6"><a></a></span>
+<span id="cb18-7"><a></a>suspected_only <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                               PATIENT
+1 055ae6fc-7e18-4a39-8058-64082ca6d515
+2 e07c83c4-19ae-423e-ae8d-616c69f76482
+3 b10ea31b-7b74-4bcc-a491-4cc278e25e78</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a></a><span class="fu">cat</span>(<span class="st">"Suspected-only patients excluded:"</span>, <span class="fu">nrow</span>(suspected_only), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Suspected-only patients excluded: 286 </code></pre>
+</div>
+</div>
+</section>
+<section id="filtering-join-vs.-filter" class="slide level2">
+<h2>Filtering Join vs.&nbsp;<code>filter()</code></h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 38%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th><code>anti_join(x, y, by = ...)</code></th>
+<th><code>filter(!id %in% y$id)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Composite Keys</strong></td>
+<td>Natively matches multiple columns cleanly.</td>
+<td>Only checks a single vector.</td>
+</tr>
+<tr class="even">
+<td><strong>Handling of <code>NA</code></strong></td>
+<td>Explicit, predictable control (<code>na_matches = "never"</code> or <code>"na"</code>).</td>
+<td>If <code>excluded_ids</code> contains an <code>NA</code>, rows in <code>x</code> with <code>id = NA</code> can be silently dropped or misclassified.</td>
+</tr>
+<tr class="odd">
+<td><strong>Database &amp; SQL Scaling</strong></td>
+<td>Translates directly into native SQL (<code>WHERE NOT EXISTS</code>).</td>
+<td>Generates massive clauses that hit query length limits or force large ID lists into RAM.</td>
+</tr>
+<tr class="even">
+<td><strong>Code Readability &amp; STROBE Auditing</strong></td>
+<td>Self-documenting relational intent; partitions included vs.&nbsp;excluded cohorts.</td>
+<td>Blends value-based clinical thresholds (<code>age &gt;= 18</code>) with cross-table relational exclusions.</td>
+</tr>
+</tbody>
+</table>
+</section></section>
+<section>
+<section id="longitudinal-reshaping-temporal-windows" class="title-slide slide level1 center">
+<h1>Longitudinal Reshaping &amp; Temporal Windows</h1>
+
+</section>
+<section id="reshaping-between-long-and-wide-formats-tidyr" class="slide level2">
+<h2>Reshaping Between Long and Wide Formats (<code>tidyr</code>)</h2>
+<ul>
+<li><strong>Long format</strong> (<code>PATIENT</code>, <code>DATE</code>, <code>biomarker</code>, <code>numeric_val</code>): Optimal for storage, filtering by time windows, and <code>ggplot2</code> visualization.</li>
+<li><strong>Wide format</strong> (<code>PATIENT</code>, <code>ENCOUNTER</code>, <code>body_temp_c</code>, <code>spo2_pct</code>): Required as the design matrix for regression (<code>lm</code>, <code>glm</code>) and survival models (<code>coxph</code>).</li>
+</ul>
+</section>
+<section id="example-long-table" class="slide level2">
+<h2>Example Long Table</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a></a>target_loincs <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb22-2"><a></a>  <span class="st">"8310-5"</span>  <span class="ot">=</span> <span class="st">"body_temp_c"</span>,</span>
+<span id="cb22-3"><a></a>  <span class="st">"8867-4"</span>  <span class="ot">=</span> <span class="st">"heart_rate_bpm"</span>,</span>
+<span id="cb22-4"><a></a>  <span class="st">"2708-6"</span>  <span class="ot">=</span> <span class="st">"spo2_pct"</span>,</span>
+<span id="cb22-5"><a></a>  <span class="st">"48065-7"</span> <span class="ot">=</span> <span class="st">"d_dimer_ng_ml"</span>,</span>
+<span id="cb22-6"><a></a>  <span class="st">"1988-5"</span>  <span class="ot">=</span> <span class="st">"crp_mg_l"</span></span>
+<span id="cb22-7"><a></a>)</span>
+<span id="cb22-8"><a></a></span>
+<span id="cb22-9"><a></a><span class="co"># Step 1: Filter to target biomarkers and standardize variable names</span></span>
+<span id="cb22-10"><a></a>vitals_long <span class="ot">&lt;-</span> observations <span class="sc">|&gt;</span></span>
+<span id="cb22-11"><a></a>  <span class="fu">filter</span>(CODE <span class="sc">%in%</span> <span class="fu">names</span>(target_loincs)) <span class="sc">|&gt;</span></span>
+<span id="cb22-12"><a></a>  <span class="fu">mutate</span>(</span>
+<span id="cb22-13"><a></a>    <span class="at">biomarker   =</span> <span class="fu">recode</span>(CODE, <span class="sc">!!!</span>target_loincs),</span>
+<span id="cb22-14"><a></a>    <span class="at">numeric_val =</span> <span class="fu">as.numeric</span>(VALUE)</span>
+<span id="cb22-15"><a></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb22-16"><a></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(numeric_val)) <span class="sc">|&gt;</span></span>
+<span id="cb22-17"><a></a>  <span class="fu">select</span>(PATIENT, ENCOUNTER, DATE, biomarker, numeric_val)</span>
+<span id="cb22-18"><a></a></span>
+<span id="cb22-19"><a></a>vitals_long <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                               PATIENT                            ENCOUNTER
+1 f0f3bc8d-ef38-49ce-a2bd-dfdda982b271 6a74fdef-2287-44bf-b9e7-18012376faca
+2 f0f3bc8d-ef38-49ce-a2bd-dfdda982b271 821e57ac-9304-46a9-9f9b-83daf60e9e43
+3 f0f3bc8d-ef38-49ce-a2bd-dfdda982b271 681c380b-3c84-4c55-80a6-db3d9ea12fee
+        DATE      biomarker numeric_val
+1 2019-08-01 heart_rate_bpm        68.0
+2 2020-01-30 heart_rate_bpm        75.0
+3 2020-03-01    body_temp_c        39.7</code></pre>
+</div>
+</div>
+</section>
+<section id="long-rightarrow-wide-pivot_wider" class="slide level2">
+<h2>Long <span class="math inline">\(\rightarrow\)</span> Wide (<code>pivot_wider()</code>)</h2>
+<p><code>values_fn</code>: If a patient has two temperature or <span class="math inline">\(\text{SpO}_2\)</span> readings recorded during the same encounter, omitting <code>values_fn</code> causes <code>pivot_wider()</code> to return list-columns (<code>&lt;dbl [2]&gt;</code>). Passing <code>values_fn = mean</code> guarantees a clean numeric design matrix.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a></a><span class="co"># Note: values_fn = mean safely collapses duplicate draws taken on the same encounter</span></span>
+<span id="cb24-2"><a></a>vitals_wide <span class="ot">&lt;-</span> vitals_long <span class="sc">|&gt;</span></span>
+<span id="cb24-3"><a></a>  <span class="fu">pivot_wider</span>(</span>
+<span id="cb24-4"><a></a>    <span class="at">id_cols     =</span> <span class="fu">c</span>(PATIENT, ENCOUNTER),</span>
+<span id="cb24-5"><a></a>    <span class="at">names_from  =</span> biomarker,</span>
+<span id="cb24-6"><a></a>    <span class="at">values_from =</span> numeric_val,</span>
+<span id="cb24-7"><a></a>    <span class="at">values_fn   =</span> mean</span>
+<span id="cb24-8"><a></a>  )</span>
+<span id="cb24-9"><a></a></span>
+<span id="cb24-10"><a></a>vitals_wide <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 7
+  PATIENT   ENCOUNTER heart_rate_bpm body_temp_c spo2_pct d_dimer_ng_ml crp_mg_l
+  &lt;chr&gt;     &lt;chr&gt;              &lt;dbl&gt;       &lt;dbl&gt;    &lt;dbl&gt;         &lt;dbl&gt;    &lt;dbl&gt;
+1 f0f3bc8d… 6a74fdef…            68         NA       NA              NA       NA
+2 f0f3bc8d… 821e57ac…            75         NA       NA              NA       NA
+3 f0f3bc8d… 681c380b…           164.        39.7     86.2            NA       NA</code></pre>
+</div>
+</div>
+</section>
+<section id="wide-rightarrow-long-pivot_longer" class="slide level2">
+<h2>Wide <span class="math inline">\(\rightarrow\)</span> Long (<code>pivot_longer()</code>)</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a></a><span class="co"># Reshape the wide vitals matrix back to LONG format for multi-panel visualization</span></span>
+<span id="cb26-2"><a></a>vitals_tidy_long <span class="ot">&lt;-</span> vitals_wide <span class="sc">|&gt;</span></span>
+<span id="cb26-3"><a></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb26-4"><a></a>    <span class="at">cols           =</span> <span class="fu">c</span>(body_temp_c, heart_rate_bpm, spo2_pct, d_dimer_ng_ml, crp_mg_l),</span>
+<span id="cb26-5"><a></a>    <span class="at">names_to       =</span> <span class="st">"biomarker"</span>,</span>
+<span id="cb26-6"><a></a>    <span class="at">values_to      =</span> <span class="st">"measurement"</span>,</span>
+<span id="cb26-7"><a></a>    <span class="at">values_drop_na =</span> <span class="cn">TRUE</span></span>
+<span id="cb26-8"><a></a>  )</span>
+<span id="cb26-9"><a></a></span>
+<span id="cb26-10"><a></a>vitals_tidy_long <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 4
+  PATIENT                              ENCOUNTER           biomarker measurement
+  &lt;chr&gt;                                &lt;chr&gt;               &lt;chr&gt;           &lt;dbl&gt;
+1 f0f3bc8d-ef38-49ce-a2bd-dfdda982b271 6a74fdef-2287-44bf… heart_ra…        68  
+2 f0f3bc8d-ef38-49ce-a2bd-dfdda982b271 821e57ac-9304-46a9… heart_ra…        75  
+3 f0f3bc8d-ef38-49ce-a2bd-dfdda982b271 681c380b-3c84-4c55… body_tem…        39.7</code></pre>
+</div>
+</div>
+</section>
+<section id="comparison" class="slide level2">
+<h2>Comparison</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 38%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th>Wider Format</th>
+<th>Longer Format</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Unit of Observation (Row)</strong></td>
+<td>One row per <strong>subject or encounter</strong>.</td>
+<td>One row per <strong>clinical event or measurement</strong>.</td>
+</tr>
+<tr class="even">
+<td><strong>Storage Efficiency in EHRs</strong></td>
+<td><strong>Sparse &amp; memory-heavy</strong> when tests are ordered irregularly.</td>
+<td><strong>Compact &amp; normalized</strong>; only tests performed are stored, avoiding empty <code>NA</code>s.</td>
+</tr>
+<tr class="odd">
+<td><strong>Primary Analytical Use Cases</strong></td>
+<td>• Fitting multivariable regression models (<code>lm</code>, <code>glm</code>, <code>coxph</code>)<br>• Feature engineering</td>
+<td>• Longitudinal/mixed-effects models (<code>lme4</code>)<br>• Scoring multi-item questionnaires &amp; batch unit cleaning</td>
+</tr>
+<tr class="even">
+<td><strong>Handling Repeated Measurements</strong></td>
+<td>Requires explicit aggregation (<code>values_fn = mean</code>).</td>
+<td>Natively accommodates irregular repeat timestamps.</td>
+</tr>
+</tbody>
+</table>
+</section></section>
+<section>
+<section id="summary-wrap-up" class="title-slide slide level1 center">
+<h1>Summary &amp; Wrap-Up</h1>
+
+</section>
+<section id="key-takeaways-from-raw-ehrs-to-analysis-ready-cohorts" class="slide level2">
+<h2>Key Takeaways: From Raw EHRs to Analysis-Ready Cohorts</h2>
+<ol type="1">
+<li><strong>Respect Relational Normalization:</strong> EHRs separate demographics, visits, diagnoses, and labs across normalized tables linked by <strong>primary/composite keys</strong> and <strong>SNOMED/LOINC/RxNorm</strong> vocabularies.</li>
+<li><strong>Choose Joins Intentionally:</strong>
+<ul>
+<li>Use <strong><code>left_join()</code></strong> anchored on a master cohort spine (<code>1 row = 1 patient</code>) to preserve denominators and validate cardinality with <code>relationship = "one-to-one"</code> or <code>"many-to-one"</code>.</li>
+<li>Use <strong><code>semi_join()</code></strong> and <strong><code>anti_join()</code></strong> to document STROBE cohort inclusion and exclusion criteria reproducibly.</li>
+</ul></li>
+<li><strong>Reshape for the Task:</strong> Store and filter clinical events in <strong>long format</strong> (<code>pivot_longer()</code>), and collapse/pivot into <strong>wide format</strong> (<code>pivot_wider(..., values_fn = ...)</code>) for statistical modeling.</li>
+<li><strong>Enforce Temporal Discipline:</strong> Separate pre-index covariates (<span class="math inline">\(t \le t_0\)</span>) from post-index outcomes (<span class="math inline">\(t &gt; t_0\)</span>) using declarative <code>|&gt;</code> pipelines.</li>
+</ol>
+</section>
+<section id="bridge-to-upcoming-sbms7402-lectures" class="slide level2">
+<h2>Bridge to Upcoming SBMS7402 Lectures</h2>
+<ul>
+<li><strong>Lecture 6 (<em>Categorical &amp; Questionnaire Data</em>):</strong> Use <code>pivot_longer()</code> to score multi-item Likert scales and fit logistic regression on binary outcomes (<code>hosp_30d</code>).</li>
+<li><strong>Lecture 7 (<em>Survival Analysis</em>):</strong> Compute <code>time_to_event = pmin(event_date, censor_date) - index_date</code> inside your temporal pipeline for Kaplan-Meier and Cox PH models.</li>
+<li><strong>Lecture 9 (<em>Comorbidity Networks</em>):</strong> Apply a self-join (<code>inner_join(dx, dx, by = "PATIENT")</code>) on long diagnosis tables to construct disease co-occurrence networks.</li>
 </ul>
 
 
@@ -774,80 +1045,42 @@ Yu Cheng Hsu
     </script>
     <script src="../../../assets/js/print-chalkboard-all.js"></script>
     
-
     <script>
-
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
       // slide changes (different for each slide format).
-
       (function () {
-
         // dispatch for htmlwidgets
-
         function fireSlideEnter() {
-
           const event = window.document.createEvent("Event");
-
           event.initEvent("slideenter", true, true);
-
           window.document.dispatchEvent(event);
-
         }
-
-    
 
         function fireSlideChanged(previousSlide, currentSlide) {
-
           fireSlideEnter();
 
-    
-
           // dispatch for shiny
-
           if (window.jQuery) {
-
             if (previousSlide) {
-
               window.jQuery(previousSlide).trigger("hidden");
-
             }
-
             if (currentSlide) {
-
               window.jQuery(currentSlide).trigger("shown");
-
             }
-
           }
-
         }
-
-    
 
         // hookup for slidy
-
         if (window.w3c_slidy) {
-
           window.w3c_slidy.add_observer(function (slide_num) {
-
             // slide_num starts at position 1
-
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
           });
-
         }
 
-    
-
       })();
-
     </script>
-
-    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

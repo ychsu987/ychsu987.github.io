@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Interactive Epidemic Transmission &amp; Surveillance Simulator – Yu Cheng Hsu</title>
+<title>Hong Kong 18-District Epidemic &amp; Surveillance Simulator – Yu Cheng Hsu</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -39,11 +39,11 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-f9e6e4d29af3f5f6ee06eaf03ed5edd8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-fc539113232677d296c547e50173fa21.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <meta name="shinylive:serviceworker_dir" content="..">
-<script src="../site_libs/quarto-contrib/shinylive-0.10.12/shinylive/load-shinylive-sw.js" type="module"></script>
-<script src="../site_libs/quarto-contrib/shinylive-0.10.12/shinylive/run-python-blocks.js" type="module"></script>
-<link href="../site_libs/quarto-contrib/shinylive-0.10.12/shinylive/shinylive.css" rel="stylesheet">
+<script src="../site_libs/quarto-contrib/shinylive-0.11.2/shinylive/load-shinylive-sw.js" type="module"></script>
+<script src="../site_libs/quarto-contrib/shinylive-0.11.2/shinylive/run-python-blocks.js" type="module"></script>
+<link href="../site_libs/quarto-contrib/shinylive-0.11.2/shinylive/shinylive.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/shinylive-quarto-css/shinylive-quarto.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
@@ -135,12 +135,16 @@ if (/print-pdf|view=print/i.test(window.location.search)) {
     </a>
     <ul class="dropdown-menu" aria-labelledby="nav-menu-teaching">    
         <li>
-    <a class="dropdown-item" href="../teaching/plague-sim.html">
- <span class="dropdown-text">Epidemic Simulator (Shinylive)</span></a>
+    <a class="dropdown-item" href="../teaching/plague-sim-v2.html">
+ <span class="dropdown-text">HK Bio-Command Simulator (Interactive)</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../teaching/plague-briefing.html">
  <span class="dropdown-text">Classroom Briefing (RevealJS)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../teaching/plague-sim.html">
+ <span class="dropdown-text">Legacy Simulator (Shinylive)</span></a>
   </li>  
     </ul>
   </li>
@@ -161,8 +165,8 @@ if (/print-pdf|view=print/i.test(window.location.search)) {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Interactive Epidemic Transmission &amp; Surveillance Simulator</h1>
-<p class="subtitle lead">From SIR Dynamics and Surveillance Blind Spots to Public Health Budget Decisions</p>
+<h1 class="title">Hong Kong 18-District Epidemic &amp; Surveillance Simulator</h1>
+<p class="subtitle lead">Desktop Wide View: Synchronized Spatial Map + Local SIR &amp; Surveillance Curves</p>
 </div>
 
 
@@ -179,381 +183,580 @@ if (/print-pdf|view=print/i.test(window.location.search)) {
 </header>
 
 
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This interactive simulator is adapted from the epidemic dynamics model in <code>Plague_inc.ipynb</code>. It runs entirely in your browser via WebAssembly (Pyodide) with no backend server required. Initial loading may take a few seconds.</p>
-</div>
-</div>
+<style>
+.page-columns {
+  grid-template-columns: [screen-start] 0.6rem [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start] 1fr [body-content-end body-end body-end-outset page-end-inset page-end screen-end-inset] 0.6rem [screen-end] !important;
+}
+main.content,
+.shinylive-wrapper {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+#title-block-header {
+  margin-bottom: 0.35rem !important;
+}
+</style>
 <pre class="shinylive-python" data-engine="python"><code>#| '!! shinylive warning !!': |
 #|   shinylive does not work in self-contained HTML documents.
 #|   Please set `embed-resources: false` in your metadata.
 #| standalone: true
-#| viewerHeight: 750
+#| viewerHeight: 800
 
+import json
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.patches import Polygon
+from matplotlib.collections import PatchCollection
 from scipy.integrate import odeint
 from shiny import App, ui, render, reactive
 
 # ==============================================================================
-# Core Epidemiological Model (Adapted from Plague_inc.ipynb SIRD/SIR ODE)
+# Hong Kong 18-District Geometry &amp; Spatial Metapopulation Model
 # ==============================================================================
-POPULATION = 1000.0
-INITIAL_INFECTED = 5.0
 SIM_DAYS = 60
 
+with open(Path(__file__).parent / "hk_districts.json", "r", encoding="ascii") as _f:
+    HK_DISTRICTS = json.load(_f)
 
-def _sir_ode(y, t, beta_fn, gamma, n_pop):
-    S, I, R = y
+DISTRICT_NAMES = [d["name"] for d in HK_DISTRICTS]
+NUM_DISTRICTS = len(DISTRICT_NAMES)
+DISTRICT_IDX = {name: i for i, name in enumerate(DISTRICT_NAMES)}
+HK_POP = np.array([float(d["pop"]) for d in HK_DISTRICTS], dtype=float)
+HK_TOTAL_POP = float(np.sum(HK_POP))
+
+# Geographic adjacency (land borders + major harbour/bridge crossings)
+HK_NEIGHBORS = {
+    "Central and Western": ["Wan Chai", "Southern", "Yau Tsim Mong", "Islands"],
+    "Wan Chai": ["Central and Western", "Eastern", "Southern", "Yau Tsim Mong", "Kowloon City"],
+    "Eastern": ["Wan Chai", "Southern", "Kwun Tong"],
+    "Southern": ["Central and Western", "Wan Chai", "Eastern", "Islands"],
+    "Yau Tsim Mong": ["Sham Shui Po", "Kowloon City", "Central and Western", "Wan Chai"],
+    "Sham Shui Po": ["Yau Tsim Mong", "Kowloon City", "Kwai Tsing", "Sha Tin"],
+    "Kowloon City": ["Yau Tsim Mong", "Sham Shui Po", "Wong Tai Sin", "Kwun Tong", "Sha Tin", "Wan Chai"],
+    "Wong Tai Sin": ["Kowloon City", "Kwun Tong", "Sha Tin", "Sai Kung"],
+    "Kwun Tong": ["Kowloon City", "Wong Tai Sin", "Sai Kung", "Eastern"],
+    "Kwai Tsing": ["Sham Shui Po", "Tsuen Wan", "Sha Tin", "Islands"],
+    "Tsuen Wan": ["Kwai Tsing", "Tuen Mun", "Yuen Long", "Sha Tin", "Tai Po", "Islands"],
+    "Tuen Mun": ["Tsuen Wan", "Yuen Long", "Islands"],
+    "Yuen Long": ["Tuen Mun", "Tsuen Wan", "Tai Po", "North"],
+    "North": ["Yuen Long", "Tai Po"],
+    "Tai Po": ["North", "Yuen Long", "Tsuen Wan", "Sha Tin", "Sai Kung"],
+    "Sha Tin": ["Tai Po", "Tsuen Wan", "Kwai Tsing", "Sham Shui Po", "Kowloon City", "Wong Tai Sin", "Sai Kung"],
+    "Sai Kung": ["Tai Po", "Sha Tin", "Wong Tai Sin", "Kwun Tong"],
+    "Islands": ["Tsuen Wan", "Kwai Tsing", "Tuen Mun", "Central and Western", "Southern"],
+}
+
+_all_x = [pt[0] for d in HK_DISTRICTS for poly in d["polygons"] for pt in poly]
+_all_y = [pt[1] for d in HK_DISTRICTS for poly in d["polygons"] for pt in poly]
+HK_XMIN, HK_XMAX = min(_all_x) - 0.012, max(_all_x) + 0.012
+HK_YMIN, HK_YMAX = min(_all_y) - 0.012, max(_all_y) + 0.012
+
+
+def build_mobility_matrix(neighbor_mob_pct):
+    """Build 18x18 spatial coupling matrix emphasizing neighboring districts."""
+    m_nbr = neighbor_mob_pct / 100.0
+    mat = np.zeros((NUM_DISTRICTS, NUM_DISTRICTS), dtype=float)
+    if m_nbr &lt;= 0.0:
+        return mat
+    m_city = (0.05 * m_nbr) / max(NUM_DISTRICTS - 1, 1)
+    mat[:, :] = m_city
+    np.fill_diagonal(mat, 0.0)
+    for name, nbrs in HK_NEIGHBORS.items():
+        i = DISTRICT_IDX[name]
+        w = m_nbr / max(len(nbrs), 1)
+        for nb in nbrs:
+            j = DISTRICT_IDX[nb]
+            mat[i, j] += w
+    return mat
+
+
+def _hk_spatial_sir_ode(y, t, beta_fn, gamma, mob_matrix):
+    S = y[0:NUM_DISTRICTS]
+    I = y[NUM_DISTRICTS : 2 * NUM_DISTRICTS]
     beta_t = beta_fn(t) if callable(beta_fn) else beta_fn
-    dS = -beta_t * S * I / n_pop
-    dI = beta_t * S * I / n_pop - gamma * I
+    effective_I = I + np.dot(mob_matrix, I)
+    inf_flow = beta_t * S * effective_I / HK_POP
+    dS = -inf_flow
+    dI = inf_flow - gamma * I
     dR = gamma * I
-    return [dS, dI, dR]
+    return np.concatenate([dS, dI, dR])
 
 
-def simulate_campus_sir(beta_base, mask_rate_pct, inf_days, beta_multiplier_fn=None):
-    """Run 60-day campus SIR simulation using scipy.integrate.odeint."""
+def simulate_hk_spatial_sir(
+    beta_base,
+    mask_rate_pct,
+    inf_days,
+    neighbor_mob_pct=10.0,
+    origin_name="Kwun Tong",
+    beta_multiplier_fn=None,
+):
+    """Simulate 60-day spatial SIR spread across all 18 Hong Kong districts."""
     t = np.arange(SIM_DAYS, dtype=float)
     gamma = 1.0 / max(inf_days, 1.0)
-    # Masks reduce effective transmission by up to 65% at 100% compliance
     mask_factor = 1.0 - 0.65 * (mask_rate_pct / 100.0)
     beta_eff = beta_base * mask_factor
+    mob = build_mobility_matrix(neighbor_mob_pct)
 
     def beta_schedule(day):
         mult = beta_multiplier_fn(day) if beta_multiplier_fn is not None else 1.0
         return beta_eff * mult
 
-    y0 = [POPULATION - INITIAL_INFECTED, INITIAL_INFECTED, 0.0]
-    sol = odeint(_sir_ode, y0, t, args=(beta_schedule, gamma, POPULATION))
-    S, I, R = sol[:, 0], sol[:, 1], sol[:, 2]
+    I0 = np.zeros(NUM_DISTRICTS, dtype=float)
+    origin_idx = DISTRICT_IDX.get(origin_name, 0)
+    I0[origin_idx] = 200.0
+    R0_init = np.zeros(NUM_DISTRICTS, dtype=float)
+    S0 = HK_POP - I0 - R0_init
+    y0 = np.concatenate([S0, I0, R0_init])
+
+    sol = odeint(_hk_spatial_sir_ode, y0, t, args=(beta_schedule, gamma, mob))
+    S_mat = sol[:, 0:NUM_DISTRICTS]
+    I_mat = sol[:, NUM_DISTRICTS : 2 * NUM_DISTRICTS]
+    R_mat = sol[:, 2 * NUM_DISTRICTS : 3 * NUM_DISTRICTS]
     r_eff = beta_eff / gamma
-    return t, S, I, R, r_eff
+    return t, S_mat, I_mat, R_mat, r_eff
 
 
-def apply_surveillance(I_true, detect_rate_pct, delay_days):
-    """Apply screening sensitivity and reporting delay to true active infections."""
+def apply_surveillance_matrix(I_mat, detect_rate_pct, delay_days):
+    """Apply screening sensitivity and reporting delay across all 18 districts."""
     rate = detect_rate_pct / 100.0
     delay = int(round(delay_days))
-    reported = np.zeros_like(I_true)
+    reported = np.zeros_like(I_mat)
     if delay == 0:
-        reported = I_true * rate
-    elif delay &lt; len(I_true):
-        reported[delay:] = I_true[:-delay] * rate
+        reported = I_mat * rate
+    elif delay &lt; I_mat.shape[0]:
+        reported[delay:, :] = I_mat[:-delay, :] * rate
     return reported
 
 
+def draw_hk_map(ax_map, fig, day_values, vmax, sel_district, origin_name, title, cbar_label, cmap="Reds"):
+    """Render clean Hong Kong 18-district choropleth map on ax_map."""
+    patches = []
+    values = []
+    for idx, dist in enumerate(HK_DISTRICTS):
+        val = float(day_values[idx])
+        for ring in dist["polygons"]:
+            patches.append(Polygon(ring, closed=True))
+            values.append(val)
+
+    pc = PatchCollection(
+        patches,
+        cmap=cmap,
+        edgecolor="#4a5568",
+        linewidth=0.65,
+        alpha=0.93,
+    )
+    pc.set_array(np.array(values))
+    pc.set_clim(0.0, vmax)
+    ax_map.add_collection(pc)
+
+    if sel_district != "All Hong Kong (City-wide)" and sel_district in DISTRICT_IDX:
+        sel_dist = HK_DISTRICTS[DISTRICT_IDX[sel_district]]
+        for ring in sel_dist["polygons"]:
+            poly = Polygon(ring, closed=True, facecolor="none", edgecolor="#0055cc", linewidth=2.4)
+            ax_map.add_patch(poly)
+
+    orig_dist = HK_DISTRICTS[DISTRICT_IDX[origin_name]]
+    ox, oy = orig_dist["centroid"]
+    ax_map.plot(
+        ox,
+        oy,
+        marker="*",
+        markersize=13,
+        color="#ffd700",
+        markeredgecolor="#111111",
+        markeredgewidth=0.9,
+        label=f"Origin: {origin_name}",
+        zorder=5,
+    )
+
+    ax_map.set_facecolor("#eaf4fc")
+    ax_map.set_xlim(HK_XMIN, HK_XMAX)
+    ax_map.set_ylim(HK_YMIN, HK_YMAX)
+    ax_map.set_aspect(1.081)
+    ax_map.set_xticks([])
+    ax_map.set_yticks([])
+    ax_map.set_title(title, fontsize=12.5, fontweight="bold", pad=8)
+    ax_map.legend(loc="lower right", frameon=True, fontsize=9)
+    cbar = fig.colorbar(pc, ax=ax_map, fraction=0.038, pad=0.02)
+    cbar.set_label(cbar_label, fontsize=9.5)
+
+
+def extract_series(mat, sel_district):
+    """Extract city-wide sum or single-district series (in thousands)."""
+    if sel_district == "All Hong Kong (City-wide)":
+        return np.sum(mat, axis=1) / 1000.0, HK_TOTAL_POP / 1000.0, "All Hong Kong"
+    idx = DISTRICT_IDX[sel_district]
+    return mat[:, idx] / 1000.0, HK_POP[idx] / 1000.0, sel_district
+
+
 # ==============================================================================
-# Shiny UI: Three-Level Navigation Bar
+# Shiny UI: Unified Desktop-Wide 3-Scenario Layout
 # ==============================================================================
+COMPACT_CSS = ui.tags.style(
+    """
+    .bslib-sidebar-layout &gt; .sidebar { padding: 10px 12px !important; font-size: 0.88rem; }
+    .bslib-sidebar-layout &gt; .main { padding: 10px 14px !important; }
+    .shiny-input-container { margin-bottom: 0.55rem !important; }
+    .control-label { font-weight: 600; margin-bottom: 0.15rem !important; }
+    hr { margin: 0.5rem 0 !important; }
+    .status-strip {
+        padding: 8px 14px;
+        margin-bottom: 10px;
+        border-radius: 6px;
+        font-size: 0.94rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    """
+)
+
+DISTRICT_CHOICES = ["All Hong Kong (City-wide)"] + DISTRICT_NAMES
+
 app_ui = ui.page_navbar(
     # --------------------------------------------------------------------------
-    # Level 1: Transmission Simulation
+    # Scenario 1: Transmission &amp; Neighbor Spread
     # --------------------------------------------------------------------------
     ui.nav_panel(
-        "Level 1: Transmission",
+        "Scenario 1: Transmission",
         ui.layout_sidebar(
             ui.sidebar(
-                ui.h5("Behavior &amp; Disease Parameters"),
                 ui.input_slider(
-                    "beta",
-                    "Daily Social Contact Rate (beta)",
-                    min=0.05,
-                    max=1.00,
-                    value=0.53,
-                    step=0.01,
-                ),
-                ui.input_slider(
-                    "mask_rate",
-                    "Campus Mask-Wearing Rate (%)",
+                    "s1_day",
+                    "Day (Play / Pause)",
                     min=0,
-                    max=100,
-                    value=20,
-                    step=5,
-                ),
-                ui.input_slider(
-                    "inf_days",
-                    "Average Infectious Period (Days)",
-                    min=2,
-                    max=14,
-                    value=8,
+                    max=SIM_DAYS - 1,
+                    value=18,
                     step=1,
+                    animate=ui.AnimationOptions(interval=320, loop=False),
                 ),
+                ui.input_select("s1_district", "Inspect District", choices=DISTRICT_CHOICES, selected="Kwun Tong"),
+                ui.input_select("s1_origin", "Outbreak Origin", choices=DISTRICT_NAMES, selected="Kwun Tong"),
                 ui.hr(),
-                ui.markdown(
-                    "**Mission Hint**: Adjust the contact rate and mask-wearing percentage to see when the effective reproduction number `R_eff` drops below `1.0`!"
-                ),
-                width=310,
+                ui.input_slider("s1_beta", "Contact Rate (beta)", min=0.10, max=1.00, value=0.53, step=0.01),
+                ui.input_slider("s1_mask", "Mask-Wearing Rate (%)", min=0, max=100, value=15, step=5),
+                ui.input_slider("s1_inf_days", "Infectious Period (Days)", min=2, max=14, value=8, step=1),
+                ui.input_slider("s1_mob", "Neighbor Mobility (%)", min=0, max=25, value=10, step=1),
+                width=270,
             ),
-            ui.output_ui("l1_r0_banner"),
+            ui.output_ui("s1_status_bar"),
             ui.card(
-                ui.card_header("Campus S-I-R Epidemic Dynamics (N = 1,000)"),
-                ui.output_plot("l1_sir_plot", height="460px"),
+                ui.output_plot("s1_combined_plot", height="575px"),
+                full_screen=True,
             ),
         ),
     ),
     # --------------------------------------------------------------------------
-    # Level 2: Surveillance Blind Spots
+    # Scenario 2: Surveillance Blind Spots
     # --------------------------------------------------------------------------
     ui.nav_panel(
-        "Level 2: Blind Spots",
+        "Scenario 2: Blind Spots",
         ui.layout_sidebar(
             ui.sidebar(
-                ui.h5("Surveillance Sensitivity"),
                 ui.input_slider(
-                    "detect_rate",
-                    "Rapid Test &amp; Clinic Screening Rate (%)",
-                    min=5,
-                    max=100,
-                    value=30,
-                    step=5,
-                ),
-                ui.input_slider(
-                    "delay_days",
-                    "Testing &amp; Reporting Delay (Days)",
+                    "s2_day",
+                    "Day (Play / Pause)",
                     min=0,
-                    max=14,
-                    value=5,
+                    max=SIM_DAYS - 1,
+                    value=24,
                     step=1,
+                    animate=ui.AnimationOptions(interval=320, loop=False),
                 ),
+                ui.input_select("s2_district", "Inspect District", choices=DISTRICT_CHOICES, selected="Kwun Tong"),
                 ui.hr(),
-                ui.input_switch(
-                    "god_view",
-                    "Enable God's-Eye View (Show True Infections)",
-                    value=False,
-                ),
+                ui.input_slider("s2_detect", "Screening Rate (%)", min=5, max=100, value=25, step=5),
+                ui.input_slider("s2_delay", "Reporting Delay (Days)", min=0, max=14, value=6, step=1),
+                ui.hr(),
+                ui.input_switch("s2_god_view", "God's-Eye View (True Infections)", value=False),
                 ui.markdown(
-                    "**Think About It**: When you only see 'Reported Confirmed Cases' on screen, how many days earlier did the true outbreak peak? How many cases went undetected?"
+                    "Toggle **God's-Eye View** to reveal hidden hotspots on the HK map and the blind-spot gap on the curve."
                 ),
-                width=310,
+                width=270,
             ),
-            ui.output_ui("l2_summary_banner"),
+            ui.output_ui("s2_status_bar"),
             ui.card(
-                ui.card_header("Hospital Reported Cases vs. True Hidden Infections"),
-                ui.output_plot("l2_blindspot_plot", height="460px"),
+                ui.output_plot("s2_combined_plot", height="575px"),
+                full_screen=True,
             ),
         ),
     ),
     # --------------------------------------------------------------------------
-    # Level 3: Commander Challenge
+    # Scenario 3: Commander Challenge
     # --------------------------------------------------------------------------
     ui.nav_panel(
-        "Level 3: Commander",
+        "Scenario 3: Commander",
         ui.layout_sidebar(
             ui.sidebar(
-                ui.h5("Public Health Budget Allocation"),
-                ui.output_ui("l3_budget_status"),
+                ui.input_slider(
+                    "s3_day",
+                    "Day (Play / Pause)",
+                    min=0,
+                    max=SIM_DAYS - 1,
+                    value=22,
+                    step=1,
+                    animate=ui.AnimationOptions(interval=320, loop=False),
+                ),
+                ui.input_select("s3_district", "Inspect District", choices=DISTRICT_CHOICES, selected="All Hong Kong (City-wide)"),
                 ui.hr(),
-                ui.h6("Policy Switches (Budget Cap: $1.0M)"),
-                ui.input_switch(
-                    "pol_ews",
-                    "Absence + Wastewater Early Warning ($300K)",
-                    value=False,
-                ),
-                ui.input_switch(
-                    "pol_rat",
-                    "Free Rapid Antigen Test Kits ($400K)",
-                    value=False,
-                ),
-                ui.input_switch(
-                    "pol_cancel",
-                    "Cancel Major Events &amp; Mask Mandate ($500K)",
-                    value=False,
-                ),
+                ui.output_ui("s3_budget_badge"),
+                ui.input_switch("s3_ews", "Wastewater + Absence EWS ($300K)", value=False),
+                ui.input_switch("s3_rat", "Free Rapid Test Kits ($400K)", value=False),
+                ui.input_switch("s3_cancel", "Cancel Festival &amp; Masks ($500K)", value=False),
                 ui.hr(),
                 ui.markdown(
-                    "**Breaking Intel**: Next week (Days 14-18), the school will host the **Annual School Fair**. Without cancelling major events, the contact rate will surge by **1.8x**!"
+                    "**Event Alert**: Days 14-18 City-wide Festival boosts contact rate **1.8x** unless cancelled. Cap: **$1.0M**."
                 ),
-                width=330,
+                width=270,
             ),
-            ui.div(
-                ui.strong("[ALERT] Outbreak Scenario: "),
-                "Sporadic cases have appeared on campus, and next week's School Fair is about to begin. As the Public Health Commander, you have a $1.0M budget -- how will you balance early warning and transmission control?",
-                class_="alert alert-warning mb-3",
-            ),
-            ui.output_ui("l3_kpi_row"),
+            ui.output_ui("s3_status_bar"),
             ui.card(
-                ui.card_header("Multi-Source Surveillance: Hospital Reports vs. Early Warning"),
-                ui.output_plot("l3_commander_plot", height="430px"),
+                ui.output_plot("s3_combined_plot", height="575px"),
+                full_screen=True,
             ),
         ),
     ),
-    title="Campus Disease Detective Simulator",
+    title="HK 18-District Epidemic Simulator",
+    header=COMPACT_CSS,
     id="main_nav",
 )
 
 
 # ==============================================================================
-# Server Logic
+# Server Logic (ODE Cached Per Scenario; Fast Frame Slicing on Day Animation)
 # ==============================================================================
 def server(input, output, session):
-    # --- Level 1 ---
+    # --- Scenario 1 ---
     @reactive.calc
-    def l1_sim():
-        return simulate_campus_sir(
-            beta_base=input.beta(),
-            mask_rate_pct=input.mask_rate(),
-            inf_days=input.inf_days(),
+    def s1_sim():
+        return simulate_hk_spatial_sir(
+            beta_base=input.s1_beta(),
+            mask_rate_pct=input.s1_mask(),
+            inf_days=input.s1_inf_days(),
+            neighbor_mob_pct=input.s1_mob(),
+            origin_name=input.s1_origin(),
         )
 
     @output
     @render.ui
-    def l1_r0_banner():
-        t, S, I, R, r_eff = l1_sim()
-        peak_i = int(round(np.max(I)))
-        peak_day = int(t[np.argmax(I)])
-        if r_eff &gt;= 1.0:
-            return ui.div(
-                ui.strong(f"[WARNING] Effective R_eff = {r_eff:.2f} &gt;= 1.0"),
-                f" -- Each infected student spreads the virus to more than 1 person on average. Outbreak is growing! (Peak: {peak_i} active cases on Day {peak_day})",
-                class_="alert alert-danger mb-3",
-            )
+    def s1_status_bar():
+        t, S_mat, I_mat, R_mat, r_eff = s1_sim()
+        day = int(input.s1_day())
+        sel = input.s1_district()
+        city_i = int(round(np.sum(I_mat[day])))
+        if sel == "All Hong Kong (City-wide)":
+            loc_str = f"City-wide Active: {city_i:,}"
+        else:
+            idx = DISTRICT_IDX[sel]
+            loc_i = int(round(I_mat[day, idx]))
+            loc_pct = loc_i / HK_POP[idx] * 100.0
+            loc_str = f"{sel}: {loc_i:,} ({loc_pct:.1f}%) | City-wide: {city_i:,}"
+
+        cls = "status-strip alert-danger" if r_eff &gt;= 1.0 else "status-strip alert-success"
+        tag = "[GROWING]" if r_eff &gt;= 1.0 else "[CONTROLLED]"
         return ui.div(
-            ui.strong(f"[CONTROLLED] Effective R_eff = {r_eff:.2f} &lt; 1.0"),
-            f" -- Transmission chains are suppressed and the outbreak is fading! (Peak active cases: {peak_i})",
-            class_="alert alert-success mb-3",
+            ui.span(ui.strong(f"{tag} Effective R_eff = {r_eff:.2f}")),
+            ui.span(f"Day {day} / {SIM_DAYS - 1}  |  {loc_str}"),
+            class_=cls,
         )
 
     @output
     @render.plot
-    def l1_sir_plot():
-        t, S, I, R, r_eff = l1_sim()
-        fig, ax = plt.subplots(figsize=(8.5, 4.6), dpi=110)
-        ax.plot(t, S, label="Susceptible (S)", color="#2b7bba", linewidth=2.4)
-        ax.plot(t, I, label="Infected (I)", color="#d93829", linewidth=2.8)
-        ax.plot(t, R, label="Recovered (R)", color="#2ca02c", linewidth=2.4)
-        ax.fill_between(t, 0, I, color="#d93829", alpha=0.12)
-        ax.set_title(f"Campus SIR Epidemic Curve (Effective R = {r_eff:.2f})", fontsize=13, fontweight="bold")
-        ax.set_xlabel("Days", fontsize=11)
-        ax.set_ylabel("Number of Students", fontsize=11)
-        ax.set_xlim(0, SIM_DAYS - 1)
-        ax.set_ylim(0, POPULATION * 1.03)
-        ax.grid(True, linestyle="--", alpha=0.35)
-        ax.legend(loc="center right", frameon=True)
+    def s1_combined_plot():
+        t, S_mat, I_mat, R_mat, r_eff = s1_sim()
+        day = int(input.s1_day())
+        sel = input.s1_district()
+        origin = input.s1_origin()
+
+        fig, (ax_map, ax_sir) = plt.subplots(
+            1, 2, figsize=(13.6, 5.5), dpi=105, gridspec_kw={"width_ratios": [1.18, 1.0]}
+        )
+
+        prev_mat = (I_mat / HK_POP[np.newaxis, :]) * 100.0
+        vmax = max(float(np.max(prev_mat)), 0.5)
+        draw_hk_map(
+            ax_map,
+            fig,
+            day_values=prev_mat[day],
+            vmax=vmax,
+            sel_district=sel,
+            origin_name=origin,
+            title=f"HK 18 Districts - Active Prevalence (Day {day})",
+            cbar_label="Active Infected (% of District Pop)",
+            cmap="Reds",
+        )
+
+        S_c, pop_k, label = extract_series(S_mat, sel)
+        I_c, _, _ = extract_series(I_mat, sel)
+        R_c, _, _ = extract_series(R_mat, sel)
+
+        ax_sir.plot(t, S_c, label="Susceptible (S)", color="#2b7bba", linewidth=2.3)
+        ax_sir.plot(t, I_c, label="Infected (I)", color="#d93829", linewidth=2.8)
+        ax_sir.plot(t, R_c, label="Recovered (R)", color="#2ca02c", linewidth=2.3)
+        ax_sir.fill_between(t[: day + 1], 0, I_c[: day + 1], color="#d93829", alpha=0.18)
+        ax_sir.axvline(day, color="#111111", linestyle="--", linewidth=1.7, label=f"Day {day}")
+        ax_sir.plot(day, I_c[day], marker="o", color="#d93829", markersize=7.5, zorder=5)
+
+        ax_sir.set_title(f"{label} - SIR Curve (R_eff = {r_eff:.2f})", fontsize=12.5, fontweight="bold", pad=8)
+        ax_sir.set_xlabel("Days", fontsize=11)
+        ax_sir.set_ylabel("Population (Thousands)", fontsize=11)
+        ax_sir.set_xlim(0, SIM_DAYS - 1)
+        ax_sir.set_ylim(0, pop_k * 1.04)
+        ax_sir.grid(True, linestyle="--", alpha=0.35)
+        ax_sir.legend(loc="center right", frameon=True, fontsize=9.5)
         fig.tight_layout()
         return fig
 
-    # --- Level 2 ---
+    # --- Scenario 2 ---
     @reactive.calc
-    def l2_sim():
-        # Fixed baseline outbreak (beta=0.48, 10% masks, 7 days infectious)
-        t, S, I_true, R, _ = simulate_campus_sir(0.48, 10, 7)
-        I_rep = apply_surveillance(I_true, input.detect_rate(), input.delay_days())
+    def s2_sim():
+        t, S_mat, I_true, R_mat, _ = simulate_hk_spatial_sir(
+            beta_base=0.50,
+            mask_rate_pct=10,
+            inf_days=8,
+            neighbor_mob_pct=10,
+            origin_name="Kwun Tong",
+        )
+        I_rep = apply_surveillance_matrix(I_true, input.s2_detect(), input.s2_delay())
         return t, I_true, I_rep
 
     @output
     @render.ui
-    def l2_summary_banner():
-        t, I_true, I_rep = l2_sim()
-        rep_peak = int(round(np.max(I_rep)))
-        rep_day = int(t[np.argmax(I_rep)])
-        true_peak = int(round(np.max(I_true)))
-        true_day = int(t[np.argmax(I_true)])
+    def s2_status_bar():
+        t, I_true, I_rep = s2_sim()
+        day = int(input.s2_day())
+        sel = input.s2_district()
+        rep_c, _, label = extract_series(I_rep, sel)
+        true_c, _, _ = extract_series(I_true, sel)
+        rep_val = int(round(rep_c[day] * 1000))
+        true_val = int(round(true_c[day] * 1000))
 
-        if not input.god_view():
+        if not input.s2_god_view():
             return ui.div(
-                ui.strong(f"[HOSPITAL REPORTS] Peak of {rep_peak} reported cases on Day {rep_day}"),
-                " -- God's-Eye View is OFF. You are only seeing the tip of the iceberg.",
-                class_="alert alert-info mb-3",
+                ui.span(ui.strong("[HOSPITAL VIEW ONLY] Showing Reported Confirmed Cases")),
+                ui.span(f"Day {day}  |  {label} Reported: {rep_val:,}  (Turn ON God's-Eye View to see hidden cases)"),
+                class_="status-strip alert-info",
             )
-        missed_pct = max(0.0, (1.0 - np.sum(I_rep) / max(np.sum(I_true), 1e-6)) * 100.0)
-        lag = rep_day - true_day
+        missed_pct = max(0.0, (1.0 - np.sum(rep_c) / max(np.sum(true_c), 1e-6)) * 100.0)
         return ui.div(
-            ui.strong(f"[GOD'S-EYE VIEW] True peak was {true_peak} infections on Day {true_day} ({lag} days earlier)!"),
-            f" About {missed_pct:.0f}% of infections fell inside the surveillance blind spot.",
-            class_="alert alert-warning mb-3",
+            ui.span(ui.strong(f"[GOD'S-EYE VIEW] {missed_pct:.0f}% of Infections in Surveillance Blind Spot")),
+            ui.span(f"Day {day}  |  {label} Reported: {rep_val:,} vs. True: {true_val:,}"),
+            class_="status-strip alert-warning",
         )
 
     @output
     @render.plot
-    def l2_blindspot_plot():
-        t, I_true, I_rep = l2_sim()
-        fig, ax = plt.subplots(figsize=(8.5, 4.6), dpi=110)
-        ax.plot(t, I_rep, label="Reported Confirmed Cases", color="#1f77b4", linewidth=2.8)
+    def s2_combined_plot():
+        t, I_true, I_rep = s2_sim()
+        day = int(input.s2_day())
+        sel = input.s2_district()
+        god = input.s2_god_view()
 
-        if input.god_view():
-            ax.plot(
+        fig, (ax_map, ax_sir) = plt.subplots(
+            1, 2, figsize=(13.6, 5.5), dpi=105, gridspec_kw={"width_ratios": [1.18, 1.0]}
+        )
+
+        true_prev = (I_true / HK_POP[np.newaxis, :]) * 100.0
+        rep_prev = (I_rep / HK_POP[np.newaxis, :]) * 100.0
+        vmax = max(float(np.max(true_prev)), 0.5)
+
+        if god:
+            map_vals = true_prev[day]
+            map_title = f"HK 18 Districts - TRUE Hidden Infections (Day {day})"
+            cmap_name = "Reds"
+        else:
+            map_vals = rep_prev[day]
+            map_title = f"HK 18 Districts - Reported Cases Only (Day {day})"
+            cmap_name = "Blues"
+
+        draw_hk_map(
+            ax_map,
+            fig,
+            day_values=map_vals,
+            vmax=vmax,
+            sel_district=sel,
+            origin_name="Kwun Tong",
+            title=map_title,
+            cbar_label="Active Cases (% of District Pop)",
+            cmap=cmap_name,
+        )
+
+        rep_c, _, label = extract_series(I_rep, sel)
+        true_c, _, _ = extract_series(I_true, sel)
+
+        ax_sir.plot(t, rep_c, label="Reported Confirmed Cases", color="#1f77b4", linewidth=2.8)
+        if god:
+            ax_sir.plot(t, true_c, label="True Hidden Infections", color="#d62728", linestyle="--", linewidth=2.5)
+            ax_sir.fill_between(
                 t,
-                I_true,
-                label="True Hidden Infections",
-                color="#d62728",
-                linestyle="--",
-                linewidth=2.5,
-            )
-            ax.fill_between(
-                t,
-                I_rep,
-                I_true,
-                where=(I_true &gt;= I_rep),
+                rep_c,
+                true_c,
+                where=(true_c &gt;= rep_c),
                 color="#ff7f0e",
                 alpha=0.22,
                 label="Surveillance Blind Spot",
             )
-            y_max = max(np.max(I_true) * 1.15, 50)
+            y_max = max(float(np.max(true_c)) * 1.15, 1.0)
+            ax_sir.plot(day, true_c[day], marker="o", color="#d62728", markersize=7, zorder=5)
         else:
-            y_max = max(np.max(I_rep) * 1.25, 50)
+            y_max = max(float(np.max(rep_c)) * 1.30, 1.0)
 
-        ax.set_title("Surveillance Iceberg: Reported vs. True Infections", fontsize=13, fontweight="bold")
-        ax.set_xlabel("Days", fontsize=11)
-        ax.set_ylabel("Active Cases (Students)", fontsize=11)
-        ax.set_xlim(0, SIM_DAYS - 1)
-        ax.set_ylim(0, y_max)
-        ax.grid(True, linestyle="--", alpha=0.35)
-        ax.legend(loc="upper right", frameon=True)
+        ax_sir.axvline(day, color="#111111", linestyle="--", linewidth=1.7, label=f"Day {day}")
+        ax_sir.plot(day, rep_c[day], marker="o", color="#1f77b4", markersize=7, zorder=5)
+
+        ax_sir.set_title(f"{label} - Surveillance Iceberg", fontsize=12.5, fontweight="bold", pad=8)
+        ax_sir.set_xlabel("Days", fontsize=11)
+        ax_sir.set_ylabel("Active Cases (Thousands)", fontsize=11)
+        ax_sir.set_xlim(0, SIM_DAYS - 1)
+        ax_sir.set_ylim(0, y_max)
+        ax_sir.grid(True, linestyle="--", alpha=0.35)
+        ax_sir.legend(loc="upper right", frameon=True, fontsize=9.5)
         fig.tight_layout()
         return fig
 
-    # --- Level 3 ---
+    # --- Scenario 3 ---
     @reactive.calc
-    def l3_state():
+    def s3_state():
         cost = (
-            (300 if input.pol_ews() else 0)
-            + (400 if input.pol_rat() else 0)
-            + (500 if input.pol_cancel() else 0)
+            (300 if input.s3_ews() else 0)
+            + (400 if input.s3_rat() else 0)
+            + (500 if input.s3_cancel() else 0)
         )
         over_budget = cost &gt; 1000
+        ews_active = input.s3_ews() and not over_budget
+        rat_active = input.s3_rat() and not over_budget
+        cancel_active = input.s3_cancel() and not over_budget
 
-        # If over budget, all policies become invalid!
-        ews_active = input.pol_ews() and not over_budget
-        rat_active = input.pol_rat() and not over_budget
-        cancel_active = input.pol_cancel() and not over_budget
-
-        # School fair on Days 14-18 causes 1.8x contact spike unless cancelled
-        def fair_multiplier(day):
+        def festival_mult(day):
             if not cancel_active and 14.0 &lt;= day &lt;= 18.0:
                 return 1.8
             return 1.0
 
-        # Policy effects on transmission &amp; surveillance
         mask_pct = 65 if cancel_active else 15
-        # Rapid tests enable earlier self-isolation (-15% beta) &amp; higher detection
-        beta_base = 0.36 * (0.85 if rat_active else 1.0)
+        beta_base = 0.42 * (0.85 if rat_active else 1.0)
+        mob_pct = 4 if cancel_active else 12
         detect_pct = 65 if rat_active else 25
         delay_days = 2 if rat_active else 6
 
-        t, S, I_true, R, _ = simulate_campus_sir(
+        t, S_mat, I_true, R_mat, _ = simulate_hk_spatial_sir(
             beta_base=beta_base,
             mask_rate_pct=mask_pct,
-            inf_days=7,
-            beta_multiplier_fn=fair_multiplier,
+            inf_days=8,
+            neighbor_mob_pct=mob_pct,
+            origin_name="Kwun Tong",
+            beta_multiplier_fn=festival_mult,
         )
-        I_hosp = apply_surveillance(I_true, detect_pct, delay_days)
+        I_hosp = apply_surveillance_matrix(I_true, detect_pct, delay_days)
 
-        # Early warning indicator (wastewater + absenteeism): leads true peak by ~3 days
-        ews_signal = np.zeros_like(I_true)
+        ews_mat = np.zeros_like(I_true)
         if ews_active:
             lead = 3
-            ews_signal[:-lead] = I_true[lead:] * 0.85
-            ews_signal[-lead:] = I_true[-1] * 0.85
+            ews_mat[:-lead, :] = I_true[lead:, :] * 0.85
+            ews_mat[-lead:, :] = I_true[-1, :] * 0.85
 
+        cum_attack_pct = (HK_TOTAL_POP - float(np.sum(S_mat[-1]))) / HK_TOTAL_POP * 100.0
         return {
             "cost": cost,
             "over_budget": over_budget,
@@ -563,90 +766,101 @@ def server(input, output, session):
             "t": t,
             "I_true": I_true,
             "I_hosp": I_hosp,
-            "ews_signal": ews_signal,
-            "total_infected": POPULATION - S[-1],
+            "ews_mat": ews_mat,
+            "cum_attack_pct": cum_attack_pct,
         }
 
     @output
     @render.ui
-    def l3_budget_status():
-        st = l3_state()
+    def s3_budget_badge():
+        st = s3_state()
         cost = st["cost"]
         if st["over_budget"]:
             return ui.div(
                 ui.strong(f"[OVER BUDGET] ${cost}K / $1,000K"),
-                ui.br(),
-                "Budget cap exceeded! All policies are disabled (reverted to baseline). Please turn off at least one policy.",
-                class_="alert alert-danger mb-2",
+                " - All policies disabled!",
+                class_="alert alert-danger p-2 mb-2",
             )
         return ui.div(
-            ui.strong(f"[BUDGET] Spent ${cost}K / $1,000K"),
-            ui.br(),
-            f"Remaining budget: ${1000 - cost}K",
-            class_="alert alert-success mb-2" if cost &gt; 0 else "alert alert-secondary mb-2",
+            ui.strong(f"Budget: ${cost}K / $1,000K"),
+            f" (Left: ${1000 - cost}K)",
+            class_="alert alert-success p-2 mb-2" if cost &gt; 0 else "alert alert-secondary p-2 mb-2",
         )
 
     @output
     @render.ui
-    def l3_kpi_row():
-        st = l3_state()
-        peak_i = int(round(np.max(st["I_true"])))
-        cum_pct = st["total_infected"] / POPULATION * 100.0
-        ews_text = "Active (3-Day Lead)" if st["ews_active"] else "Inactive"
-        return ui.layout_columns(
-            ui.value_box("Peak True Infections", f"{peak_i} students", theme="danger" if peak_i &gt; 150 else "primary"),
-            ui.value_box("Cumulative Attack Rate", f"{cum_pct:.1f}%", theme="warning" if cum_pct &gt; 40 else "success"),
-            ui.value_box("Early Warning System", ews_text, theme="info" if st["ews_active"] else "secondary"),
+    def s3_status_bar():
+        st = s3_state()
+        day = int(input.s3_day())
+        sel = input.s3_district()
+        true_c, _, label = extract_series(st["I_true"], sel)
+        cur_i = int(round(true_c[day] * 1000))
+        peak_i = int(round(float(np.max(true_c)) * 1000))
+        ews_lbl = "EWS: ON (3-Day Lead)" if st["ews_active"] else "EWS: OFF"
+        cls = "status-strip alert-danger" if st["over_budget"] else (
+            "status-strip alert-success" if st["cum_attack_pct"] &lt; 35 else "status-strip alert-warning"
+        )
+        return ui.div(
+            ui.span(ui.strong(f"City Attack Rate: {st['cum_attack_pct']:.1f}%  |  {ews_lbl}")),
+            ui.span(f"Day {day}  |  {label} Active: {cur_i:,} (Peak: {peak_i:,})"),
+            class_=cls,
         )
 
     @output
     @render.plot
-    def l3_commander_plot():
-        st = l3_state()
+    def s3_combined_plot():
+        st = s3_state()
         t = st["t"]
-        fig, ax = plt.subplots(figsize=(8.5, 4.3), dpi=110)
+        day = int(input.s3_day())
+        sel = input.s3_district()
 
-        # Highlight School Fair window
-        ax.axvspan(14, 18, color="#ffd700", alpha=0.22, label="School Fair Window (Day 14-18)")
-
-        ax.plot(
-            t,
-            st["I_true"],
-            label="True Infections (Reference)",
-            color="#666666",
-            linestyle=":",
-            linewidth=2.0,
-        )
-        ax.plot(
-            t,
-            st["I_hosp"],
-            label="Hospital Confirmed (Delayed)",
-            color="#1f77b4",
-            linewidth=2.6,
+        fig, (ax_map, ax_sir) = plt.subplots(
+            1, 2, figsize=(13.6, 5.5), dpi=105, gridspec_kw={"width_ratios": [1.18, 1.0]}
         )
 
+        true_prev = (st["I_true"] / HK_POP[np.newaxis, :]) * 100.0
+        vmax = max(float(np.max(true_prev)), 0.5)
+        draw_hk_map(
+            ax_map,
+            fig,
+            day_values=true_prev[day],
+            vmax=vmax,
+            sel_district=sel,
+            origin_name="Kwun Tong",
+            title=f"HK 18 Districts - Policy Impact Map (Day {day})",
+            cbar_label="True Active Infected (% of District Pop)",
+            cmap="Reds",
+        )
+
+        true_c, _, label = extract_series(st["I_true"], sel)
+        hosp_c, _, _ = extract_series(st["I_hosp"], sel)
+        ews_c, _, _ = extract_series(st["ews_mat"], sel)
+
+        ax_sir.axvspan(14, 18, color="#ffd700", alpha=0.22, label="City Festival (Days 14-18)")
+        ax_sir.plot(t, true_c, label="True Infections (Reference)", color="#555555", linestyle=":", linewidth=2.2)
+        ax_sir.plot(t, hosp_c, label="Hospital Confirmed (Delayed)", color="#1f77b4", linewidth=2.7)
         if st["ews_active"]:
-            ax.plot(
-                t,
-                st["ews_signal"],
-                label="Early Warning (Wastewater &amp; Absence)",
-                color="#9467bd",
-                linewidth=2.6,
-            )
+            ax_sir.plot(t, ews_c, label="Early Warning (Wastewater &amp; Absence)", color="#9467bd", linewidth=2.7)
 
-        y_max = max(np.max(st["I_true"]) * 1.18, 60)
-        ax.set_title("Multi-Source Surveillance &amp; Policy Impact", fontsize=13, fontweight="bold")
-        ax.set_xlabel("Days", fontsize=11)
-        ax.set_ylabel("Signal / Active Cases", fontsize=11)
-        ax.set_xlim(0, SIM_DAYS - 1)
-        ax.set_ylim(0, y_max)
-        ax.grid(True, linestyle="--", alpha=0.35)
-        ax.legend(loc="upper right", frameon=True, fontsize=9.5)
+        ax_sir.axvline(day, color="#111111", linestyle="--", linewidth=1.7, label=f"Day {day}")
+        ax_sir.plot(day, hosp_c[day], marker="o", color="#1f77b4", markersize=7, zorder=5)
+
+        y_max = max(float(np.max(true_c)) * 1.18, 1.0)
+        ax_sir.set_title(f"{label} - Multi-Source Surveillance", fontsize=12.5, fontweight="bold", pad=8)
+        ax_sir.set_xlabel("Days", fontsize=11)
+        ax_sir.set_ylabel("Active Cases / Signal (Thousands)", fontsize=11)
+        ax_sir.set_xlim(0, SIM_DAYS - 1)
+        ax_sir.set_ylim(0, y_max)
+        ax_sir.grid(True, linestyle="--", alpha=0.35)
+        ax_sir.legend(loc="upper right", frameon=True, fontsize=9)
         fig.tight_layout()
         return fig
 
 
-app = App(app_ui, server)</code></pre>
+app = App(app_ui, server)
+
+## file: hk_districts.json
+[{"name":"Central and Western","pop":235000,"centroid":[114.141,22.2765],"polygons":[[[114.1456,22.2905],[114.1624,22.2869],[114.1682,22.2797],[114.1634,22.2588],[114.1552,22.2593],[114.1469,22.2522],[114.1364,22.2721],[114.1293,22.2757],[114.1218,22.2724],[114.1164,22.2747],[114.1189,22.2813],[114.1348,22.2878],[114.1318,22.2895],[114.1424,22.2906]]]},{"name":"Eastern","pop":529000,"centroid":[114.2164,22.2722],"polygons":[[[114.2474,22.2534],[114.2124,22.2604],[114.2077,22.2573],[114.1977,22.2579],[114.1982,22.2663],[114.2031,22.2675],[114.2072,22.2705],[114.2053,22.2739],[114.2046,22.2752],[114.2022,22.2777],[114.1978,22.2732],[114.1918,22.2822],[114.1876,22.2797],[114.1818,22.2844],[114.1832,22.2823],[114.1899,22.2851],[114.1875,22.288],[114.2033,22.2951],[114.2222,22.2882],[114.2263,22.283],[114.2346,22.2844],[114.2444,22.2726],[114.2418,22.2698],[114.2432,22.2682],[114.2451,22.2736],[114.2475,22.2679],[114.2575,22.2615],[114.2545,22.2491],[114.2499,22.2465]]]},{"name":"Islands","pop":185000,"centroid":[113.9414,22.2519],"polygons":[[[113.9943,22.314],[114.0361,22.3138],[114.037,22.3114],[114.0187,22.3108],[114.0156,22.3061],[114.0148,22.3031],[114.0208,22.3012],[114.0157,22.3003],[114.0162,22.2966],[114.0246,22.2991],[114.0279,22.2917],[114.0249,22.2913],[114.0276,22.2917],[114.0243,22.2948],[114.0241,22.2915],[114.0191,22.2925],[114.024,22.2787],[114.0217,22.2762],[114.0236,22.2658],[114.0142,22.2653],[114.0026,22.2726],[113.995,22.2656],[114.002,22.2658],[114.0014,22.2623],[114.0065,22.2608],[114.0123,22.2526],[114.0011,22.2486],[113.9935,22.2395],[113.999,22.2408],[114.005,22.2333],[114.0107,22.2355],[114.0115,22.2324],[114.0205,22.2301],[114.0106,22.2198],[114.005,22.2183],[114.0043,22.2149],[113.9973,22.2181],[113.987,22.2122],[113.9805,22.2172],[113.9842,22.2229],[113.9777,22.2284],[113.9824,22.2387],[113.973,22.2405],[113.9582,22.2316],[113.9518,22.2341],[113.9328,22.2251],[113.9239,22.2262],[113.9188,22.2213],[113.9197,22.2183],[113.9169,22.2189],[113.928,22.2184],[113.9312,22.2151],[113.9306,22.2099],[113.9232,22.2071],[113.9159,22.2115],[113.9125,22.2063],[113.9087,22.2074],[113.8987,22.2145],[113.8982,22.2221],[113.8943,22.22],[113.8925,22.2232],[113.8898,22.2197],[113.8831,22.2195],[113.8781,22.2144],[113.8795,22.2108],[113.8714,22.2095],[113.8676,22.2026],[113.8642,22.2019],[113.8641,22.2052],[113.8573,22.2034],[113.8532,22.2009],[113.8541,22.197],[113.8451,22.1957],[113.8492,22.2042],[113.842,22.2082],[113.8441,22.2154],[113.8399,22.2188],[113.8392,22.2276],[113.8417,22.234],[113.8462,22.2352],[113.8486,22.2293],[113.8532,22.2325],[113.8511,22.2426],[113.8621,22.2469],[113.8605,22.2522],[113.8644,22.2551],[113.8696,22.2532],[113.8627,22.2579],[113.8714,22.2687],[113.8834,22.2727],[113.8887,22.2656],[113.8857,22.2759],[113.8941,22.2822],[113.8969,22.2918],[113.9015,22.288],[113.904,22.2937],[113.9097,22.2898],[113.9145,22.2927],[113.9218,22.2914],[113.9278,22.28],[113.9339,22.2792],[113.933,22.2828],[113.9373,22.2854],[113.9341,22.2863],[113.9403,22.2945],[113.967,22.2997],[113.9705,22.2971],[113.9772,22.2993],[113.9792,22.2935],[113.9797,22.3018],[113.9678,22.2996],[113.9928,22.3127]],[[113.9357,22.3208],[113.9457,22.3233],[113.9434,22.3142],[113.9503,22.3227],[113.9596,22.3207],[113.9626,22.3231],[113.9589,22.3104],[113.9473,22.3134],[113.9397,22.3097],[113.9403,22.3035],[113.9367,22.3013],[113.9384,22.2947],[113.934,22.2905],[113.916,22.2953],[113.8943,22.2944],[113.8982,22.3023],[113.8932,22.3109],[113.9334,22.3238],[113.9356,22.321]],[[114.1182,22.2411],[114.1231,22.2372],[114.1206,22.2295],[114.126,22.2261],[114.1272,22.2198],[114.1305,22.2178],[114.1338,22.2217],[114.1369,22.2187],[114.1347,22.2131],[114.1269,22.2095],[114.13,22.2011],[114.131,22.2064],[114.1357,22.2085],[114.1449,22.2078],[114.1504,22.212],[114.1603,22.2086],[114.1575,22.204],[114.1513,22.2062],[114.1469,22.2001],[114.1397,22.1978],[114.1493,22.1812],[114.1359,22.1916],[114.1373,22.1777],[114.1325,22.1833],[114.1256,22.1782],[114.1139,22.1838],[114.1207,22.1912],[114.1204,22.2172],[114.1135,22.22],[114.1132,22.2143],[114.1049,22.2163],[114.108,22.2116],[114.104,22.2112],[114.1008,22.2187],[114.1113,22.2251],[114.1058,22.2341],[114.1181,22.2411]],[[114.2663,22.1809],[114.2716,22.176],[114.2745,22.1627],[114.2648,22.1647],[114.2552,22.1552],[114.2584,22.1597],[114.2522,22.1615],[114.2544,22.1646],[114.2501,22.1664],[114.2556,22.1748],[114.2661,22.1809]],[[114.0344,22.2233],[114.0323,22.2181],[114.0359,22.2171],[114.0292,22.2119],[114.0413,22.2056],[114.0363,22.2001],[114.0302,22.2028],[114.0216,22.1957],[114.0172,22.201],[114.0211,22.2003],[114.0287,22.2077],[114.0221,22.2132],[114.0269,22.2216],[114.0341,22.2233]],[[114.0335,22.2586],[114.0452,22.2566],[114.044,22.2504],[114.0473,22.2461],[114.0448,22.2412],[114.0385,22.2437],[114.0389,22.2491],[114.0351,22.2493],[114.0326,22.2544],[114.0266,22.2558],[114.0333,22.2587]],[[114.0398,22.3137],[114.0554,22.3135],[114.0554,22.3108],[114.0462,22.3057],[114.0388,22.3059],[114.0334,22.3089],[114.0396,22.3137]],[[113.9117,22.17],[113.9175,22.1679],[113.9131,22.1662],[113.9157,22.1597],[113.9033,22.1562],[113.8996,22.1589],[113.9022,22.1633],[113.909,22.1637],[113.9115,22.1701]],[[114.254,22.19],[114.2561,22.1825],[114.2506,22.1792],[114.2457,22.1815],[114.2445,22.1785],[114.2438,22.1881],[114.2539,22.19]],[[113.9878,22.2018],[113.9922,22.199],[113.9912,22.1949],[113.9949,22.1942],[113.9902,22.1883],[113.9824,22.1938],[113.9878,22.2018]],[[114.0439,22.292],[114.0459,22.2909],[114.0398,22.2861],[114.046,22.2868],[114.0475,22.2839],[114.041,22.2798],[114.0352,22.2892],[114.0438,22.292]],[[113.907,22.1878],[113.921,22.1796],[113.9173,22.1806],[113.9163,22.1774],[113.9114,22.1819],[113.9057,22.1789],[113.9067,22.188]],[[113.8602,22.2613],[113.8638,22.2552],[113.8529,22.2523],[113.8521,22.2566],[113.8602,22.2613]],[[114.0549,22.2648],[114.0537,22.2589],[114.0471,22.2583],[114.0472,22.2618],[114.0548,22.2649]],[[114.2873,22.1901],[114.2897,22.1879],[114.2879,22.1806],[114.2827,22.1854],[114.2873,22.1901]],[[114.0788,22.2868],[114.0798,22.2825],[114.0746,22.2821],[114.0788,22.2868]]]},{"name":"Kowloon City","pop":410000,"centroid":[114.1924,22.3245],"polygons":[[[114.177,22.349],[114.1845,22.3431],[114.1872,22.3325],[114.1942,22.3304],[114.2046,22.335],[114.202,22.3227],[114.2109,22.316],[114.2061,22.3148],[114.2153,22.308],[114.216,22.3033],[114.1961,22.3207],[114.192,22.3144],[114.1932,22.3027],[114.1853,22.2991],[114.1726,22.3201],[114.1768,22.3329],[114.1728,22.348],[114.177,22.3491]],[[114.2005,22.3215],[114.2073,22.3164],[114.2008,22.3221]]]},{"name":"Kwai Tsing","pop":495000,"centroid":[114.1321,22.3532],"polygons":[[[114.1442,22.3826],[114.1443,22.3783],[114.149,22.3803],[114.1499,22.3779],[114.145,22.3743],[114.1461,22.364],[114.1413,22.3556],[114.1489,22.3406],[114.1317,22.3393],[114.1421,22.3307],[114.1295,22.3175],[114.1216,22.3223],[114.1354,22.3276],[114.1345,22.3303],[114.1267,22.3283],[114.1243,22.3355],[114.1297,22.337],[114.1288,22.3397],[114.1283,22.3395],[114.1234,22.3381],[114.1199,22.3486],[114.1155,22.3473],[114.1136,22.3525],[114.1165,22.3547],[114.1117,22.3603],[114.1199,22.3641],[114.1234,22.3704],[114.1345,22.3698],[114.1375,22.3793],[114.135,22.3815],[114.1443,22.3827]],[[114.1042,22.3634],[114.1089,22.3604],[114.1177,22.3309],[114.1084,22.3255],[114.1039,22.3283],[114.0939,22.325],[114.0892,22.3308],[114.0915,22.3418],[114.0843,22.3444],[114.079,22.3584],[114.089,22.3628],[114.1041,22.3635]]]},{"name":"Kwun Tong","pop":673000,"centroid":[114.2296,22.3089],"polygons":[[[114.2437,22.2862],[114.2367,22.288],[114.2386,22.2915],[114.2327,22.2953],[114.2354,22.2986],[114.2292,22.2986],[114.224,22.3067],[114.2188,22.3067],[114.2205,22.3081],[114.2143,22.3147],[114.2135,22.3155],[114.211,22.3131],[114.202,22.3226],[114.2046,22.335],[114.2143,22.3323],[114.2285,22.3344],[114.234,22.3222],[114.2392,22.3194],[114.2429,22.3215],[114.2416,22.3165],[114.2456,22.3136],[114.2394,22.3075],[114.2455,22.297],[114.2411,22.2921],[114.2436,22.2862]]]},{"name":"North","pop":309000,"centroid":[114.2162,22.5208],"polygons":[[[114.3358,22.51],[114.3018,22.4893],[114.2809,22.4977],[114.2516,22.4931],[114.2416,22.5047],[114.2237,22.4869],[114.1833,22.4956],[114.1749,22.4907],[114.172,22.4841],[114.164,22.4861],[114.1641,22.4898],[114.1514,22.4882],[114.1529,22.4801],[114.1349,22.468],[114.1224,22.4656],[114.1148,22.4716],[114.0892,22.4659],[114.0932,22.492],[114.0896,22.4965],[114.0897,22.5084],[114.0932,22.5103],[114.0917,22.5208],[114.0894,22.5232],[114.0871,22.5198],[114.0845,22.5212],[114.0776,22.53],[114.0919,22.5376],[114.0974,22.5346],[114.105,22.5372],[114.1126,22.5297],[114.1305,22.5422],[114.1482,22.5417],[114.1519,22.5548],[114.1567,22.5551],[114.1614,22.5619],[114.1638,22.5591],[114.1771,22.5598],[114.181,22.5541],[114.2007,22.5574],[114.2183,22.5557],[114.2269,22.5481],[114.2277,22.5413],[114.2196,22.5448],[114.2147,22.5361],[114.2094,22.5355],[114.2093,22.5242],[114.2164,22.5273],[114.2157,22.5239],[114.2192,22.5252],[114.2216,22.5305],[114.2281,22.5299],[114.2292,22.5338],[114.2334,22.5318],[114.2422,22.5482],[114.2439,22.5457],[114.2473,22.5493],[114.2493,22.5446],[114.2532,22.5478],[114.2533,22.5445],[114.256,22.5515],[114.2608,22.5483],[114.2559,22.5445],[114.259,22.5441],[114.2563,22.5386],[114.2622,22.5406],[114.2612,22.5341],[114.2677,22.5353],[114.2615,22.5257],[114.2736,22.5252],[114.2744,22.5296],[114.2815,22.5287],[114.2774,22.5236],[114.2794,22.5217],[114.2864,22.5249],[114.2805,22.5211],[114.2784,22.5133],[114.2725,22.5174],[114.2714,22.5128],[114.2752,22.5115],[114.2718,22.5076],[114.284,22.5113],[114.2823,22.5088],[114.2877,22.5092],[114.2859,22.5055],[114.2912,22.5038],[114.2897,22.508],[114.2932,22.5084],[114.2929,22.5038],[114.2969,22.5047],[114.2968,22.501],[114.3005,22.5022],[114.3046,22.4975],[114.307,22.5012],[114.3357,22.5101]],[[114.2934,22.5449],[114.3053,22.5364],[114.3042,22.532],[114.2994,22.5325],[114.3022,22.5348],[114.299,22.5373],[114.2858,22.5336],[114.2875,22.5385],[114.2947,22.5389],[114.2863,22.547],[114.2902,22.5482],[114.2901,22.5454],[114.2914,22.5483],[114.2886,22.5535],[114.3171,22.5501],[114.3027,22.5447],[114.2954,22.5485],[114.2934,22.545]],[[114.3139,22.5146],[114.3189,22.5191],[114.3216,22.5166],[114.3104,22.508],[114.3057,22.5099],[114.299,22.5043],[114.2944,22.5133],[114.3057,22.511],[114.3038,22.5137],[114.3059,22.5122],[114.3102,22.519],[114.3092,22.5263],[114.3175,22.5206],[114.3135,22.5142]],[[114.32,22.5271],[114.3189,22.5231],[114.308,22.529],[114.3079,22.5334],[114.3099,22.5353],[114.3154,22.5285],[114.3198,22.5378],[114.32,22.5274]]]},{"name":"Sai Kung","pop":489000,"centroid":[114.3061,22.3557],"polygons":[[[114.2211,22.3532],[114.227,22.3707],[114.2374,22.3732],[114.2457,22.3813],[114.2469,22.387],[114.2544,22.3867],[114.2524,22.3936],[114.2581,22.3985],[114.2723,22.3979],[114.2767,22.4028],[114.2818,22.4014],[114.2885,22.4151],[114.3062,22.4167],[114.308,22.4277],[114.3182,22.426],[114.3234,22.4228],[114.3248,22.4174],[114.3314,22.4147],[114.3387,22.4187],[114.3526,22.4057],[114.3646,22.415],[114.3678,22.4236],[114.3639,22.442],[114.3676,22.443],[114.3677,22.4431],[114.3714,22.4368],[114.3822,22.4362],[114.3918,22.4408],[114.397,22.4344],[114.4011,22.4362],[114.3953,22.4296],[114.4056,22.4126],[114.3992,22.4119],[114.393,22.4203],[114.386,22.4206],[114.3792,22.4144],[114.3791,22.4092],[114.3735,22.4135],[114.3752,22.4031],[114.3697,22.4002],[114.3726,22.3965],[114.3696,22.3935],[114.3765,22.3982],[114.3845,22.3892],[114.3908,22.3877],[114.3916,22.3772],[114.3865,22.3769],[114.3915,22.3676],[114.387,22.3659],[114.3825,22.3759],[114.3759,22.3736],[114.3807,22.3638],[114.3743,22.3595],[114.3778,22.3576],[114.374,22.3533],[114.3649,22.3547],[114.3676,22.3495],[114.3596,22.3513],[114.3615,22.3412],[114.359,22.3363],[114.3549,22.3363],[114.3516,22.3552],[114.3432,22.347],[114.3381,22.3542],[114.342,22.3541],[114.341,22.3567],[114.3318,22.362],[114.3332,22.3679],[114.3376,22.3683],[114.3342,22.3703],[114.3355,22.3785],[114.326,22.3789],[114.3234,22.3842],[114.3181,22.3822],[114.3203,22.3886],[114.3172,22.3913],[114.3214,22.3938],[114.3103,22.3926],[114.3081,22.3883],[114.3106,22.3855],[114.3048,22.384],[114.2994,22.392],[114.3025,22.3855],[114.2988,22.3841],[114.2967,22.3907],[114.2931,22.3881],[114.2864,22.3961],[114.281,22.3927],[114.2788,22.3948],[114.2775,22.384],[114.2699,22.378],[114.2746,22.3776],[114.2719,22.3679],[114.2788,22.3591],[114.2753,22.3508],[114.2713,22.356],[114.2726,22.36],[114.265,22.3562],[114.2701,22.3655],[114.2642,22.3723],[114.257,22.3612],[114.2591,22.358],[114.2532,22.3591],[114.2529,22.3566],[114.2573,22.3572],[114.2505,22.3545],[114.2521,22.3521],[114.2554,22.3553],[114.2557,22.3527],[114.2597,22.3536],[114.2557,22.3558],[114.2604,22.3568],[114.2647,22.3501],[114.2683,22.351],[114.2654,22.3418],[114.2696,22.3378],[114.2723,22.3224],[114.2784,22.3192],[114.2897,22.321],[114.2924,22.304],[114.3033,22.3105],[114.3119,22.2998],[114.3101,22.2928],[114.302,22.2873],[114.2917,22.2913],[114.2879,22.288],[114.2905,22.2853],[114.2884,22.2804],[114.2964,22.2788],[114.293,22.2735],[114.2996,22.2802],[114.3032,22.2794],[114.3004,22.2757],[114.3044,22.2696],[114.3003,22.2694],[114.3071,22.2677],[114.3052,22.2645],[114.3005,22.2666],[114.2995,22.2604],[114.2891,22.2706],[114.2826,22.2716],[114.2774,22.2627],[114.2738,22.2626],[114.268,22.2717],[114.2693,22.2749],[114.2646,22.2755],[114.2711,22.2911],[114.2711,22.2918],[114.2667,22.2918],[114.2641,22.2976],[114.2669,22.3057],[114.2649,22.309],[114.2632,22.3014],[114.2564,22.3002],[114.2533,22.3039],[114.2547,22.2972],[114.242,22.2863],[114.2411,22.2921],[114.2455,22.297],[114.2394,22.3075],[114.2456,22.3136],[114.2416,22.3165],[114.2429,22.3215],[114.2392,22.3194],[114.234,22.3221],[114.2286,22.3343],[114.224,22.3345],[114.2211,22.3531]],[[114.3178,22.3758],[114.3189,22.3598],[114.3278,22.3561],[114.323,22.3421],[114.314,22.3465],[114.3106,22.3435],[114.3034,22.3521],[114.307,22.3577],[114.3054,22.3608],[114.3085,22.36],[114.3056,22.3678],[114.302,22.3678],[114.3055,22.3721],[114.3006,22.3802],[114.3057,22.3798],[114.3042,22.3739],[114.3065,22.3729],[114.3098,22.3792],[114.3067,22.3808],[114.3134,22.3801],[114.308,22.3706],[114.3152,22.3783],[114.3178,22.3762]],[[114.2895,22.2406],[114.288,22.2375],[114.2878,22.2417],[114.2804,22.2451],[114.2806,22.2501],[114.2962,22.2586],[114.2983,22.2478],[114.2958,22.2416],[114.2894,22.2408]],[[114.3277,22.3274],[114.32,22.3266],[114.3171,22.3405],[114.3263,22.3403],[114.3308,22.3327],[114.3278,22.3274]],[[114.2976,22.3551],[114.2951,22.3537],[114.2963,22.3568],[114.2871,22.367],[114.2938,22.3757],[114.2976,22.3556]],[[114.3685,22.3141],[114.371,22.3108],[114.3666,22.3068],[114.3611,22.3198],[114.3664,22.321],[114.3684,22.3143]],[[114.3489,22.3236],[114.3577,22.326],[114.3481,22.3126],[114.3462,22.3178],[114.3489,22.3236]],[[114.366,22.3302],[114.3606,22.33],[114.3611,22.3387],[114.3677,22.3387],[114.3662,22.3303]],[[114.2945,22.3252],[114.2937,22.3318],[114.3023,22.325],[114.2993,22.322],[114.2945,22.3249]],[[114.3221,22.3764],[114.3292,22.3738],[114.3284,22.3654],[114.3257,22.3735],[114.3228,22.3706],[114.3204,22.3728],[114.322,22.3764]],[[114.3461,22.2674],[114.3513,22.2701],[114.3477,22.2628],[114.3462,22.2672]],[[114.3522,22.2583],[114.3527,22.254],[114.3494,22.2531],[114.3479,22.2579],[114.3513,22.2571],[114.3512,22.2605],[114.3522,22.2584]],[[114.3719,22.3317],[114.3781,22.3279],[114.3721,22.328],[114.3701,22.3337],[114.3718,22.3318]]]},{"name":"Sha Tin","pop":704000,"centroid":[114.2037,22.3946],"polygons":[[[114.2124,22.4277],[114.2151,22.4239],[114.2137,22.4109],[114.2182,22.406],[114.2273,22.4268],[114.2385,22.431],[114.2381,22.4368],[114.2478,22.4361],[114.2439,22.4329],[114.2493,22.4258],[114.2485,22.4142],[114.2544,22.4013],[114.2522,22.3954],[114.2544,22.3867],[114.2469,22.387],[114.2457,22.3813],[114.2374,22.3732],[114.227,22.3707],[114.2247,22.3586],[114.1989,22.3556],[114.1967,22.3524],[114.1909,22.3532],[114.1914,22.3496],[114.1663,22.3455],[114.1637,22.3486],[114.1583,22.3455],[114.1513,22.3472],[114.1468,22.3442],[114.1413,22.3556],[114.1461,22.364],[114.145,22.3743],[114.168,22.3946],[114.1652,22.4113],[114.1734,22.4128],[114.1734,22.4157],[114.1851,22.4156],[114.1852,22.4183],[114.1955,22.4185],[114.1987,22.4186],[114.2005,22.4243],[114.2035,22.4224],[114.2047,22.4261],[114.2123,22.4277]]]},{"name":"Sham Shui Po","pop":431000,"centroid":[114.1483,22.3291],"polygons":[[[114.1638,22.3486],[114.174,22.3443],[114.1768,22.3335],[114.1745,22.3267],[114.1606,22.3262],[114.1577,22.3218],[114.1446,22.3289],[114.1406,22.3266],[114.1437,22.3249],[114.1412,22.3233],[114.1475,22.3214],[114.1424,22.3152],[114.1385,22.318],[114.1352,22.3145],[114.1382,22.3151],[114.1375,22.3188],[114.1336,22.3182],[114.1341,22.3136],[114.1304,22.3213],[114.1421,22.3311],[114.1317,22.3393],[114.147,22.34],[114.1468,22.3441],[114.1513,22.3472],[114.1583,22.3455],[114.1638,22.3486]]]},{"name":"Southern","pop":263000,"centroid":[114.2004,22.2358],"polygons":[[[114.1178,22.2738],[114.1293,22.2757],[114.134,22.2733],[114.1364,22.2721],[114.1468,22.2522],[114.1552,22.2593],[114.1871,22.254],[114.1897,22.2573],[114.2077,22.2573],[114.2121,22.2604],[114.2474,22.2534],[114.2499,22.2465],[114.247,22.2436],[114.2565,22.2284],[114.2503,22.2275],[114.2551,22.2196],[114.2544,22.2115],[114.2613,22.2078],[114.2423,22.2083],[114.2419,22.218],[114.2376,22.2184],[114.2357,22.2225],[114.2351,22.2404],[114.2261,22.2413],[114.2242,22.247],[114.2216,22.2448],[114.2244,22.2385],[114.2288,22.2374],[114.2296,22.2304],[114.223,22.2328],[114.2141,22.2213],[114.2221,22.2156],[114.2182,22.209],[114.2241,22.1979],[114.2139,22.1941],[114.2111,22.2002],[114.2136,22.2163],[114.2103,22.2185],[114.2054,22.2124],[114.1973,22.2105],[114.2021,22.218],[114.1938,22.2241],[114.1978,22.2256],[114.1983,22.2345],[114.1886,22.2372],[114.1873,22.2448],[114.1795,22.2447],[114.1712,22.2299],[114.1627,22.2379],[114.1656,22.2397],[114.1644,22.2452],[114.1601,22.246],[114.1694,22.2483],[114.1441,22.2481],[114.1448,22.2457],[114.1363,22.2488],[114.1177,22.2738]],[[114.1594,22.245],[114.1624,22.2288],[114.1442,22.2437],[114.1594,22.2451]],[[114.1856,22.2358],[114.1896,22.2344],[114.1839,22.232],[114.1819,22.2347],[114.1856,22.2357]]]},{"name":"Tai Po","pop":316000,"centroid":[114.2137,22.461],"polygons":[[[114.336,22.51],[114.3185,22.4917],[114.306,22.4866],[114.3093,22.4859],[114.3073,22.4833],[114.2797,22.4704],[114.2677,22.4691],[114.2673,22.4658],[114.2749,22.4685],[114.2468,22.4498],[114.2477,22.4551],[114.2317,22.4684],[114.2316,22.4721],[114.2181,22.4678],[114.2143,22.4735],[114.2091,22.4669],[114.2089,22.459],[114.2218,22.45],[114.2324,22.4587],[114.2344,22.4571],[114.2297,22.4509],[114.216,22.4471],[114.2097,22.4496],[114.2134,22.4567],[114.2092,22.4567],[114.2115,22.4533],[114.2031,22.4598],[114.1931,22.4507],[114.1827,22.4525],[114.1771,22.4494],[114.1785,22.4449],[114.1882,22.4396],[114.1876,22.4364],[114.1909,22.4376],[114.1889,22.4395],[114.1946,22.4397],[114.2108,22.4288],[114.2035,22.4224],[114.2005,22.4243],[114.1987,22.4186],[114.1581,22.4118],[114.1473,22.4118],[114.1461,22.4168],[114.1255,22.4158],[114.126,22.42],[114.1125,22.441],[114.1281,22.467],[114.1349,22.468],[114.1529,22.4801],[114.1515,22.4882],[114.1641,22.4898],[114.164,22.4861],[114.172,22.4841],[114.1776,22.4933],[114.1861,22.4956],[114.2237,22.4869],[114.2416,22.5047],[114.2516,22.4931],[114.2809,22.4977],[114.3017,22.4893],[114.3358,22.51]],[[114.3234,22.4777],[114.3251,22.4711],[114.3313,22.473],[114.327,22.4607],[114.3372,22.463],[114.3376,22.4743],[114.3414,22.4788],[114.3472,22.4637],[114.3444,22.4606],[114.3378,22.4626],[114.338,22.4486],[114.3416,22.4444],[114.339,22.4404],[114.3328,22.4399],[114.3376,22.4337],[114.3332,22.4283],[114.3416,22.4284],[114.3381,22.4315],[114.342,22.4313],[114.3465,22.4391],[114.351,22.4265],[114.3468,22.4232],[114.3561,22.4222],[114.3536,22.4283],[114.3569,22.446],[114.3538,22.4452],[114.3525,22.4494],[114.3622,22.4523],[114.3611,22.4608],[114.3697,22.4554],[114.3677,22.4431],[114.3676,22.443],[114.3639,22.442],[114.3679,22.4255],[114.3646,22.415],[114.3524,22.4057],[114.3387,22.4187],[114.3314,22.4147],[114.3248,22.4174],[114.3234,22.4228],[114.3182,22.426],[114.308,22.4277],[114.3062,22.4167],[114.2885,22.4151],[114.2818,22.4014],[114.2767,22.4028],[114.2723,22.3979],[114.2581,22.3985],[114.2524,22.3936],[114.2544,22.4013],[114.2485,22.4142],[114.2471,22.4322],[114.2684,22.4338],[114.2711,22.4252],[114.2673,22.421],[114.2762,22.409],[114.2758,22.4186],[114.2899,22.4284],[114.2834,22.4329],[114.2812,22.4394],[114.2838,22.4435],[114.2774,22.4449],[114.2864,22.4538],[114.2921,22.4505],[114.2921,22.4584],[114.3032,22.4553],[114.302,22.4629],[114.3056,22.4676],[114.3215,22.4804],[114.3232,22.4781]],[[114.3598,22.4864],[114.3644,22.4844],[114.3635,22.4791],[114.367,22.4759],[114.3609,22.4651],[114.3581,22.4675],[114.3613,22.4739],[114.3578,22.4718],[114.3533,22.4807],[114.3597,22.4864]],[[114.4304,22.5531],[114.4311,22.5452],[114.4413,22.5414],[114.4395,22.5381],[114.4257,22.543],[114.4242,22.5481],[114.4303,22.5532]],[[114.3598,22.5047],[114.364,22.5037],[114.358,22.4958],[114.3551,22.5003],[114.3597,22.5047]]]},{"name":"Tsuen Wan","pop":320000,"centroid":[114.1002,22.3865],"polygons":[[[114.1383,22.4172],[114.1461,22.4168],[114.1473,22.4118],[114.1692,22.4129],[114.1652,22.4112],[114.1682,22.395],[114.1568,22.383],[114.1463,22.3781],[114.1429,22.3816],[114.1444,22.3845],[114.135,22.3815],[114.1375,22.3793],[114.1345,22.3698],[114.1234,22.3704],[114.1199,22.3641],[114.1117,22.3603],[114.1123,22.3649],[114.1056,22.372],[114.0921,22.3671],[114.0805,22.3692],[114.071,22.3635],[114.0603,22.3664],[114.0288,22.3554],[114.0286,22.3592],[114.0403,22.3682],[114.0305,22.3748],[114.0324,22.3786],[114.0361,22.3779],[114.0354,22.3806],[114.0463,22.3796],[114.0484,22.3863],[114.0648,22.3851],[114.0658,22.3917],[114.0741,22.3933],[114.0741,22.3962],[114.085,22.4017],[114.0922,22.3994],[114.1008,22.4073],[114.1097,22.4055],[114.1174,22.4117],[114.1234,22.4109],[114.1257,22.4161],[114.1383,22.4173]],[[114.0361,22.3138],[113.9943,22.314],[113.9972,22.3199],[114.0115,22.3254],[114.0198,22.3334],[114.0244,22.3323],[114.0212,22.3258],[114.0306,22.3363],[114.0445,22.3432],[114.0451,22.3472],[114.0499,22.3461],[114.0583,22.3356],[114.0548,22.3339],[114.0573,22.3294],[114.054,22.3236],[114.0563,22.3205],[114.0531,22.3198],[114.0554,22.3135],[114.0366,22.3138],[114.0341,22.3248],[114.0361,22.3139]],[[114.065,22.3557],[114.0617,22.3496],[114.0663,22.3456],[114.0592,22.3426],[114.0579,22.3481],[114.054,22.3486],[114.0573,22.351],[114.0563,22.3547],[114.0649,22.3557]]]},{"name":"Tuen Mun","pop":506000,"centroid":[113.9873,22.392],"polygons":[[[113.9375,22.4264],[113.9399,22.4195],[113.9502,22.4334],[113.9877,22.4296],[113.9965,22.4327],[113.9939,22.4257],[114.0068,22.4219],[114.0069,22.4168],[114.0069,22.4148],[114.0122,22.4147],[114.0122,22.4118],[114.0122,22.4046],[114.0421,22.4046],[114.0516,22.4046],[114.0516,22.4079],[114.0516,22.4086],[114.0598,22.4086],[114.0574,22.3978],[114.0658,22.3977],[114.0648,22.3851],[114.0483,22.3863],[114.0463,22.3796],[114.0324,22.3786],[114.0305,22.3748],[114.0403,22.3682],[114.0261,22.3551],[114.0092,22.3653],[114.0023,22.3613],[113.9963,22.366],[113.988,22.3647],[113.9948,22.37],[113.9937,22.3694],[113.9918,22.3723],[113.989,22.3669],[113.9875,22.3727],[113.9786,22.3799],[113.9771,22.3741],[113.9766,22.3816],[113.969,22.379],[113.9723,22.3938],[113.9668,22.3816],[113.9741,22.3708],[113.9563,22.3727],[113.9464,22.3649],[113.9474,22.3596],[113.9372,22.366],[113.9372,22.3592],[113.9151,22.3727],[113.921,22.3851],[113.9134,22.3959],[113.9161,22.4006],[113.9015,22.4059],[113.9143,22.421],[113.928,22.4228],[113.9216,22.4183],[113.9374,22.4264]],[[113.8845,22.3762],[113.8808,22.3704],[113.8824,22.3771],[113.8775,22.3816],[113.8848,22.38],[113.8845,22.3762]]]},{"name":"Wan Chai","pop":166000,"centroid":[114.1875,22.2687],"polygons":[[[114.2001,22.2739],[114.2025,22.2778],[114.2072,22.2705],[114.1982,22.2663],[114.1976,22.2578],[114.1896,22.2573],[114.1871,22.254],[114.1786,22.2569],[114.1761,22.2541],[114.1634,22.2588],[114.1672,22.2684],[114.1671,22.2832],[114.1859,22.2838],[114.1876,22.2797],[114.1918,22.2822],[114.2,22.2738]]]},{"name":"Wong Tai Sin","pop":406000,"centroid":[114.1978,22.3434],"polygons":[[[114.1794,22.3491],[114.1914,22.3496],[114.1909,22.3532],[114.1967,22.3524],[114.1989,22.3556],[114.2223,22.3584],[114.224,22.3345],[114.2142,22.3323],[114.2029,22.3353],[114.1916,22.3305],[114.1907,22.3334],[114.1872,22.3325],[114.1813,22.3468]]]},{"name":"Yau Tsim Mong","pop":310000,"centroid":[114.1633,22.3105],"polygons":[[[114.1736,22.3249],[114.1756,22.3137],[114.1869,22.2998],[114.1685,22.2929],[114.1646,22.2948],[114.1682,22.2958],[114.1648,22.2987],[114.1671,22.3008],[114.1543,22.2995],[114.1542,22.3048],[114.1572,22.3033],[114.16,22.307],[114.16,22.3155],[114.1549,22.3157],[114.155,22.321],[114.1521,22.3219],[114.155,22.3251],[114.1584,22.322],[114.1606,22.3262],[114.1742,22.3261]]]},{"name":"Yuen Long","pop":668000,"centroid":[114.044,22.4538],"polygons":[[[113.9383,22.427],[113.9455,22.4307],[113.9476,22.4394],[113.9557,22.4494],[113.9774,22.4576],[113.982,22.4685],[113.9934,22.4774],[113.9986,22.4891],[114.0141,22.4873],[114.0104,22.476],[114.0131,22.4728],[114.0203,22.4784],[114.0301,22.4781],[114.0334,22.4804],[114.031,22.4819],[114.0336,22.4926],[114.038,22.4972],[114.0341,22.4983],[114.0552,22.5047],[114.0633,22.5174],[114.0731,22.5198],[114.0776,22.53],[114.0845,22.5212],[114.0871,22.5198],[114.0871,22.5198],[114.0894,22.5232],[114.0917,22.5208],[114.0932,22.5103],[114.0897,22.5084],[114.0896,22.4965],[114.0932,22.492],[114.0889,22.466],[114.1148,22.4716],[114.1209,22.4661],[114.1277,22.466],[114.1119,22.4436],[114.1179,22.429],[114.126,22.42],[114.1234,22.4109],[114.1174,22.4117],[114.1068,22.4048],[114.1008,22.4073],[114.0933,22.3998],[114.0851,22.4017],[114.0668,22.3913],[114.0658,22.3977],[114.0574,22.3978],[114.0598,22.4086],[114.0516,22.4086],[114.0516,22.4079],[114.0516,22.4046],[114.0421,22.4046],[114.0122,22.4046],[114.0122,22.4147],[114.0122,22.4147],[114.0069,22.4148],[114.0069,22.4184],[114.0068,22.4219],[113.9939,22.4257],[113.9965,22.4327],[113.9877,22.4296],[113.9502,22.4334],[113.9399,22.4195],[113.9382,22.4269]]]}]</code></pre>
 
 
 

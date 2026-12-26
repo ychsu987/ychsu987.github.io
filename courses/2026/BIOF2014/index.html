@@ -40,7 +40,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-f9e6e4d29af3f5f6ee06eaf03ed5edd8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-fc539113232677d296c547e50173fa21.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -131,12 +131,16 @@ if (/print-pdf|view=print/i.test(window.location.search)) {
     </a>
     <ul class="dropdown-menu" aria-labelledby="nav-menu-teaching">    
         <li>
-    <a class="dropdown-item" href="../../../teaching/plague-sim.html">
- <span class="dropdown-text">Epidemic Simulator (Shinylive)</span></a>
+    <a class="dropdown-item" href="../../../teaching/plague-sim-v2.html">
+ <span class="dropdown-text">HK Bio-Command Simulator (Interactive)</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../../../teaching/plague-briefing.html">
  <span class="dropdown-text">Classroom Briefing (RevealJS)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../teaching/plague-sim.html">
+ <span class="dropdown-text">Legacy Simulator (Shinylive)</span></a>
   </li>  
     </ul>
   </li>
@@ -158,7 +162,7 @@ if (/print-pdf|view=print/i.test(window.location.search)) {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">BIOF2014 Statistical Modelling in Bioinformatics</h1>
-<p class="subtitle lead">Course index — slides and annotated notes</p>
+<p class="subtitle lead">Course index — slides, tutorials, and solutions</p>
 </div>
 
 
@@ -181,100 +185,156 @@ if (/print-pdf|view=print/i.test(window.location.search)) {
 </header>
 
 
-<p>Lecture materials for BIOF2014. Use <strong>Blank</strong> for student-facing slides and <strong>✍️ Annotated</strong> for in-class sketch versions.</p>
+<p>Lecture and tutorial materials for BIOF2014. Use <strong>Blank</strong> for student-facing slides/problem sets, <strong>✍️ Annotated</strong> for in-class sketch notes, and <strong>Full</strong> for complete solutions.</p>
+<section id="lectures" class="level2">
+<h2 class="anchored" data-anchor-id="lectures">Lectures</h2>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th>Topic</th>
 <th>Slides</th>
 <th>Annotated slides</th>
+<th>Solution slides</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>Housekeeping</td>
-<td><a href="../../../courses/2025/BIOF2014/0-Housekeeping.html">Blank</a></td>
+<td><a href="../../../courses/2026/BIOF2014/0-housekeeping.html">Blank</a></td>
 <td><a href="../../2025/BIOF2014/sketches/0-Housekeeping-sketch.pdf">✍️ Annotated PDF</a></td>
-</tr>
-<tr class="even">
-<td>Uniform Distribution</td>
-<td><a href="../../../courses/2025/BIOF2014/1-distribution.html">Blank</a></td>
-<td><a href="../../2025/BIOF2014/sketches/1-distribution-sketch.pdf">✍️ Annotated PDF</a></td>
-</tr>
-<tr class="odd">
-<td>Discrete Distribution Family (Binomial)</td>
-<td><a href="../../../courses/2025/BIOF2014/2-Discrete distribution family.html">Blank</a></td>
-<td><a href="../../2025/BIOF2014/sketches/2-Discrete distribution family-sketch.pdf">✍️ Annotated PDF</a></td>
-</tr>
-<tr class="even">
-<td>Multivariate statistics</td>
-<td><a href="../../../courses/2025/BIOF2014/3-multivariate.html">Blank</a></td>
-<td><a href="../../2025/BIOF2014/sketches/3-multivariate-sketch.pdf">✍️ Annotated PDF</a></td>
-</tr>
-<tr class="odd">
-<td>Discrete Distribution Family (Multivariate discrete)</td>
-<td><a href="../../../courses/2025/BIOF2014/4-Discrete distribution family-2.html">Blank</a></td>
-<td><a href="../../2025/BIOF2014/sketches/4-Discrete distribution family-2-sketch.pdf">✍️ Annotated PDF</a></td>
-</tr>
-<tr class="even">
-<td>Measuring in Intervals (Poisson and related)</td>
-<td><a href="../../../courses/2025/BIOF2014/5-Discrete distribution family-3.html">Blank</a></td>
-<td><a href="../../2025/BIOF2014/sketches/5-Discrete distribution family-3-sketch.pdf">✍️ Annotated PDF</a></td>
-</tr>
-<tr class="odd">
-<td>Continuous distribution family</td>
-<td><a href="../../../courses/2025/BIOF2014/6-Continuous distribution family.html">Blank</a></td>
-<td><a href="../../2025/BIOF2014/sketches/6-Continuous distribution family-sketch.pdf">✍️ Annotated PDF</a></td>
-</tr>
-<tr class="even">
-<td>Parametric Estimation (MLE and hypothesis testing)</td>
-<td><a href="../../../courses/2025/BIOF2014/7-Model fitting.html">Blank</a></td>
-<td><a href="../../2025/BIOF2014/sketches/7-Model fitting-sketch.pdf">✍️ Annotated PDF</a></td>
-</tr>
-<tr class="odd">
-<td>Parametric Estimation (EM algorithm)</td>
-<td><a href="../../../courses/2025/BIOF2014/8-EM.html">Blank</a></td>
-<td><a href="../../2025/BIOF2014/sketches/8-EM-sketch.pdf">✍️ Annotated PDF</a></td>
-</tr>
-<tr class="even">
-<td>Question sets — Uniform / empirical distribution</td>
-<td><a href="../../../courses/2025/BIOF2014/1-Question sets_presentation.html">Blank</a></td>
 <td>—</td>
 </tr>
+<tr class="even">
+<td>1 — Uniform Distribution</td>
+<td><a href="../../../courses/2026/BIOF2014/1-distribution.html">Blank</a></td>
+<td><a href="../../2025/BIOF2014/sketches/1-distribution-sketch.pdf">✍️ Annotated PDF</a></td>
+<td><a href="../../../courses/2026/BIOF2014/1-distribution-full.html">Full</a></td>
+</tr>
 <tr class="odd">
-<td>Question sets — Discrete Distribution Family</td>
-<td><a href="../../../courses/2025/BIOF2014/2-Question sets-binomial.html">Blank</a></td>
+<td>2 — Discrete Distribution Family (Binomial)</td>
+<td><a href="../../../courses/2026/BIOF2014/2-binomial.html">Blank</a></td>
+<td><a href="../../2025/BIOF2014/sketches/2-Discrete distribution family-sketch.pdf">✍️ Annotated PDF</a></td>
+<td><a href="../../../courses/2026/BIOF2014/2-binomial-full.html">Full</a></td>
+</tr>
+<tr class="even">
+<td>3 — Multivariate Statistics</td>
+<td><a href="../../../courses/2026/BIOF2014/3-multivariate.html">Blank</a></td>
+<td><a href="../../2025/BIOF2014/sketches/3-multivariate-sketch.pdf">✍️ Annotated PDF</a></td>
+<td><a href="../../../courses/2026/BIOF2014/3-multivariate-full.html">Full</a></td>
+</tr>
+<tr class="odd">
+<td>4 — Discrete Distribution Family (Multivariate Discrete)</td>
+<td><a href="../../../courses/2026/BIOF2014/4-multinomial.html">Blank</a></td>
+<td><a href="../../2025/BIOF2014/sketches/4-Discrete distribution family-2-sketch.pdf">✍️ Annotated PDF</a></td>
+<td><a href="../../../courses/2026/BIOF2014/4-multinomial-full.html">Full</a></td>
+</tr>
+<tr class="even">
+<td>5 — Measuring in Intervals (Poisson and Related)</td>
+<td><a href="../../../courses/2026/BIOF2014/5-poisson.html">Blank</a></td>
+<td><a href="../../2025/BIOF2014/sketches/5-Discrete distribution family-3-sketch.pdf">✍️ Annotated PDF</a></td>
+<td><a href="../../../courses/2026/BIOF2014/5-poisson-full.html">Full</a></td>
+</tr>
+<tr class="odd">
+<td>6 — Continuous Distribution Family</td>
+<td><a href="../../../courses/2026/BIOF2014/6-continuous.html">Blank</a></td>
+<td><a href="../../2025/BIOF2014/sketches/6-Continuous distribution family-sketch.pdf">✍️ Annotated PDF</a></td>
+<td><a href="../../../courses/2026/BIOF2014/6-continuous-full.html">Full</a></td>
+</tr>
+<tr class="even">
+<td>7 — Parametric Estimation (MLE and Hypothesis Testing)</td>
+<td><a href="../../../courses/2026/BIOF2014/7-model-fitting.html">Blank</a></td>
+<td><a href="../../2025/BIOF2014/sketches/7-Model fitting-sketch.pdf">✍️ Annotated PDF</a></td>
+<td><a href="../../../courses/2026/BIOF2014/7-model-fitting-full.html">Full</a></td>
+</tr>
+<tr class="odd">
+<td>8 — Generalized Linear Models (Logistic, Multinomial &amp; Ordinal)</td>
+<td><a href="../../../courses/2026/BIOF2014/8-glm.html">Blank</a></td>
+<td>—</td>
+<td><a href="../../../courses/2026/BIOF2014/8-glm-full.html">Full</a></td>
+</tr>
+<tr class="even">
+<td>9 — Parametric Estimation (EM Algorithm)</td>
+<td><a href="../../../courses/2026/BIOF2014/9-em.html">Blank</a></td>
+<td><a href="../../2025/BIOF2014/sketches/8-EM-sketch.pdf">✍️ Annotated PDF</a></td>
+<td><a href="../../../courses/2026/BIOF2014/9-em-full.html">Full</a></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="tutorials" class="level2">
+<h2 class="anchored" data-anchor-id="tutorials">Tutorials</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Tutorial</th>
+<th>Problem set (Blank)</th>
+<th>In-class slides</th>
+<th>Solutions</th>
+<th>Annotated slides</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 — Uniform &amp; Empirical Distributions (WebR)</td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-1.html">Open</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-1-slides.html">Slides</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-1-full.html">Full</a></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>2 — Discrete Distribution Family (Binomial)</td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-2.html">Open</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-2-slides.html">Slides</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-2-full.html">Full</a></td>
 <td><a href="../../2025/BIOF2014/sketches/2-Question sets-binomial-sketch.pdf">✍️ Annotated PDF</a></td>
 </tr>
-<tr class="even">
-<td>Question sets — Multivariate statistics</td>
-<td><a href="../../../courses/2025/BIOF2014/3-Question sets_presentation.html">Blank</a></td>
+<tr class="odd">
+<td>3 — Multivariate Statistics</td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-3.html">Open</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-3-slides.html">Slides</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-3-full.html">Full</a></td>
 <td>—</td>
 </tr>
-<tr class="odd">
-<td>Question sets — Multivariate discrete distributions</td>
-<td><a href="../../../courses/2025/BIOF2014/4-Question sets-multinomial.html">Blank</a></td>
+<tr class="even">
+<td>4 — Multivariate Discrete Distributions</td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-4.html">Open</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-4-slides.html">Slides</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-4-full.html">Full</a></td>
 <td><a href="../../2025/BIOF2014/sketches/4-Question sets-multinomial-sketch.pdf">✍️ Annotated PDF</a></td>
 </tr>
+<tr class="odd">
+<td>5 — Poisson and Related Distributions</td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-5.html">Open</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-5-slides.html">Slides</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-5-full.html">Full</a></td>
+<td>—</td>
+</tr>
 <tr class="even">
-<td>Question sets — Poisson</td>
-<td><a href="../../../courses/2025/BIOF2014/5-Question sets-poisson.html">Blank</a></td>
+<td>6 — Continuous Distribution Family</td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-6.html">Open</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-6-slides.html">Slides</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-6-full.html">Full</a></td>
 <td>—</td>
 </tr>
 <tr class="odd">
-<td>Question sets — Continuous</td>
-<td><a href="../../../courses/2025/BIOF2014/6-Question sets-continuous.html">Blank</a></td>
+<td>7 — Parametric Estimation and Model Fitting</td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-7.html">Open</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-7-slides.html">Slides</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-7-full.html">Full</a></td>
 <td>—</td>
 </tr>
 <tr class="even">
-<td>Question sets — Model fitting</td>
-<td><a href="../../../courses/2025/BIOF2014/7-Question sets-model.html">Blank</a></td>
+<td>9 — Expectation-Maximization Algorithm (WebR)</td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-9.html">Open</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-9-slides.html">Slides</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-9-full.html">Full</a></td>
 <td>—</td>
 </tr>
 </tbody>
 </table>
 
 
+</section>
 
 </main> <!-- /main -->
 <script>
