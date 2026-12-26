@@ -1,6 +1,6 @@
 ---
 title: "Hong Kong Disease Detectives: Spatial Spread & Surveillance"
-subtitle: "Three-Round Tiered Interactive Teaching Briefing (18-District Edition)"
+subtitle: "Three-Round Interactive Bio-Command Briefing (18-District SIRD Edition)"
 author: "Yu Cheng Hsu"
 format:
   revealjs:
@@ -11,62 +11,62 @@ format:
     footer: "Hong Kong 18-District Epidemic Transmission & Surveillance Project"
 ---
 
-## Welcome to the Hong Kong Public Health Command Center {.center}
+## Welcome to HK Bio-Command Center {.center}
 
 ::: {.callout-tip}
 ## Session Setup
-- **Interactive Dashboard**: [Open the HK 18-District Simulator](plague-sim.qmd){target="_blank"} *(Best viewed on a laptop or classroom projector)*
+- **Interactive Simulator**: [Open HK Bio-Command v2.3](plague-sim-v2.qmd){target="_blank"} *(Instant load — works on laptops, iPads & classroom projectors)*
 - **Pacing**: Three rounds, **16 minutes** per round
   1. **5 min** Micro-lecture
-  2. **8 min** Group hands-on investigation (Map + Local SIR Curve + Play/Pause)
-  3. **3 min** Reveal & debrief
+  2. **8 min** Group hands-on game mission (Interactive 18-District Map + Fog-of-War SIRD Curve)
+  3. **3 min** Debrief & Mission Report Card comparison
 :::
 
 ---
 
-# Round 1: How Does an Outbreak Spread Across Hong Kong? {background-color="#f8f9fa"}
+# Round 1: Pathogen Architect — How Outbreaks Spread {background-color="#f8f9fa"}
 
-**Learning Goal**: Understand S-I-R dynamics, $R_0$, and neighbor-district transmission
+**Learning Goal**: Understand S-I-R-D dynamics, $R_{\text{eff}}$, spatial spread, and the **Transmission vs. Lethality** trade-off
 
 ---
 
-## 5-Min Micro-Lecture: From One District to All 18 Districts
+## 5-Min Micro-Lecture: From S-I-R to S-I-R-D Across 18 Districts
 
-Suppose an outbreak starts with **200 cases in Kwun Tong**. Every district tracks three groups:
+Every district in Hong Kong tracks four compartments:
 
 1. **S — Susceptible**: Residents who have not been infected yet.
-2. **I — Infected**: Residents actively transmitting the virus locally and to **neighboring districts** (e.g., Wong Tai Sin, Kowloon City, Sai Kung, Eastern).
-3. **R — Recovered / Immune**: Residents who have recovered and no longer transmit.
+2. **I — Infected**: Active carriers transmitting locally and across **neighboring districts** (via MTR, tunnels, and commuters).
+3. **R — Recovered**: Residents who recovered with immunity.
+4. **D — Deceased**: Fatalities driven by the pathogen's **Case Fatality Rate (CFR)**.
 
 ::: {.callout-important}
-## Two Key Drivers
-- **Effective Reproduction Number ($R_{\text{eff}}$)**: If $R_{\text{eff}} \ge 1$, cases explode; if $R_{\text{eff}} < 1$, chains fade out.
-- **Neighbor Mobility**: Commuters crossing district borders and harbour tunnels carry the wave from the origin district to adjacent districts first!
+## The Epidemiological Trade-off
+- **Effective Reproduction Number ($R_{\text{eff}}$)**: If $R_{\text{eff}} \ge 1$, the outbreak grows; if $R_{\text{eff}} < 1$, chains fade out.
+- **Why Ultra-Lethal Viruses Often Burn Out**: Very high lethality incapacitates hosts quickly (shortening the infectious window) and triggers immediate hospital alarms!
 :::
 
 ---
 
-## 8-Min Group Activity: Scenario 1 "Transmission"
+## 8-Min Group Mission: Level 1 "Pathogen Architect"
 
-Open **[Scenario 1: Transmission](plague-sim.qmd)** and click **Play** on the Day slider:
+Open **[Level 1: Pathogen Architect](plague-sim-v2.qmd)**, name your pathogen, and click any district on the map to place **Patient Zero**:
 
-1. **Watch the Spatial Wave**: Starting from `Kwun Tong`, which districts light up red first? Switch `Inspect District` between `Kwun Tong`, `Sha Tin`, and `Tuen Mun` — how many days later does `Tuen Mun` peak?
-2. **Test Containment**:
-   - Set `Neighbor Mobility` to `0%` (full district lockdown). What happens to the other 17 districts?
-   - Restore mobility to `10%` and find the minimum `Mask-Wearing Rate (%)` that brings $R_{\text{eff}} < 1.0$.
-
----
-
-## 3-Min Debrief: Geography & Flattening the Curve
-
-- **Spatial Lag**: Outbreaks do not hit every district at once — neighboring districts experience the surge days before distant districts like Tuen Mun or North.
-- **Two Control Levers**: Lowering $\beta_{\text{eff}}$ (masks & contact reduction) shrinks the local peak, while reducing cross-district mobility buys precious preparation time for unaffected districts.
+1. **Phase 1 (Day 0 — 4 DNA Points)**: Allocate your starter 4 points across *Droplet Transmission*, *Asymptomatic Stealth*, *MTR Commuter Spread*, *Long Shedding*, or *Lethality*. Press **Play**!
+2. **Phase 2 Mutation (Day 10 — +6 DNA Points)**: The simulation auto-pauses on Day 10 and unlocks 6 more DNA points (10 total). Adapt your strategy mid-outbreak!
+3. **Record Your Shareable DNA Code**: Copy your team's 5-digit DNA code (e.g. `3-2-2-1-2`) from the final Mission Debrief Dashboard — you can challenge another team to defend against it in Round 3!
 
 ---
 
-# Round 2: Seeing the Invisible Virus on the Map {background-color="#f8f9fa"}
+## 3-Min Debrief: Geography, Stealth & Burnout
 
-**Learning Goal**: Understand the "Surveillance Iceberg" and spatial reporting blind spots
+- **Spatial Lag**: Outbreaks radiate from Patient Zero to neighboring districts first before reaching outer districts like Tuen Mun or North.
+- **Lethality Trade-off**: Did teams that maxed out *Lethality* on Day 0 infect fewer people than teams that spread silently first and mutated on Day 10?
+
+---
+
+# Round 2: Mystery Origin & The Surveillance Iceberg {background-color="#f8f9fa"}
+
+**Learning Goal**: Deduce an unknown outbreak origin and uncover the **Surveillance Iceberg** under reporting delays
 
 ---
 
@@ -75,83 +75,80 @@ Open **[Scenario 1: Transmission](plague-sim.qmd)** and click **Play** on the Da
 ::: {.columns}
 ::: {.column width="55%"}
 ### The Surveillance Iceberg
-The "confirmed cases" plotted on official maps are only the tip of the iceberg:
+Official confirmed case maps only show the tip of the iceberg:
 
-- **Visible**: Symptomatic residents who visit clinics and get tested.
-- **Hidden**: Asymptomatic carriers, mild cases staying home, and people waiting for lab results.
+- **Visible**: Symptomatic patients who visit clinics and get tested.
+- **Hidden**: Asymptomatic carriers, mild cases at home, and pending lab results.
 :::
 
 ::: {.column width="45%"}
 ### The Reporting Delay Lag
-Exposure → symptoms → clinic visit → lab test → official report often takes **3–7 days**.
+Exposure → symptoms → clinic → lab test → official report often takes **3–7 days**.
 
-A district that looks pale blue or "safe" on today's hospital map may already be a red hotspot in reality!
+A district that looks pale blue on today's hospital map may already be surging in reality!
 :::
 :::
 
 ---
 
-## 8-Min Group Activity: Scenario 2 "Blind Spots"
+## 8-Min Group Mission: Level 2 "Mystery Origin"
 
-Switch to **[Scenario 2: Blind Spots](plague-sim.qmd)**:
+Switch to **[Level 2: Mystery Origin](plague-sim-v2.qmd)** *(each run starts Patient Zero in a **random** HK district!)*:
 
-1. **Blind Prediction (Keep God's-Eye View OFF!)**:
-   - Set `Screening Rate` to `25%` and `Reporting Delay` to `6 days`.
-   - Pause on **Day 24** and inspect both the HK map (blue) and the `Kwun Tong` curve: how severe does the outbreak look?
-2. **Turn ON "God's-Eye View"**:
-   - Watch the HK map switch from hospital reports (blue) to **true hidden infections (red)**!
-   - How many districts that looked quiet were actually surging? How large is the orange blind-spot gap?
+1. **Investigate Under Fog of War**: Press **Play** until the simulation auto-pauses on **Day 24**.
+2. **Minimize & Investigate**: Click **`− Minimize`** on the floating Detective Panel so you can click individual districts on the blue hospital map and inspect which district peaked earliest and highest!
+3. **Submit Your Prediction**: Expand the panel, predict (1) **True City-wide Active Infections** and (2) **Patient Zero's Origin District**, then click **Reveal Ground Truth** to unlock **God's-Eye View** and check your Detective Accuracy score!
 
 ---
 
 ## 3-Min Debrief: Don't Drive Using Only the Rearview Mirror
 
-- **Hospital maps always lag behind reality**: Waiting for hospital numbers to turn dark red means responding days too late.
-- **Higher Screening vs. Shorter Delay**: Which lever shrinks the blind spot faster, and why can hospital data alone still miss asymptomatic spread?
+- **Backward Tracing**: Even with a 6-day lag and 25% detection, comparing local curves across neighboring districts lets epidemiologists trace the wave back to Patient Zero.
+- **Iceberg Multiplier**: How many times larger were the true hidden infections compared to the hospital numbers on Day 24?
 
 ---
 
-# Round 3: Who Sounds the Alarm First? {background-color="#f8f9fa"}
+# Round 3: Public Health Commander & Policy Hub {background-color="#f8f9fa"}
 
-**Learning Goal**: Combine early-warning indicators with transmission control under a fixed `$1.0M` budget
-
----
-
-## 5-Min Micro-Lecture: Clues Earlier Than Hospital Reports
-
-Public health detectives combine hospital confirmations with **early-warning indicators**:
-
-| Data Source | Lead Time vs. Hospital | Why It Helps |
-| :--- | :---: | :--- |
-| **School Absenteeism** | 2–4 days earlier | Students stay home as soon as fever or fatigue hits |
-| **OTC Fever Med Sales** | 2–4 days earlier | Residents buy pharmacy meds before visiting clinics |
-| **Wastewater Surveillance** | 3–5 days earlier | Detects viral shedding across districts regardless of testing |
+**Learning Goal**: Defend Hong Kong under **Fog of War** with a `$1,200K` budget, balancing surveillance, transmission, public compliance, and ICU survival
 
 ---
 
-## 8-Min Group Activity: Scenario 3 "Commander"
+## 5-Min Micro-Lecture: Command Decisions Under Uncertainty
 
-Switch to **[Scenario 3: Commander](plague-sim.qmd)** and press **Play**:
+In a real outbreak, commanders **do not see true infections** until the crisis is over — they only see **delayed hospital confirmations**, **deaths (`D`)**, and **early-warning signals**:
 
-> **Breaking Intel**: During **Days 14–18**, a **City-wide Festival** will boost social contact rates by **1.8×** across Hong Kong unless cancelled!
-
-**Your team has a strict `$1.0M` budget. Choose your policy mix:**
-- **Wastewater + Absence Early Warning (`$300K`)**: Spot district surges 3 days earlier
-- **Free Rapid Test Kits (`$400K`)**: Raise detection & speed up isolation (-15% transmission)
-- **Cancel Festival & Mask Mandate (`$500K`)**: Block the Days 14–18 surge, cut mobility & enforce masking
-
-*Warning: Spending over `$1.0M` exceeds the budget cap and disables all policies!*
+| Policy Category | Key Tools in the Policy Hub | Strategic Trade-off |
+| :--- | :--- | :--- |
+| **🔬 Surveillance** | Wastewater EWS (`$250K`), Free Rapid Tests (`$350K`) | Sharpen blind-spot data & get zero-lag alerts |
+| **😷 Community** | KOL Mask Campaign (`$200K`), WFH/Schools (`$300K`), Cancel Festival (`$300K`) | Cut transmission vs. Public Compliance backlash |
+| **🚧 Spatial** | District Lockdown (`$150K` ea.), MTR/Tunnel Cut (`$250K`) | Slow geographic spread locally or city-wide |
+| **🏥 Medical Surge** | Extra ICU Beds (`$300K`), Antivirals (`$250K`) | Expand ICU cap (`250K → 400K`) & slash mortality |
 
 ---
 
-## 3-Min Debrief & Awards
+## 8-Min Group Mission: Level 3 "Public Health Commander"
+
+Switch to **[Level 3: Public Health Commander](plague-sim-v2.qmd)**:
+
+> **Live Command Rules**:
+> - **Fog of War**: True infections remain hidden until Day 59! Only confirmed cases, deaths (`D`), and EWS alerts are visible.
+> - **Days 14–18 City Festival**: Boosts contact rates **1.8×** unless cancelled — plus watch out for **live random events** (Typhoon No. 8 & Kai Tak Mega-Concert)!
+> - **Budget Cap (`$1,200K`)**: Open the **Policy Hub** anytime to combine policies, or click any hotspot on the map for a 1-click **District Lockdown (`$150K`)**.
+
+**Bonus Classmate PvP Challenge**: Select **`⚔️ Classmate Virus (DNA Code)`** in the Scenario dropdown and enter another team's Round 1 DNA code to defend Hong Kong against *their* pathogen!
+
+---
+
+## 3-Min Debrief & Class Awards
 
 ### Team Sharing
-1. Which policy combination did your team pick (`$700K`, `$800K`, or `$900K`)?
-2. Did you invest in **seeing the surge earlier** (Early Warning) or **blocking spread directly** (Cancel Festival & Masks)? How did the 18-district map change when you clicked **Play**?
+1. Which policy mix did your team choose within `$1,200K`? Did you invest in **sharper vision** (EWS / Rapid Tests), **blocking spread**, or **saving lives** (ICU Beds / Antivirals)?
+2. When the Fog of War lifted on Day 59, were you surprised by the true infection curve?
 
 ::: {.callout-note}
-## Class Awards
-- **Top Public Health Commander**: Lowest city-wide cumulative attack rate within the `$1.0M` budget
-- **Top Spatial Detective**: Best explanation of how neighbor mobility, reporting delays, and early warning shape the 18-district outbreak wave
+## Class Awards (Check Your Final Debrief Dashboard!)
+- **🏆 Guardian of Hong Kong (Grade S)**: Kept hospitals below ICU capacity with the lowest true attack rate & deaths within `$1,200K`
+- **🔍 Master Epidemiologist**: Highest Detective Accuracy in Round 2's Mystery Origin challenge
+- **🦠 Pandemic Mastermind**: Created the hardest-to-stop Round 1 DNA Code in Classmate PvP!
 :::

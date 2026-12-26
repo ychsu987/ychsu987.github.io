@@ -17,3 +17,6 @@ Thumbs.db
 
 # Large raw datasets (exceed GitHub 100 MB limit)
 /assets/data/BBMS7402/
+
+# Private course assignments, hidden test sets & solutions (never publish)
+/_assignments/

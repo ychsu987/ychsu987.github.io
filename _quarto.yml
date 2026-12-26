@@ -25,10 +25,12 @@ website:
           href: programming.qmd
       - text: Teaching
         menu:
-        - text: Epidemic Simulator (Shinylive)
-          href: teaching/plague-sim.qmd
+        - text: HK Bio-Command Simulator (Interactive)
+          href: teaching/plague-sim-v2.qmd
         - text: Classroom Briefing (RevealJS)
           href: teaching/plague-briefing.qmd
+        - text: Legacy Simulator (Shinylive)
+          href: teaching/plague-sim.qmd
    
 include-in-header:
   - assets/html/header-chalkboard.html

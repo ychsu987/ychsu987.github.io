@@ -1,0 +1,2417 @@
+---
+title: "HK Bio-Command: 18-District Epidemic Simulator (v2.2)"
+subtitle: "SIRD Pathogen Architect, Mystery Origin Detective & Cure-Mode Policy Hub"
+page-layout: full
+format:
+  html:
+    toc: false
+---
+
+```{=html}
+<style>
+  .page-columns {
+    grid-template-columns: [screen-start] 0.6rem [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start] 1fr [body-content-end body-end body-end-outset page-end-inset page-end screen-end-inset] 0.6rem [screen-end] !important;
+  }
+  main.content {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding-top: 0.4rem !important;
+  }
+  #title-block-header {
+    display: none;
+  }
+
+  :root {
+    --bg-dark: #070b14;
+    --panel-bg: #111827;
+    --panel-border: #1f2937;
+    --text-main: #f3f4f6;
+    --text-muted: #9ca3af;
+    --accent-red: #ef4444;
+    --accent-blue: #3b82f6;
+    --accent-purple: #a855f7;
+    --accent-amber: #f59e0b;
+    --accent-green: #10b981;
+  }
+
+  #bio-app {
+    background: var(--bg-dark);
+    color: var(--text-main);
+    border-radius: 12px;
+    border: 1px solid var(--panel-border);
+    padding: 12px 14px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Header & Tabs */
+  .bio-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  .bio-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .bio-brand h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #fff;
+    border: none;
+  }
+  .bio-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    text-transform: uppercase;
+  }
+  .bio-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .bio-tab {
+    background: #1f2937;
+    color: #d1d5db;
+    border: 1px solid #374151;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .bio-tab:hover {
+    background: #374151;
+    color: #fff;
+  }
+  .bio-tab.active {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    border-color: #60a5fa;
+    box-shadow: 0 0 12px rgba(37, 99, 235, 0.4);
+  }
+  .bio-tab.active.virus-mode {
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+    border-color: #f87171;
+    box-shadow: 0 0 12px rgba(220, 38, 38, 0.4);
+  }
+
+  /* News Ticker */
+  .news-ticker {
+    margin: 8px 0 10px 0;
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-left: 4px solid var(--accent-amber);
+    border-radius: 6px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.84rem;
+  }
+  .news-tag {
+    background: var(--accent-amber);
+    color: #111827;
+    font-weight: 800;
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .news-text {
+    color: #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Main Layout */
+  .bio-grid {
+    display: grid;
+    grid-template-columns: 335px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .bio-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .bio-sidebar {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .side-section {
+    border-bottom: 1px solid #1f2937;
+    padding-bottom: 10px;
+  }
+  .side-section:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .side-title {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Controls */
+  .play-bar {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 0.9fr;
+    gap: 6px;
+  }
+  .btn-cmd {
+    background: #1f2937;
+    color: #f3f4f6;
+    border: 1px solid #374151;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .btn-cmd:hover:not(:disabled) {
+    background: #374151;
+    border-color: #6b7280;
+  }
+  .btn-cmd:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-cmd.primary {
+    background: #2563eb;
+    border-color: #3b82f6;
+  }
+  .btn-cmd.primary:hover:not(:disabled) {
+    background: #1d4ed8;
+  }
+  .btn-cmd.danger {
+    background: #dc2626;
+    border-color: #ef4444;
+  }
+  .btn-cmd.amber {
+    background: #d97706;
+    border-color: #f59e0b;
+    color: #fff;
+  }
+  .btn-cmd.emerald {
+    background: #059669;
+    border-color: #10b981;
+    color: #fff;
+  }
+  .btn-cmd.emerald:hover:not(:disabled) {
+    background: #047857;
+  }
+
+  .dna-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 7px;
+    padding: 5px 9px;
+    margin-bottom: 5px;
+  }
+  .dna-row.lethal {
+    border-color: rgba(192, 132, 252, 0.35);
+    background: rgba(88, 28, 135, 0.15);
+  }
+  .dna-info {
+    display: flex;
+    flex-direction: column;
+  }
+  .dna-name {
+    font-size: 0.81rem;
+    font-weight: 600;
+    color: #f1f5f9;
+  }
+  .dna-desc {
+    font-size: 0.7rem;
+    color: #94a3b8;
+  }
+  .dna-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dna-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .dna-btn:hover:not(:disabled) {
+    background: #dc2626;
+    border-color: #f87171;
+  }
+  .dna-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.84rem;
+    font-weight: 700;
+    min-width: 18px;
+    text-align: center;
+    color: #fca5a5;
+  }
+
+  /* Policy Hub Modal & Cards */
+  .pol-cat-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 600px) {
+    .pol-cat-tabs { grid-template-columns: repeat(2, 1fr); }
+  }
+  .pol-cat-btn {
+    background: #1f2937;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 7px 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .pol-cat-btn.active {
+    background: #2563eb;
+    border-color: #60a5fa;
+    color: #fff;
+  }
+  .policy-card {
+    background: #0b1120;
+    border: 1px solid #1e293b;
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .policy-card:hover {
+    border-color: #64748b;
+  }
+  .policy-card.active {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.13);
+  }
+  .policy-cost {
+    font-family: ui-monospace, monospace;
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #1e293b;
+    color: #fbbf24;
+    flex-shrink: 0;
+  }
+  .policy-card.active .policy-cost {
+    background: #065f46;
+    color: #a7f3d0;
+  }
+  .active-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #a7f3d0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 6px;
+    margin: 2px 4px 2px 0;
+  }
+
+  /* Gauges */
+  .gauge-wrap {
+    margin-bottom: 7px;
+  }
+  .gauge-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.77rem;
+    margin-bottom: 3px;
+  }
+  .gauge-bar {
+    height: 8px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .gauge-fill {
+    height: 100%;
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  /* Main Visuals */
+  .bio-main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 900px) {
+    .kpi-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .kpi-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .kpi-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .kpi-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1.12rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .viz-grid {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 1180px) {
+    .viz-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .viz-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 10px;
+    position: relative;
+  }
+  .viz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #e5e7eb;
+  }
+  .viz-sub {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  /* Map SVG */
+  #hk-map-svg {
+    width: 100%;
+    height: auto;
+    max-height: 430px;
+    background: #091326;
+    border-radius: 8px;
+    border: 1px solid #1e293b;
+    display: block;
+  }
+  .dist-poly {
+    stroke: #475569;
+    stroke-width: 1;
+    cursor: pointer;
+    transition: fill 0.2s ease, stroke 0.15s ease;
+  }
+  .dist-poly:hover {
+    stroke: #f8fafc;
+    stroke-width: 2;
+  }
+  .dist-poly.selected {
+    stroke: #38bdf8;
+    stroke-width: 2.6;
+  }
+  .dist-poly.quarantined {
+    stroke: #10b981;
+    stroke-width: 2.6;
+    stroke-dasharray: 4 2;
+  }
+  .dist-label {
+    font-size: 8.5px;
+    font-weight: 700;
+    fill: #e2e8f0;
+    pointer-events: none;
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: #091326;
+    stroke-width: 2.5px;
+  }
+  @keyframes pulseRing {
+    0% { r: 4; opacity: 0.95; stroke-width: 2.5; }
+    100% { r: 22; opacity: 0; stroke-width: 0.5; }
+  }
+  .pulse-circle {
+    fill: none;
+    stroke: #ef4444;
+    pointer-events: none;
+    animation: pulseRing 1.4s ease-out infinite;
+  }
+  .pulse-circle.ews-ring {
+    stroke: #c084fc;
+  }
+
+  #map-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    color: #f8fafc;
+    display: none;
+    z-index: 25;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  }
+
+  /* Chart SVG */
+  #sir-chart-svg {
+    width: 100%;
+    height: auto;
+    max-height: 430px;
+    background: #091326;
+    border-radius: 8px;
+    border: 1px solid #1e293b;
+    display: block;
+  }
+
+  /* Non-blocking Floating Detective Dock (Level 2) */
+  #l2-dock {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    width: 390px;
+    max-width: calc(100% - 28px);
+    background: rgba(17, 24, 39, 0.97);
+    border: 1.5px solid #f59e0b;
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+    z-index: 40;
+    display: none;
+    overflow: hidden;
+  }
+  #l2-dock.open {
+    display: block;
+  }
+  .dock-header {
+    background: rgba(245, 158, 11, 0.16);
+    border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .dock-title {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #fde68a;
+  }
+  .dock-body {
+    padding: 12px 14px;
+  }
+  #l2-dock.minimized .dock-body {
+    display: none;
+  }
+  .reveal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 8px 0;
+  }
+  .reveal-box {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .reveal-box.highlight {
+    border-color: rgba(239, 68, 68, 0.5);
+    background: rgba(239, 68, 68, 0.08);
+  }
+  .reveal-lbl {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    color: #94a3b8;
+  }
+  .reveal-num {
+    font-family: ui-monospace, monospace;
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+
+  /* Modals */
+  .bio-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(3, 7, 18, 0.82);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .bio-modal-backdrop.open {
+    display: flex;
+  }
+  .bio-modal {
+    background: #111827;
+    border: 1px solid #374151;
+    border-radius: 14px;
+    max-width: 520px;
+    width: 100%;
+    padding: 18px 22px;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.7);
+  }
+  .bio-modal.dashboard-modal {
+    max-width: 650px;
+  }
+  .bio-modal h3 {
+    margin: 0 0 8px 0;
+    font-size: 1.12rem;
+    color: #fff;
+    border: none;
+  }
+  .bio-modal p {
+    font-size: 0.87rem;
+    color: #d1d5db;
+    margin-bottom: 12px;
+  }
+  .dash-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #1f2937;
+  }
+  .grade-badge {
+    font-size: 2.5rem;
+    font-weight: 900;
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    flex-shrink: 0;
+    box-shadow: 0 0 20px rgba(255,255,255,0.15);
+  }
+  .dash-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .dash-kpi {
+    background: #0b1120;
+    border: 1px solid #1f2937;
+    border-left: 4px solid #3b82f6;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .dash-kpi-lbl {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #9ca3af;
+  }
+  .dash-kpi-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1.55rem;
+    font-weight: 800;
+    margin-top: 2px;
+    line-height: 1.2;
+  }
+  .dash-kpi-sub {
+    font-size: 0.73rem;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+  .dash-insight {
+    background: rgba(59, 130, 246, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.84rem;
+    color: #dbeafe;
+    margin-bottom: 14px;
+  }
+  .badge-pill {
+    display: inline-block;
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #f8fafc;
+    font-size: 0.77rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin: 3px 5px 3px 0;
+  }
+
+  /* Inputs */
+  .dark-input, .dark-select {
+    width: 100%;
+    background: #0f172a;
+    color: #f3f4f6;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 0.82rem;
+  }
+  input[type="range"].dark-range {
+    width: 100%;
+    accent-color: #3b82f6;
+  }
+</style>
+
+<div id="bio-app">
+  <!-- Header -->
+  <div class="bio-header">
+    <div class="bio-brand">
+      <span class="bio-badge">SIRD Bio-Command v2.3</span>
+      <h2>Hong Kong 18-District Epidemic Simulator</h2>
+    </div>
+    <div class="bio-tabs">
+      <button class="bio-tab active virus-mode" data-level="1">Level 1: Pathogen Architect</button>
+      <button class="bio-tab" data-level="2">Level 2: Mystery Origin</button>
+      <button class="bio-tab" data-level="3">Level 3: Public Health Commander</button>
+      <button class="bio-tab" id="btn-audio" title="Toggle Sound Effects" style="padding:6px 10px;">🔊 SFX</button>
+    </div>
+  </div>
+
+  <!-- Breaking News Ticker -->
+  <div class="news-ticker">
+    <span class="news-tag">HK News</span>
+    <span class="news-text" id="news-text">Welcome to HK Bio-Command. Allocate your Phase 1 DNA points (4 pts) and press Play.</span>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="bio-grid">
+    <!-- Left Sidebar -->
+    <div class="bio-sidebar">
+      <!-- Playback Controls + Duration Selector -->
+      <div class="side-section">
+        <div class="side-title">
+          <span>Clock: Day <strong id="lbl-day" style="color:#fff;">0</strong> / <span id="lbl-max-day">59</span></span>
+          <div style="display:flex; gap:4px; align-items:center;">
+            <button class="btn-cmd" id="btn-speed" style="padding:2px 7px; font-size:0.72rem;" title="Toggle Playback Speed">1×</button>
+            <select class="dark-select" id="sel-duration" style="width:auto; padding:2px 6px; font-size:0.74rem;">
+              <option value="60" selected>60d (Standard)</option>
+              <option value="90">90d (Extended)</option>
+              <option value="120">120d (Full Wave)</option>
+            </select>
+          </div>
+        </div>
+        <div class="play-bar">
+          <button class="btn-cmd primary" id="btn-play">▶ Play</button>
+          <button class="btn-cmd" id="btn-step1">+1 Day</button>
+          <button class="btn-cmd" id="btn-step5">+5 Days</button>
+          <button class="btn-cmd" id="btn-reset">↺ Reset</button>
+        </div>
+      </div>
+
+      <!-- Inspect District -->
+      <div class="side-section">
+        <div class="side-title">Target / Inspect District (or Click Map)</div>
+        <select class="dark-select" id="sel-district"></select>
+      </div>
+
+      <!-- Level 1 Controls: Pathogen Architect -->
+      <div id="ctrl-level-1" class="level-ctrl">
+        <div class="side-section">
+          <div class="side-title">Pathogen Identity &amp; Origin</div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:6px;">
+            <div>
+              <label style="font-size:0.71rem;color:#9ca3af;">Pathogen Name</label>
+              <input type="text" class="dark-input" id="l1-name" value="HK-26" maxlength="16">
+            </div>
+            <div>
+              <label style="font-size:0.71rem;color:#9ca3af;">Patient Zero</label>
+              <select class="dark-select" id="l1-origin"></select>
+            </div>
+          </div>
+          <div style="font-size:0.73rem; color:#fca5a5;">Click any district on the map at Day 0 to set Patient Zero.</div>
+        </div>
+
+        <div class="side-section">
+          <div class="side-title" style="margin-bottom:4px;">
+            <span>DNA Evolution</span>
+            <span id="dna-phase-badge" style="color:#f87171; font-weight:800;">0 / 4 Left (Day 10: +6)</span>
+          </div>
+
+          <div class="dna-row">
+            <div class="dna-info">
+              <span class="dna-name">Droplet Transmission</span>
+              <span class="dna-desc">+Contact rate (β), +Visibility</span>
+            </div>
+            <div class="dna-ctrl">
+              <button class="dna-btn" data-trait="droplet" data-d="-1">-</button>
+              <span class="dna-val" id="val-droplet">2</span>
+              <button class="dna-btn" data-trait="droplet" data-d="1">+</button>
+            </div>
+          </div>
+
+          <div class="dna-row">
+            <div class="dna-info">
+              <span class="dna-name">Asymptomatic Stealth</span>
+              <span class="dna-desc">Lowers hospital detection rate</span>
+            </div>
+            <div class="dna-ctrl">
+              <button class="dna-btn" data-trait="stealth" data-d="-1">-</button>
+              <span class="dna-val" id="val-stealth">0</span>
+              <button class="dna-btn" data-trait="stealth" data-d="1">+</button>
+            </div>
+          </div>
+
+          <div class="dna-row">
+            <div class="dna-info">
+              <span class="dna-name">MTR Commuter Spread</span>
+              <span class="dna-desc">Boosts cross-district mobility</span>
+            </div>
+            <div class="dna-ctrl">
+              <button class="dna-btn" data-trait="mtr" data-d="-1">-</button>
+              <span class="dna-val" id="val-mtr">1</span>
+              <button class="dna-btn" data-trait="mtr" data-d="1">+</button>
+            </div>
+          </div>
+
+          <div class="dna-row">
+            <div class="dna-info">
+              <span class="dna-name">Long Shedding Window</span>
+              <span class="dna-desc">Extends infectious period (days)</span>
+            </div>
+            <div class="dna-ctrl">
+              <button class="dna-btn" data-trait="shedding" data-d="-1">-</button>
+              <span class="dna-val" id="val-shedding">1</span>
+              <button class="dna-btn" data-trait="shedding" data-d="1">+</button>
+            </div>
+          </div>
+
+          <div class="dna-row lethal">
+            <div class="dna-info">
+              <span class="dna-name" style="color:#e9d5ff;">☠️ Lethality / Severity</span>
+              <span class="dna-desc">+Deaths (D), shorter spread &amp; higher alert</span>
+            </div>
+            <div class="dna-ctrl">
+              <button class="dna-btn" data-trait="lethality" data-d="-1">-</button>
+              <span class="dna-val" id="val-lethality" style="color:#d8b4fe;">0</span>
+              <button class="dna-btn" data-trait="lethality" data-d="1">+</button>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#0b1120; border:1px dashed #475569; border-radius:6px; padding:5px 8px; margin-top:7px; font-size:0.74rem;">
+            <span style="color:#94a3b8;">Shareable DNA Code: <strong id="l1-dna-code" style="color:#fbbf24; font-family:ui-monospace,monospace;">2-0-1-1-0</strong></span>
+            <button class="btn-cmd" id="btn-copy-dna" style="padding:2px 7px; font-size:0.7rem;">📋 Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level 2 Controls: Randomized Origin Detective -->
+      <div id="ctrl-level-2" class="level-ctrl" style="display:none;">
+        <div class="side-section">
+          <div class="side-title">Hospital Surveillance Parameters</div>
+          <label style="font-size:0.78rem;">Screening Rate: <strong id="lbl-l2-detect">25%</strong></label>
+          <input type="range" class="dark-range" id="l2-detect" min="5" max="100" step="5" value="25">
+          <label style="font-size:0.78rem; margin-top:6px; display:block;">Reporting Delay: <strong id="lbl-l2-delay">6 days</strong></label>
+          <input type="range" class="dark-range" id="l2-delay" min="0" max="14" step="1" value="6">
+        </div>
+        <div class="side-section">
+          <div class="side-title">Mystery Origin Investigation</div>
+          <p style="font-size:0.76rem; color:#94a3b8; margin-bottom:8px;">
+            Patient Zero started in a <strong>random HK district</strong>! Watch the blue hospital wave up to <strong>Day 24</strong>, click districts to compare curves, and deduce where it started!
+          </p>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <button class="btn-cmd amber" id="btn-l2-guess">🕵️ Open Detective Panel</button>
+            <button class="btn-cmd" id="btn-l2-reroll">🎲 New Random Outbreak</button>
+          </div>
+          <div id="l2-god-status" style="margin-top:8px; font-size:0.76rem; color:#fbbf24;">🔒 Origin &amp; God's-Eye View Locked</div>
+        </div>
+      </div>
+
+      <!-- Level 3 Controls: Public Health Commander + Policy Hub -->
+      <div id="ctrl-level-3" class="level-ctrl" style="display:none;">
+        <div class="side-section">
+          <div class="side-title">Outbreak Scenario / PvP Virus</div>
+          <select class="dark-select" id="l3-scenario" style="margin-bottom:6px;">
+            <option value="standard" selected>Standard: Kwun Tong Surge</option>
+            <option value="hard">Hard: Stealth Variant (Low Det)</option>
+            <option value="chaos">Chaos: Random Origin + Lethal</option>
+            <option value="custom">⚔️ Classmate Virus (DNA Code)</option>
+          </select>
+          <div id="l3-custom-wrap" style="display:none; gap:5px; align-items:center;">
+            <input type="text" class="dark-input" id="l3-dna-input" placeholder="e.g. 3-2-2-1-2" value="3-2-2-1-2" style="font-family:ui-monospace,monospace;">
+            <button class="btn-cmd danger" id="btn-apply-dna" style="flex-shrink:0;">Load</button>
+          </div>
+        </div>
+
+        <div class="side-section">
+          <div class="side-title">City Vitals (Fog-of-War Active)</div>
+          <div class="gauge-wrap">
+            <div class="gauge-head">
+              <span id="g-hosp-lbl">🏥 ER / ICU Strain (Cap: 250K)</span>
+              <strong id="g-hosp-txt">Low</strong>
+            </div>
+            <div class="gauge-bar"><div class="gauge-fill" id="g-hosp-bar" style="width:0%; background:#3b82f6;"></div></div>
+          </div>
+          <div class="gauge-wrap">
+            <div class="gauge-head">
+              <span>😠 Public Compliance</span>
+              <strong id="g-comp-txt">100%</strong>
+            </div>
+            <div class="gauge-bar"><div class="gauge-fill" id="g-comp-bar" style="width:100%; background:#10b981;"></div></div>
+          </div>
+          <div class="gauge-wrap" style="margin-bottom:0;">
+            <div class="gauge-head">
+              <span>💰 Budget Used ($1,200K Cap)</span>
+              <strong id="g-bud-txt">$0K / $1,200K</strong>
+            </div>
+            <div class="gauge-bar"><div class="gauge-fill" id="g-bud-bar" style="width:0%; background:#f59e0b;"></div></div>
+          </div>
+        </div>
+
+        <div class="side-section">
+          <div class="side-title">
+            <span>Operations &amp; Policies</span>
+            <span id="l3-surv-badge" style="color:#60a5fa; font-size:0.7rem;">25% Det · 6d Lag</span>
+          </div>
+          <button class="btn-cmd emerald" id="btn-open-policy-hub" style="width:100%; padding:8px; font-size:0.86rem; margin-bottom:7px;">
+            📋 Open Policy Hub (9 Policies)
+          </button>
+          <button class="btn-cmd" id="btn-quick-target" style="width:100%; font-size:0.76rem; margin-bottom:8px;">
+            🚧 District Lockdown (Click Map First)
+          </button>
+          <div style="font-size:0.72rem; color:#94a3b8; margin-bottom:4px;">Active Policies:</div>
+          <div id="l3-active-chips" style="min-height:24px; font-size:0.75rem; color:#64748b;">None active yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Main Panel -->
+    <div class="bio-main">
+      <!-- 5-KPI Strip -->
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpi1-lbl">Effective R_eff</div>
+          <div class="kpi-val" id="kpi1-val" style="color:#f87171;">0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpi2-lbl">True Active Infected</div>
+          <div class="kpi-val" id="kpi2-val" style="color:#60a5fa;">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpi3-lbl">Districts Reached</div>
+          <div class="kpi-val" id="kpi3-val" style="color:#fbbf24;">1 / 18</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpi4-lbl">City Attack Rate</div>
+          <div class="kpi-val" id="kpi4-val" style="color:#34d399;">0.0%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpi5-lbl">Total Deceased (D)</div>
+          <div class="kpi-val" id="kpi5-val" style="color:#f472b6;">0</div>
+        </div>
+      </div>
+
+      <!-- Map & Chart -->
+      <div class="viz-grid">
+        <div class="viz-card">
+          <div class="viz-header">
+            <span id="map-title">HK 18 Districts — Active Prevalence</span>
+            <span class="viz-sub" id="map-legend-txt">Click any district to inspect</span>
+          </div>
+          <svg id="hk-map-svg" viewBox="0 0 660 460"></svg>
+          <div id="map-legend-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:7px; padding:5px 8px; background:#0b1120; border:1px solid #1e293b; border-radius:6px; font-size:0.72rem; color:#94a3b8;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span>0%</span>
+              <span id="legend-grad" style="display:inline-block; width:90px; height:8px; border-radius:4px; background:linear-gradient(90deg, rgb(28,52,48), rgb(248,22,28));"></span>
+              <span>5.5%+ Active</span>
+            </div>
+            <div style="display:flex; gap:9px; flex-wrap:wrap;">
+              <span>☣️ Origin</span>
+              <span style="color:#34d399;">┄ Lockdown</span>
+              <span style="color:#c084fc;">◎ EWS Surge</span>
+            </div>
+          </div>
+          <div id="map-tooltip"></div>
+        </div>
+
+        <div class="viz-card">
+          <div class="viz-header">
+            <span id="chart-title">SIRD Curve (Fog-of-War: Up to Today)</span>
+            <span class="viz-sub" id="chart-sub">No future spoilers</span>
+          </div>
+          <svg id="sir-chart-svg" viewBox="0 0 560 400"></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Floating Detective Dock (Level 2: Mystery Origin + Ground Truth Reveal) -->
+  <div id="l2-dock">
+    <div class="dock-header" id="l2-dock-header">
+      <span class="dock-title" id="l2-dock-title">🕵️ Detective Investigation (Day 24)</span>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-cmd" id="btn-l2-min" style="padding:2px 8px; font-size:0.74rem;">− Minimize</button>
+        <button class="btn-cmd" id="btn-l2-close" style="padding:2px 7px; font-size:0.74rem;">✕</button>
+      </div>
+    </div>
+    <div class="dock-body">
+      <!-- Prediction Form -->
+      <div id="l2-form-view">
+        <p style="font-size:0.78rem; color:#cbd5e1; margin:0 0 10px 0;">
+          Click <strong>Minimize</strong> to inspect districts on the map &amp; curve! Where did the outbreak start, and how big is the hidden iceberg?
+        </p>
+        <div style="margin-bottom:9px;">
+          <label style="font-size:0.78rem; font-weight:600; color:#f8fafc;">1. True City-wide Active Infections:</label>
+          <select class="dark-select" id="guess-total" style="margin-top:4px;">
+            <option value="0">Under 50,000</option>
+            <option value="1">50,000 – 200,000</option>
+            <option value="2">200,000 – 600,000</option>
+            <option value="3">Over 600,000</option>
+          </select>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-size:0.78rem; font-weight:600; color:#f8fafc;">2. Outbreak Origin (Patient Zero District):</label>
+          <select class="dark-select" id="guess-origin" style="margin-top:4px;"></select>
+        </div>
+        <button class="btn-cmd amber" id="btn-l2-submit" style="width:100%;">🔓 Reveal Ground Truth &amp; Origin</button>
+      </div>
+
+      <!-- Truth Reveal Comparison View -->
+      <div id="l2-reveal-view" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:0.8rem; font-weight:700; color:#fca5a5;">GROUND TRUTH REVEALED</span>
+          <span id="l2-rev-score" style="font-family:ui-monospace,monospace; font-weight:800; font-size:0.9rem; color:#34d399;">Score: 100%</span>
+        </div>
+        <div class="reveal-grid">
+          <div class="reveal-box highlight">
+            <div class="reveal-lbl">True Active (vs Hospital)</div>
+            <div class="reveal-num" id="l2-rev-true" style="color:#f87171;">0</div>
+            <div style="font-size:0.7rem; color:#fca5a5;" id="l2-rev-mult">Hospital: 0 (0.0× gap)</div>
+          </div>
+          <div class="reveal-box highlight">
+            <div class="reveal-lbl">☣️ Actual Origin</div>
+            <div class="reveal-num" id="l2-rev-origin" style="font-size:0.95rem; color:#fbbf24;">—</div>
+            <div style="font-size:0.7rem; color:#cbd5e1;" id="l2-rev-origin-verdict">—</div>
+          </div>
+        </div>
+        <div class="reveal-box" style="margin-bottom:10px;">
+          <div class="reveal-lbl">Your Cases Guess &amp; Top 3 Hidden Hotspots</div>
+          <div id="l2-rev-gcase-verdict" style="font-size:0.74rem; color:#93c5fd; margin:3px 0;"></div>
+          <div id="l2-rev-top3" style="font-size:0.76rem; color:#f1f5f9; line-height:1.45;"></div>
+        </div>
+        <button class="btn-cmd primary" id="btn-l2-continue" style="width:100%;">Continue Simulation with God's-Eye View</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Level 3 Policy Hub (Cure-Mode 4-Tab Drawer) -->
+  <div class="bio-modal-backdrop" id="modal-policies">
+    <div class="bio-modal dashboard-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #1f2937; padding-bottom:10px;">
+        <div>
+          <h3 style="margin:0;">📋 Public Health Policy Hub</h3>
+          <div style="font-size:0.77rem; color:#94a3b8;">Balance budget ($1,200K cap), public compliance, surveillance accuracy &amp; ICU survival</div>
+        </div>
+        <button class="btn-cmd" id="btn-close-policy-hub">✕ Done</button>
+      </div>
+
+      <div style="display:flex; gap:14px; background:#0b1120; border:1px solid #1e293b; border-radius:8px; padding:8px 12px; margin-bottom:12px; font-size:0.82rem; flex-wrap:wrap; justify-content:space-between;">
+        <span>💰 Budget: <strong id="hub-bud-txt" style="color:#fbbf24;">$0K / $1,200K</strong></span>
+        <span>😠 Compliance: <strong id="hub-comp-txt" style="color:#34d399;">100%</strong></span>
+        <span>🏥 ICU Cap: <strong id="hub-icu-txt" style="color:#60a5fa;">250K</strong></span>
+        <span>🔍 Detection: <strong id="hub-det-txt" style="color:#a78bfa;">25% (6d lag)</strong></span>
+      </div>
+
+      <div class="pol-cat-tabs">
+        <button class="pol-cat-btn active" data-cat="surv">🔬 Surveillance</button>
+        <button class="pol-cat-btn" data-cat="comm">😷 Community</button>
+        <button class="pol-cat-btn" data-cat="spatial">🚇 Spatial</button>
+        <button class="pol-cat-btn" data-cat="med">🏥 Medical Surge</button>
+      </div>
+
+      <div id="policy-hub-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Events (Day 10 Mutation / Level 3 Typhoon & Concert) -->
+  <div class="bio-modal-backdrop" id="modal-event">
+    <div class="bio-modal">
+      <h3 id="ev-title">⚡ Breaking Situation</h3>
+      <p id="ev-desc"></p>
+      <div style="display:flex; gap:8px; justify-content:flex-end;" id="ev-actions"></div>
+    </div>
+  </div>
+
+  <!-- Modal: End-of-Run Mission Debrief Dashboard -->
+  <div class="bio-modal-backdrop" id="modal-report">
+    <div class="bio-modal dashboard-modal">
+      <div class="dash-top">
+        <div id="rep-grade" class="grade-badge" style="background:#10b981;color:#052e16;">S</div>
+        <div style="flex:1;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h3 id="rep-title" style="margin:0;">Mission Complete</h3>
+            <span id="rep-dur-pill" class="badge-pill" style="margin:0; border-color:#3b82f6; color:#93c5fd;">60 Days (Standard)</span>
+          </div>
+          <div id="rep-subtitle" style="font-size:0.82rem; color:#9ca3af; margin-top:3px;">Final Outbreak Debrief Dashboard</div>
+        </div>
+      </div>
+
+      <div class="dash-kpi-grid" id="rep-kpi-grid"></div>
+      <div class="dash-insight" id="rep-insight"></div>
+      <div id="rep-badges" style="margin-bottom:14px;"></div>
+
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <button class="btn-cmd amber" id="btn-rep-pvp" style="display:none;">⚔️ Defend vs. This Virus in Level 3</button>
+        <button class="btn-cmd" id="btn-rep-close">Inspect Final Map</button>
+        <button class="btn-cmd primary" id="btn-rep-retry">Play Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // ============================================================================
+  // 1. Hong Kong 18-District Geometry & Adjacency
+  // ============================================================================
+  const HK_DISTRICTS = [{"name":"Central and Western","pop":235000,"centroid":[114.141,22.2765],"polygons":[[[114.1456,22.2905],[114.1624,22.2869],[114.1682,22.2797],[114.1634,22.2588],[114.1552,22.2593],[114.1469,22.2522],[114.1364,22.2721],[114.1293,22.2757],[114.1218,22.2724],[114.1164,22.2747],[114.1189,22.2813],[114.1348,22.2878],[114.1318,22.2895],[114.1424,22.2906]]]},{"name":"Eastern","pop":529000,"centroid":[114.2164,22.2722],"polygons":[[[114.2474,22.2534],[114.2124,22.2604],[114.2077,22.2573],[114.1977,22.2579],[114.1982,22.2663],[114.2031,22.2675],[114.2072,22.2705],[114.2053,22.2739],[114.2046,22.2752],[114.2022,22.2777],[114.1978,22.2732],[114.1918,22.2822],[114.1876,22.2797],[114.1818,22.2844],[114.1832,22.2823],[114.1899,22.2851],[114.1875,22.288],[114.2033,22.2951],[114.2222,22.2882],[114.2263,22.283],[114.2346,22.2844],[114.2444,22.2726],[114.2418,22.2698],[114.2432,22.2682],[114.2451,22.2736],[114.2475,22.2679],[114.2575,22.2615],[114.2545,22.2491],[114.2499,22.2465]]]},{"name":"Islands","pop":185000,"centroid":[113.9414,22.2519],"polygons":[[[113.9943,22.314],[114.0361,22.3138],[114.037,22.3114],[114.0187,22.3108],[114.0156,22.3061],[114.0148,22.3031],[114.0208,22.3012],[114.0157,22.3003],[114.0162,22.2966],[114.0246,22.2991],[114.0279,22.2917],[114.0249,22.2913],[114.0276,22.2917],[114.0243,22.2948],[114.0241,22.2915],[114.0191,22.2925],[114.024,22.2787],[114.0217,22.2762],[114.0236,22.2658],[114.0142,22.2653],[114.0026,22.2726],[113.995,22.2656],[114.002,22.2658],[114.0014,22.2623],[114.0065,22.2608],[114.0123,22.2526],[114.0011,22.2486],[113.9935,22.2395],[113.999,22.2408],[114.005,22.2333],[114.0107,22.2355],[114.0115,22.2324],[114.0205,22.2301],[114.0106,22.2198],[114.005,22.2183],[114.0043,22.2149],[113.9973,22.2181],[113.987,22.2122],[113.9805,22.2172],[113.9842,22.2229],[113.9777,22.2284],[113.9824,22.2387],[113.973,22.2405],[113.9582,22.2316],[113.9518,22.2341],[113.9328,22.2251],[113.9239,22.2262],[113.9188,22.2213],[113.9197,22.2183],[113.9169,22.2189],[113.928,22.2184],[113.9312,22.2151],[113.9306,22.2099],[113.9232,22.2071],[113.9159,22.2115],[113.9125,22.2063],[113.9087,22.2074],[113.8987,22.2145],[113.8982,22.2221],[113.8943,22.22],[113.8925,22.2232],[113.8898,22.2197],[113.8831,22.2195],[113.8781,22.2144],[113.8795,22.2108],[113.8714,22.2095],[113.8676,22.2026],[113.8642,22.2019],[113.8641,22.2052],[113.8573,22.2034],[113.8532,22.2009],[113.8541,22.197],[113.8451,22.1957],[113.8492,22.2042],[113.842,22.2082],[113.8441,22.2154],[113.8399,22.2188],[113.8392,22.2276],[113.8417,22.234],[113.8462,22.2352],[113.8486,22.2293],[113.8532,22.2325],[113.8511,22.2426],[113.8621,22.2469],[113.8605,22.2522],[113.8644,22.2551],[113.8696,22.2532],[113.8627,22.2579],[113.8714,22.2687],[113.8834,22.2727],[113.8887,22.2656],[113.8857,22.2759],[113.8941,22.2822],[113.8969,22.2918],[113.9015,22.288],[113.904,22.2937],[113.9097,22.2898],[113.9145,22.2927],[113.9218,22.2914],[113.9278,22.28],[113.9339,22.2792],[113.933,22.2828],[113.9373,22.2854],[113.9341,22.2863],[113.9403,22.2945],[113.967,22.2997],[113.9705,22.2971],[113.9772,22.2993],[113.9792,22.2935],[113.9797,22.3018],[113.9678,22.2996],[113.9928,22.3127]],[[113.9357,22.3208],[113.9457,22.3233],[113.9434,22.3142],[113.9503,22.3227],[113.9596,22.3207],[113.9626,22.3231],[113.9589,22.3104],[113.9473,22.3134],[113.9397,22.3097],[113.9403,22.3035],[113.9367,22.3013],[113.9384,22.2947],[113.934,22.2905],[113.916,22.2953],[113.8943,22.2944],[113.8982,22.3023],[113.8932,22.3109],[113.9334,22.3238],[113.9356,22.321]],[[114.1182,22.2411],[114.1231,22.2372],[114.1206,22.2295],[114.126,22.2261],[114.1272,22.2198],[114.1305,22.2178],[114.1338,22.2217],[114.1369,22.2187],[114.1347,22.2131],[114.1269,22.2095],[114.13,22.2011],[114.131,22.2064],[114.1357,22.2085],[114.1449,22.2078],[114.1504,22.212],[114.1603,22.2086],[114.1575,22.204],[114.1513,22.2062],[114.1469,22.2001],[114.1397,22.1978],[114.1493,22.1812],[114.1359,22.1916],[114.1373,22.1777],[114.1325,22.1833],[114.1256,22.1782],[114.1139,22.1838],[114.1207,22.1912],[114.1204,22.2172],[114.1135,22.22],[114.1132,22.2143],[114.1049,22.2163],[114.108,22.2116],[114.104,22.2112],[114.1008,22.2187],[114.1113,22.2251],[114.1058,22.2341],[114.1181,22.2411]],[[114.2663,22.1809],[114.2716,22.176],[114.2745,22.1627],[114.2648,22.1647],[114.2552,22.1552],[114.2584,22.1597],[114.2522,22.1615],[114.2544,22.1646],[114.2501,22.1664],[114.2556,22.1748],[114.2661,22.1809]],[[114.0344,22.2233],[114.0323,22.2181],[114.0359,22.2171],[114.0292,22.2119],[114.0413,22.2056],[114.0363,22.2001],[114.0302,22.2028],[114.0216,22.1957],[114.0172,22.201],[114.0211,22.2003],[114.0287,22.2077],[114.0221,22.2132],[114.0269,22.2216],[114.0341,22.2233]],[[114.0335,22.2586],[114.0452,22.2566],[114.044,22.2504],[114.0473,22.2461],[114.0448,22.2412],[114.0385,22.2437],[114.0389,22.2491],[114.0351,22.2493],[114.0326,22.2544],[114.0266,22.2558],[114.0333,22.2587]],[[114.0398,22.3137],[114.0554,22.3135],[114.0554,22.3108],[114.0462,22.3057],[114.0388,22.3059],[114.0334,22.3089],[114.0396,22.3137]],[[113.9117,22.17],[113.9175,22.1679],[113.9131,22.1662],[113.9157,22.1597],[113.9033,22.1562],[113.8996,22.1589],[113.9022,22.1633],[113.909,22.1637],[113.9115,22.1701]],[[114.254,22.19],[114.2561,22.1825],[114.2506,22.1792],[114.2457,22.1815],[114.2445,22.1785],[114.2438,22.1881],[114.2539,22.19]],[[113.9878,22.2018],[113.9922,22.199],[113.9912,22.1949],[113.9949,22.1942],[113.9902,22.1883],[113.9824,22.1938],[113.9878,22.2018]],[[114.0439,22.292],[114.0459,22.2909],[114.0398,22.2861],[114.046,22.2868],[114.0475,22.2839],[114.041,22.2798],[114.0352,22.2892],[114.0438,22.292]],[[113.907,22.1878],[113.921,22.1796],[113.9173,22.1806],[113.9163,22.1774],[113.9114,22.1819],[113.9057,22.1789],[113.9067,22.188]],[[113.8602,22.2613],[113.8638,22.2552],[113.8529,22.2523],[113.8521,22.2566],[113.8602,22.2613]],[[114.0549,22.2648],[114.0537,22.2589],[114.0471,22.2583],[114.0472,22.2618],[114.0548,22.2649]],[[114.2873,22.1901],[114.2897,22.1879],[114.2879,22.1806],[114.2827,22.1854],[114.2873,22.1901]],[[114.0788,22.2868],[114.0798,22.2825],[114.0746,22.2821],[114.0788,22.2868]]]},{"name":"Kowloon City","pop":410000,"centroid":[114.1924,22.3245],"polygons":[[[114.177,22.349],[114.1845,22.3431],[114.1872,22.3325],[114.1942,22.3304],[114.2046,22.335],[114.202,22.3227],[114.2109,22.316],[114.2061,22.3148],[114.2153,22.308],[114.216,22.3033],[114.1961,22.3207],[114.192,22.3144],[114.1932,22.3027],[114.1853,22.2991],[114.1726,22.3201],[114.1768,22.3329],[114.1728,22.348],[114.177,22.3491]],[[114.2005,22.3215],[114.2073,22.3164],[114.2008,22.3221]]]},{"name":"Kwai Tsing","pop":495000,"centroid":[114.1321,22.3532],"polygons":[[[114.1442,22.3826],[114.1443,22.3783],[114.149,22.3803],[114.1499,22.3779],[114.145,22.3743],[114.1461,22.364],[114.1413,22.3556],[114.1489,22.3406],[114.1317,22.3393],[114.1421,22.3307],[114.1295,22.3175],[114.1216,22.3223],[114.1354,22.3276],[114.1345,22.3303],[114.1267,22.3283],[114.1243,22.3355],[114.1297,22.337],[114.1288,22.3397],[114.1283,22.3395],[114.1234,22.3381],[114.1199,22.3486],[114.1155,22.3473],[114.1136,22.3525],[114.1165,22.3547],[114.1117,22.3603],[114.1199,22.3641],[114.1234,22.3704],[114.1345,22.3698],[114.1375,22.3793],[114.135,22.3815],[114.1443,22.3827]],[[114.1042,22.3634],[114.1089,22.3604],[114.1177,22.3309],[114.1084,22.3255],[114.1039,22.3283],[114.0939,22.325],[114.0892,22.3308],[114.0915,22.3418],[114.0843,22.3444],[114.079,22.3584],[114.089,22.3628],[114.1041,22.3635]]]},{"name":"Kwun Tong","pop":673000,"centroid":[114.2296,22.3089],"polygons":[[[114.2437,22.2862],[114.2367,22.288],[114.2386,22.2915],[114.2327,22.2953],[114.2354,22.2986],[114.2292,22.2986],[114.224,22.3067],[114.2188,22.3067],[114.2205,22.3081],[114.2143,22.3147],[114.2135,22.3155],[114.211,22.3131],[114.202,22.3226],[114.2046,22.335],[114.2143,22.3323],[114.2285,22.3344],[114.234,22.3222],[114.2392,22.3194],[114.2429,22.3215],[114.2416,22.3165],[114.2456,22.3136],[114.2394,22.3075],[114.2455,22.297],[114.2411,22.2921],[114.2436,22.2862]]]},{"name":"North","pop":309000,"centroid":[114.2162,22.5208],"polygons":[[[114.3358,22.51],[114.3018,22.4893],[114.2809,22.4977],[114.2516,22.4931],[114.2416,22.5047],[114.2237,22.4869],[114.1833,22.4956],[114.1749,22.4907],[114.172,22.4841],[114.164,22.4861],[114.1641,22.4898],[114.1514,22.4882],[114.1529,22.4801],[114.1349,22.468],[114.1224,22.4656],[114.1148,22.4716],[114.0892,22.4659],[114.0932,22.492],[114.0896,22.4965],[114.0897,22.5084],[114.0932,22.5103],[114.0917,22.5208],[114.0894,22.5232],[114.0871,22.5198],[114.0845,22.5212],[114.0776,22.53],[114.0919,22.5376],[114.0974,22.5346],[114.105,22.5372],[114.1126,22.5297],[114.1305,22.5422],[114.1482,22.5417],[114.1519,22.5548],[114.1567,22.5551],[114.1614,22.5619],[114.1638,22.5591],[114.1771,22.5598],[114.181,22.5541],[114.2007,22.5574],[114.2183,22.5557],[114.2269,22.5481],[114.2277,22.5413],[114.2196,22.5448],[114.2147,22.5361],[114.2094,22.5355],[114.2093,22.5242],[114.2164,22.5273],[114.2157,22.5239],[114.2192,22.5252],[114.2216,22.5305],[114.2281,22.5299],[114.2292,22.5338],[114.2334,22.5318],[114.2422,22.5482],[114.2439,22.5457],[114.2473,22.5493],[114.2493,22.5446],[114.2532,22.5478],[114.2533,22.5445],[114.256,22.5515],[114.2608,22.5483],[114.2559,22.5445],[114.259,22.5441],[114.2563,22.5386],[114.2622,22.5406],[114.2612,22.5341],[114.2677,22.5353],[114.2615,22.5257],[114.2736,22.5252],[114.2744,22.5296],[114.2815,22.5287],[114.2774,22.5236],[114.2794,22.5217],[114.2864,22.5249],[114.2805,22.5211],[114.2784,22.5133],[114.2725,22.5174],[114.2714,22.5128],[114.2752,22.5115],[114.2718,22.5076],[114.284,22.5113],[114.2823,22.5088],[114.2877,22.5092],[114.2859,22.5055],[114.2912,22.5038],[114.2897,22.508],[114.2932,22.5084],[114.2929,22.5038],[114.2969,22.5047],[114.2968,22.501],[114.3005,22.5022],[114.3046,22.4975],[114.307,22.5012],[114.3357,22.5101]],[[114.2934,22.5449],[114.3053,22.5364],[114.3042,22.532],[114.2994,22.5325],[114.3022,22.5348],[114.299,22.5373],[114.2858,22.5336],[114.2875,22.5385],[114.2947,22.5389],[114.2863,22.547],[114.2902,22.5482],[114.2901,22.5454],[114.2914,22.5483],[114.2886,22.5535],[114.3171,22.5501],[114.3027,22.5447],[114.2954,22.5485],[114.2934,22.545]],[[114.3139,22.5146],[114.3189,22.5191],[114.3216,22.5166],[114.3104,22.508],[114.3057,22.5099],[114.299,22.5043],[114.2944,22.5133],[114.3057,22.511],[114.3038,22.5137],[114.3059,22.5122],[114.3102,22.519],[114.3092,22.5263],[114.3175,22.5206],[114.3135,22.5142]],[[114.32,22.5271],[114.3189,22.5231],[114.308,22.529],[114.3079,22.5334],[114.3099,22.5353],[114.3154,22.5285],[114.3198,22.5378],[114.32,22.5274]]]},{"name":"Sai Kung","pop":489000,"centroid":[114.3061,22.3557],"polygons":[[[114.2211,22.3532],[114.227,22.3707],[114.2374,22.3732],[114.2457,22.3813],[114.2469,22.387],[114.2544,22.3867],[114.2524,22.3936],[114.2581,22.3985],[114.2723,22.3979],[114.2767,22.4028],[114.2818,22.4014],[114.2885,22.4151],[114.3062,22.4167],[114.308,22.4277],[114.3182,22.426],[114.3234,22.4228],[114.3248,22.4174],[114.3314,22.4147],[114.3387,22.4187],[114.3526,22.4057],[114.3646,22.415],[114.3678,22.4236],[114.3639,22.442],[114.3676,22.443],[114.3677,22.4431],[114.3714,22.4368],[114.3822,22.4362],[114.3918,22.4408],[114.397,22.4344],[114.4011,22.4362],[114.3953,22.4296],[114.4056,22.4126],[114.3992,22.4119],[114.393,22.4203],[114.386,22.4206],[114.3792,22.4144],[114.3791,22.4092],[114.3735,22.4135],[114.3752,22.4031],[114.3697,22.4002],[114.3726,22.3965],[114.3696,22.3935],[114.3765,22.3982],[114.3845,22.3892],[114.3908,22.3877],[114.3916,22.3772],[114.3865,22.3769],[114.3915,22.3676],[114.387,22.3659],[114.3825,22.3759],[114.3759,22.3736],[114.3807,22.3638],[114.3743,22.3595],[114.3778,22.3576],[114.374,22.3533],[114.3649,22.3547],[114.3676,22.3495],[114.3596,22.3513],[114.3615,22.3412],[114.359,22.3363],[114.3549,22.3363],[114.3516,22.3552],[114.3432,22.347],[114.3381,22.3542],[114.342,22.3541],[114.341,22.3567],[114.3318,22.362],[114.3332,22.3679],[114.3376,22.3683],[114.3342,22.3703],[114.3355,22.3785],[114.326,22.3789],[114.3234,22.3842],[114.3181,22.3822],[114.3203,22.3886],[114.3172,22.3913],[114.3214,22.3938],[114.3103,22.3926],[114.3081,22.3883],[114.3106,22.3855],[114.3048,22.384],[114.2994,22.392],[114.3025,22.3855],[114.2988,22.3841],[114.2967,22.3907],[114.2931,22.3881],[114.2864,22.3961],[114.281,22.3927],[114.2788,22.3948],[114.2775,22.384],[114.2699,22.378],[114.2746,22.3776],[114.2719,22.3679],[114.2788,22.3591],[114.2753,22.3508],[114.2713,22.356],[114.2726,22.36],[114.265,22.3562],[114.2701,22.3655],[114.2642,22.3723],[114.257,22.3612],[114.2591,22.358],[114.2532,22.3591],[114.2529,22.3566],[114.2573,22.3572],[114.2505,22.3545],[114.2521,22.3521],[114.2554,22.3553],[114.2557,22.3527],[114.2597,22.3536],[114.2557,22.3558],[114.2604,22.3568],[114.2647,22.3501],[114.2683,22.351],[114.2654,22.3418],[114.2696,22.3378],[114.2723,22.3224],[114.2784,22.3192],[114.2897,22.321],[114.2924,22.304],[114.3033,22.3105],[114.3119,22.2998],[114.3101,22.2928],[114.302,22.2873],[114.2917,22.2913],[114.2879,22.288],[114.2905,22.2853],[114.2884,22.2804],[114.2964,22.2788],[114.293,22.2735],[114.2996,22.2802],[114.3032,22.2794],[114.3004,22.2757],[114.3044,22.2696],[114.3003,22.2694],[114.3071,22.2677],[114.3052,22.2645],[114.3005,22.2666],[114.2995,22.2604],[114.2891,22.2706],[114.2826,22.2716],[114.2774,22.2627],[114.2738,22.2626],[114.268,22.2717],[114.2693,22.2749],[114.2646,22.2755],[114.2711,22.2911],[114.2711,22.2918],[114.2667,22.2918],[114.2641,22.2976],[114.2669,22.3057],[114.2649,22.309],[114.2632,22.3014],[114.2564,22.3002],[114.2533,22.3039],[114.2547,22.2972],[114.242,22.2863],[114.2411,22.2921],[114.2455,22.297],[114.2394,22.3075],[114.2456,22.3136],[114.2416,22.3165],[114.2429,22.3215],[114.2392,22.3194],[114.234,22.3221],[114.2286,22.3343],[114.224,22.3345],[114.2211,22.3531]],[[114.3178,22.3758],[114.3189,22.3598],[114.3278,22.3561],[114.323,22.3421],[114.314,22.3465],[114.3106,22.3435],[114.3034,22.3521],[114.307,22.3577],[114.3054,22.3608],[114.3085,22.36],[114.3056,22.3678],[114.302,22.3678],[114.3055,22.3721],[114.3006,22.3802],[114.3057,22.3798],[114.3042,22.3739],[114.3065,22.3729],[114.3098,22.3792],[114.3067,22.3808],[114.3134,22.3801],[114.308,22.3706],[114.3152,22.3783],[114.3178,22.3762]],[[114.2895,22.2406],[114.288,22.2375],[114.2878,22.2417],[114.2804,22.2451],[114.2806,22.2501],[114.2962,22.2586],[114.2983,22.2478],[114.2958,22.2416],[114.2894,22.2408]],[[114.3277,22.3274],[114.32,22.3266],[114.3171,22.3405],[114.3263,22.3403],[114.3308,22.3327],[114.3278,22.3274]],[[114.2976,22.3551],[114.2951,22.3537],[114.2963,22.3568],[114.2871,22.367],[114.2938,22.3757],[114.2976,22.3556]],[[114.3685,22.3141],[114.371,22.3108],[114.3666,22.3068],[114.3611,22.3198],[114.3664,22.321],[114.3684,22.3143]],[[114.3489,22.3236],[114.3577,22.326],[114.3481,22.3126],[114.3462,22.3178],[114.3489,22.3236]],[[114.366,22.3302],[114.3606,22.33],[114.3611,22.3387],[114.3677,22.3387],[114.3662,22.3303]],[[114.2945,22.3252],[114.2937,22.3318],[114.3023,22.325],[114.2993,22.322],[114.2945,22.3249]],[[114.3221,22.3764],[114.3292,22.3738],[114.3284,22.3654],[114.3257,22.3735],[114.3228,22.3706],[114.3204,22.3728],[114.322,22.3764]],[[114.3461,22.2674],[114.3513,22.2701],[114.3477,22.2628],[114.3462,22.2672]],[[114.3522,22.2583],[114.3527,22.254],[114.3494,22.2531],[114.3479,22.2579],[114.3513,22.2571],[114.3512,22.2605],[114.3522,22.2584]],[[114.3719,22.3317],[114.3781,22.3279],[114.3721,22.328],[114.3701,22.3337],[114.3718,22.3318]]]},{"name":"Sha Tin","pop":704000,"centroid":[114.2037,22.3946],"polygons":[[[114.2124,22.4277],[114.2151,22.4239],[114.2137,22.4109],[114.2182,22.406],[114.2273,22.4268],[114.2385,22.431],[114.2381,22.4368],[114.2478,22.4361],[114.2439,22.4329],[114.2493,22.4258],[114.2485,22.4142],[114.2544,22.4013],[114.2522,22.3954],[114.2544,22.3867],[114.2469,22.387],[114.2457,22.3813],[114.2374,22.3732],[114.227,22.3707],[114.2247,22.3586],[114.1989,22.3556],[114.1967,22.3524],[114.1909,22.3532],[114.1914,22.3496],[114.1663,22.3455],[114.1637,22.3486],[114.1583,22.3455],[114.1513,22.3472],[114.1468,22.3442],[114.1413,22.3556],[114.1461,22.364],[114.145,22.3743],[114.168,22.3946],[114.1652,22.4113],[114.1734,22.4128],[114.1734,22.4157],[114.1851,22.4156],[114.1852,22.4183],[114.1955,22.4185],[114.1987,22.4186],[114.2005,22.4243],[114.2035,22.4224],[114.2047,22.4261],[114.2123,22.4277]]]},{"name":"Sham Shui Po","pop":431000,"centroid":[114.1483,22.3291],"polygons":[[[114.1638,22.3486],[114.174,22.3443],[114.1768,22.3335],[114.1745,22.3267],[114.1606,22.3262],[114.1577,22.3218],[114.1446,22.3289],[114.1406,22.3266],[114.1437,22.3249],[114.1412,22.3233],[114.1475,22.3214],[114.1424,22.3152],[114.1385,22.318],[114.1352,22.3145],[114.1382,22.3151],[114.1375,22.3188],[114.1336,22.3182],[114.1341,22.3136],[114.1304,22.3213],[114.1421,22.3311],[114.1317,22.3393],[114.147,22.34],[114.1468,22.3441],[114.1513,22.3472],[114.1583,22.3455],[114.1638,22.3486]]]},{"name":"Southern","pop":263000,"centroid":[114.2004,22.2358],"polygons":[[[114.1178,22.2738],[114.1293,22.2757],[114.134,22.2733],[114.1364,22.2721],[114.1468,22.2522],[114.1552,22.2593],[114.1871,22.254],[114.1897,22.2573],[114.2077,22.2573],[114.2121,22.2604],[114.2474,22.2534],[114.2499,22.2465],[114.247,22.2436],[114.2565,22.2284],[114.2503,22.2275],[114.2551,22.2196],[114.2544,22.2115],[114.2613,22.2078],[114.2423,22.2083],[114.2419,22.218],[114.2376,22.2184],[114.2357,22.2225],[114.2351,22.2404],[114.2261,22.2413],[114.2242,22.247],[114.2216,22.2448],[114.2244,22.2385],[114.2288,22.2374],[114.2296,22.2304],[114.223,22.2328],[114.2141,22.2213],[114.2221,22.2156],[114.2182,22.209],[114.2241,22.1979],[114.2139,22.1941],[114.2111,22.2002],[114.2136,22.2163],[114.2103,22.2185],[114.2054,22.2124],[114.1973,22.2105],[114.2021,22.218],[114.1938,22.2241],[114.1978,22.2256],[114.1983,22.2345],[114.1886,22.2372],[114.1873,22.2448],[114.1795,22.2447],[114.1712,22.2299],[114.1627,22.2379],[114.1656,22.2397],[114.1644,22.2452],[114.1601,22.246],[114.1694,22.2483],[114.1441,22.2481],[114.1448,22.2457],[114.1363,22.2488],[114.1177,22.2738]],[[114.1594,22.245],[114.1624,22.2288],[114.1442,22.2437],[114.1594,22.2451]],[[114.1856,22.2358],[114.1896,22.2344],[114.1839,22.232],[114.1819,22.2347],[114.1856,22.2357]]]},{"name":"Tai Po","pop":316000,"centroid":[114.2137,22.461],"polygons":[[[114.336,22.51],[114.3185,22.4917],[114.306,22.4866],[114.3093,22.4859],[114.3073,22.4833],[114.2797,22.4704],[114.2677,22.4691],[114.2673,22.4658],[114.2749,22.4685],[114.2468,22.4498],[114.2477,22.4551],[114.2317,22.4684],[114.2316,22.4721],[114.2181,22.4678],[114.2143,22.4735],[114.2091,22.4669],[114.2089,22.459],[114.2218,22.45],[114.2324,22.4587],[114.2344,22.4571],[114.2297,22.4509],[114.216,22.4471],[114.2097,22.4496],[114.2134,22.4567],[114.2092,22.4567],[114.2115,22.4533],[114.2031,22.4598],[114.1931,22.4507],[114.1827,22.4525],[114.1771,22.4494],[114.1785,22.4449],[114.1882,22.4396],[114.1876,22.4364],[114.1909,22.4376],[114.1889,22.4395],[114.1946,22.4397],[114.2108,22.4288],[114.2035,22.4224],[114.2005,22.4243],[114.1987,22.4186],[114.1581,22.4118],[114.1473,22.4118],[114.1461,22.4168],[114.1255,22.4158],[114.126,22.42],[114.1125,22.441],[114.1281,22.467],[114.1349,22.468],[114.1529,22.4801],[114.1515,22.4882],[114.1641,22.4898],[114.164,22.4861],[114.172,22.4841],[114.1776,22.4933],[114.1861,22.4956],[114.2237,22.4869],[114.2416,22.5047],[114.2516,22.4931],[114.2809,22.4977],[114.3017,22.4893],[114.3358,22.51]],[[114.3234,22.4777],[114.3251,22.4711],[114.3313,22.473],[114.327,22.4607],[114.3372,22.463],[114.3376,22.4743],[114.3414,22.4788],[114.3472,22.4637],[114.3444,22.4606],[114.3378,22.4626],[114.338,22.4486],[114.3416,22.4444],[114.339,22.4404],[114.3328,22.4399],[114.3376,22.4337],[114.3332,22.4283],[114.3416,22.4284],[114.3381,22.4315],[114.342,22.4313],[114.3465,22.4391],[114.351,22.4265],[114.3468,22.4232],[114.3561,22.4222],[114.3536,22.4283],[114.3569,22.446],[114.3538,22.4452],[114.3525,22.4494],[114.3622,22.4523],[114.3611,22.4608],[114.3697,22.4554],[114.3677,22.4431],[114.3676,22.443],[114.3639,22.442],[114.3679,22.4255],[114.3646,22.415],[114.3524,22.4057],[114.3387,22.4187],[114.3314,22.4147],[114.3248,22.4174],[114.3234,22.4228],[114.3182,22.426],[114.308,22.4277],[114.3062,22.4167],[114.2885,22.4151],[114.2818,22.4014],[114.2767,22.4028],[114.2723,22.3979],[114.2581,22.3985],[114.2524,22.3936],[114.2544,22.4013],[114.2485,22.4142],[114.2471,22.4322],[114.2684,22.4338],[114.2711,22.4252],[114.2673,22.421],[114.2762,22.409],[114.2758,22.4186],[114.2899,22.4284],[114.2834,22.4329],[114.2812,22.4394],[114.2838,22.4435],[114.2774,22.4449],[114.2864,22.4538],[114.2921,22.4505],[114.2921,22.4584],[114.3032,22.4553],[114.302,22.4629],[114.3056,22.4676],[114.3215,22.4804],[114.3232,22.4781]],[[114.3598,22.4864],[114.3644,22.4844],[114.3635,22.4791],[114.367,22.4759],[114.3609,22.4651],[114.3581,22.4675],[114.3613,22.4739],[114.3578,22.4718],[114.3533,22.4807],[114.3597,22.4864]],[[114.4304,22.5531],[114.4311,22.5452],[114.4413,22.5414],[114.4395,22.5381],[114.4257,22.543],[114.4242,22.5481],[114.4303,22.5532]],[[114.3598,22.5047],[114.364,22.5037],[114.358,22.4958],[114.3551,22.5003],[114.3597,22.5047]]]},{"name":"Tsuen Wan","pop":320000,"centroid":[114.1002,22.3865],"polygons":[[[114.1383,22.4172],[114.1461,22.4168],[114.1473,22.4118],[114.1692,22.4129],[114.1652,22.4112],[114.1682,22.395],[114.1568,22.383],[114.1463,22.3781],[114.1429,22.3816],[114.1444,22.3845],[114.135,22.3815],[114.1375,22.3793],[114.1345,22.3698],[114.1234,22.3704],[114.1199,22.3641],[114.1117,22.3603],[114.1123,22.3649],[114.1056,22.372],[114.0921,22.3671],[114.0805,22.3692],[114.071,22.3635],[114.0603,22.3664],[114.0288,22.3554],[114.0286,22.3592],[114.0403,22.3682],[114.0305,22.3748],[114.0324,22.3786],[114.0361,22.3779],[114.0354,22.3806],[114.0463,22.3796],[114.0484,22.3863],[114.0648,22.3851],[114.0658,22.3917],[114.0741,22.3933],[114.0741,22.3962],[114.085,22.4017],[114.0922,22.3994],[114.1008,22.4073],[114.1097,22.4055],[114.1174,22.4117],[114.1234,22.4109],[114.1257,22.4161],[114.1383,22.4173]],[[114.0361,22.3138],[113.9943,22.314],[113.9972,22.3199],[114.0115,22.3254],[114.0198,22.3334],[114.0244,22.3323],[114.0212,22.3258],[114.0306,22.3363],[114.0445,22.3432],[114.0451,22.3472],[114.0499,22.3461],[114.0583,22.3356],[114.0548,22.3339],[114.0573,22.3294],[114.054,22.3236],[114.0563,22.3205],[114.0531,22.3198],[114.0554,22.3135],[114.0366,22.3138],[114.0341,22.3248],[114.0361,22.3139]],[[114.065,22.3557],[114.0617,22.3496],[114.0663,22.3456],[114.0592,22.3426],[114.0579,22.3481],[114.054,22.3486],[114.0573,22.351],[114.0563,22.3547],[114.0649,22.3557]]]},{"name":"Tuen Mun","pop":506000,"centroid":[113.9873,22.392],"polygons":[[[113.9375,22.4264],[113.9399,22.4195],[113.9502,22.4334],[113.9877,22.4296],[113.9965,22.4327],[113.9939,22.4257],[114.0068,22.4219],[114.0069,22.4168],[114.0069,22.4148],[114.0122,22.4147],[114.0122,22.4118],[114.0122,22.4046],[114.0421,22.4046],[114.0516,22.4046],[114.0516,22.4079],[114.0516,22.4086],[114.0598,22.4086],[114.0574,22.3978],[114.0658,22.3977],[114.0648,22.3851],[114.0483,22.3863],[114.0463,22.3796],[114.0324,22.3786],[114.0305,22.3748],[114.0403,22.3682],[114.0261,22.3551],[114.0092,22.3653],[114.0023,22.3613],[113.9963,22.366],[113.988,22.3647],[113.9948,22.37],[113.9937,22.3694],[113.9918,22.3723],[113.989,22.3669],[113.9875,22.3727],[113.9786,22.3799],[113.9771,22.3741],[113.9766,22.3816],[113.969,22.379],[113.9723,22.3938],[113.9668,22.3816],[113.9741,22.3708],[113.9563,22.3727],[113.9464,22.3649],[113.9474,22.3596],[113.9372,22.366],[113.9372,22.3592],[113.9151,22.3727],[113.921,22.3851],[113.9134,22.3959],[113.9161,22.4006],[113.9015,22.4059],[113.9143,22.421],[113.928,22.4228],[113.9216,22.4183],[113.9374,22.4264]],[[113.8845,22.3762],[113.8808,22.3704],[113.8824,22.3771],[113.8775,22.3816],[113.8848,22.38],[113.8845,22.3762]]]},{"name":"Wan Chai","pop":166000,"centroid":[114.1875,22.2687],"polygons":[[[114.2001,22.2739],[114.2025,22.2778],[114.2072,22.2705],[114.1982,22.2663],[114.1976,22.2578],[114.1896,22.2573],[114.1871,22.254],[114.1786,22.2569],[114.1761,22.2541],[114.1634,22.2588],[114.1672,22.2684],[114.1671,22.2832],[114.1859,22.2838],[114.1876,22.2797],[114.1918,22.2822],[114.2,22.2738]]]},{"name":"Wong Tai Sin","pop":406000,"centroid":[114.1978,22.3434],"polygons":[[[114.1794,22.3491],[114.1914,22.3496],[114.1909,22.3532],[114.1967,22.3524],[114.1989,22.3556],[114.2223,22.3584],[114.224,22.3345],[114.2142,22.3323],[114.2029,22.3353],[114.1916,22.3305],[114.1907,22.3334],[114.1872,22.3325],[114.1813,22.3468]]]},{"name":"Yau Tsim Mong","pop":310000,"centroid":[114.1633,22.3105],"polygons":[[[114.1736,22.3249],[114.1756,22.3137],[114.1869,22.2998],[114.1685,22.2929],[114.1646,22.2948],[114.1682,22.2958],[114.1648,22.2987],[114.1671,22.3008],[114.1543,22.2995],[114.1542,22.3048],[114.1572,22.3033],[114.16,22.307],[114.16,22.3155],[114.1549,22.3157],[114.155,22.321],[114.1521,22.3219],[114.155,22.3251],[114.1584,22.322],[114.1606,22.3262],[114.1742,22.3261]]]},{"name":"Yuen Long","pop":668000,"centroid":[114.044,22.4538],"polygons":[[[113.9383,22.427],[113.9455,22.4307],[113.9476,22.4394],[113.9557,22.4494],[113.9774,22.4576],[113.982,22.4685],[113.9934,22.4774],[113.9986,22.4891],[114.0141,22.4873],[114.0104,22.476],[114.0131,22.4728],[114.0203,22.4784],[114.0301,22.4781],[114.0334,22.4804],[114.031,22.4819],[114.0336,22.4926],[114.038,22.4972],[114.0341,22.4983],[114.0552,22.5047],[114.0633,22.5174],[114.0731,22.5198],[114.0776,22.53],[114.0845,22.5212],[114.0871,22.5198],[114.0871,22.5198],[114.0894,22.5232],[114.0917,22.5208],[114.0932,22.5103],[114.0897,22.5084],[114.0896,22.4965],[114.0932,22.492],[114.0889,22.466],[114.1148,22.4716],[114.1209,22.4661],[114.1277,22.466],[114.1119,22.4436],[114.1179,22.429],[114.126,22.42],[114.1234,22.4109],[114.1174,22.4117],[114.1068,22.4048],[114.1008,22.4073],[114.0933,22.3998],[114.0851,22.4017],[114.0668,22.3913],[114.0658,22.3977],[114.0574,22.3978],[114.0598,22.4086],[114.0516,22.4086],[114.0516,22.4079],[114.0516,22.4046],[114.0421,22.4046],[114.0122,22.4046],[114.0122,22.4147],[114.0122,22.4147],[114.0069,22.4148],[114.0069,22.4184],[114.0068,22.4219],[113.9939,22.4257],[113.9965,22.4327],[113.9877,22.4296],[113.9502,22.4334],[113.9399,22.4195],[113.9382,22.4269]]]}];
+
+  const SHORT_NAMES = {
+    "Central and Western": "CW", "Eastern": "E", "Islands": "IS",
+    "Kowloon City": "KC", "Kwai Tsing": "K&T", "Kwun Tong": "KT",
+    "North": "N", "Sai Kung": "SK", "Sha Tin": "ST",
+    "Sham Shui Po": "SSP", "Southern": "S", "Tai Po": "TP",
+    "Tsuen Wan": "TW", "Tuen Mun": "TM", "Wan Chai": "WC",
+    "Wong Tai Sin": "WTS", "Yau Tsim Mong": "YTM", "Yuen Long": "YL"
+  };
+
+  const HK_NEIGHBORS = {
+    "Central and Western": ["Wan Chai", "Southern", "Yau Tsim Mong", "Islands"],
+    "Wan Chai": ["Central and Western", "Eastern", "Southern", "Yau Tsim Mong", "Kowloon City"],
+    "Eastern": ["Wan Chai", "Southern", "Kwun Tong"],
+    "Southern": ["Central and Western", "Wan Chai", "Eastern", "Islands"],
+    "Yau Tsim Mong": ["Sham Shui Po", "Kowloon City", "Central and Western", "Wan Chai"],
+    "Sham Shui Po": ["Yau Tsim Mong", "Kowloon City", "Kwai Tsing", "Sha Tin"],
+    "Kowloon City": ["Yau Tsim Mong", "Sham Shui Po", "Wong Tai Sin", "Kwun Tong", "Sha Tin", "Wan Chai"],
+    "Wong Tai Sin": ["Kowloon City", "Kwun Tong", "Sha Tin", "Sai Kung"],
+    "Kwun Tong": ["Kowloon City", "Wong Tai Sin", "Sai Kung", "Eastern"],
+    "Kwai Tsing": ["Sham Shui Po", "Tsuen Wan", "Sha Tin", "Islands"],
+    "Tsuen Wan": ["Kwai Tsing", "Tuen Mun", "Yuen Long", "Sha Tin", "Tai Po", "Islands"],
+    "Tuen Mun": ["Tsuen Wan", "Yuen Long", "Islands"],
+    "Yuen Long": ["Tuen Mun", "Tsuen Wan", "Tai Po", "North"],
+    "North": ["Yuen Long", "Tai Po"],
+    "Tai Po": ["North", "Yuen Long", "Tsuen Wan", "Sha Tin", "Sai Kung"],
+    "Sha Tin": ["Tai Po", "Tsuen Wan", "Kwai Tsing", "Sham Shui Po", "Kowloon City", "Wong Tai Sin", "Sai Kung"],
+    "Sai Kung": ["Tai Po", "Sha Tin", "Wong Tai Sin", "Kwun Tong"],
+    "Islands": ["Tsuen Wan", "Kwai Tsing", "Tuen Mun", "Central and Western", "Southern"]
+  };
+
+  const TIER_LABELS = ["Under 50,000", "50,000 – 200,000", "200,000 – 600,000", "Over 600,000"];
+  const N = HK_DISTRICTS.length;
+  const DIST_IDX = Object.fromEntries(HK_DISTRICTS.map((d, i) => [d.name, i]));
+  const HK_POP = HK_DISTRICTS.map(d => d.pop);
+  const TOTAL_POP = HK_POP.reduce((a, b) => a + b, 0);
+  const BUDGET_CAP = 1200;
+
+  // Policy Hub Catalog (9 Policies across 4 Categories)
+  const POLICY_CATALOG = [
+    { id: "ews", cat: "surv", icon: "🔬", name: "Wastewater + Absence EWS", cost: 250, desc: "Unlocks zero-lag purple Early Warning curve & early hotspot rings on map." },
+    { id: "rat", cat: "surv", icon: "🧪", name: "Free Rapid Test Kits", cost: 350, desc: "Unlocks sharper data (68% detection, 2d lag) & cuts transmission -15%." },
+    { id: "kol_mask", cat: "comm", icon: "😷", name: "KOL & MTR Mask Campaign", cost: 200, desc: "+25% voluntary masking AND +10% Public Compliance (positive persuasion!)." },
+    { id: "wfh_school", cat: "comm", icon: "🏫", name: "School Suspension & WFH", cost: 300, desc: "Cuts city-wide contact rate -22% & mobility -35% (costs -12% Compliance)." },
+    { id: "cancel_fest", cat: "comm", icon: "🚫", name: "Cancel Days 14–18 Festival", cost: 300, desc: "Blocks 1.8× Festival surge (-16% Compliance if early; -5% if justified)." },
+    { id: "targeted", cat: "spatial", icon: "🚧", name: "District Lockdown", cost: 150, desc: "Lock down the selected map district (max 2): +35% local masks, -60% cross-border flow (-4% Compliance)." },
+    { id: "mtr_cut", cat: "spatial", icon: "🚇", name: "Cross-Harbour & MTR Cut", cost: 250, desc: "Reduces cross-district mobility by -55% across all 18 districts (-10% Compliance)." },
+    { id: "icu_beds", cat: "med", icon: "🏥", name: "Community Isolation & ICU Beds", cost: 300, desc: "Expands ICU Capacity from 250K → 400K & cuts mortality rate (CFR) -30%." },
+    { id: "antiviral", cat: "med", icon: "💊", name: "Antiviral Stockpile (Elderly)", cost: 250, desc: "Cuts mortality rate (CFR) by -50% across Hong Kong — saves thousands of lives." }
+  ];
+
+  // Map projection bounds
+  let xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+  HK_DISTRICTS.forEach(d => d.polygons.forEach(ring => ring.forEach(([x, y]) => {
+    if (x < xmin) xmin = x; if (x > xmax) xmax = x;
+    if (y < ymin) ymin = y; if (y > ymax) ymax = y;
+  })));
+  xmin -= 0.012; xmax += 0.012; ymin -= 0.012; ymax += 0.012;
+  const MAP_W = 660;
+  const MAP_H = Math.round(MAP_W * ((ymax - ymin) * 1.081 / (xmax - xmin)));
+  const projX = lon => ((lon - xmin) / (xmax - xmin)) * MAP_W;
+  const projY = lat => ((ymax - lat) / (ymax - ymin)) * MAP_H;
+
+  // ============================================================================
+  // 2. Application State & Web Audio Synth
+  // ============================================================================
+  let audioCtx = null;
+  function playSfx(type) {
+    if (!state.sfxEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const tone = (freq, start, dur, wave = "sine", vol = 0.05) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, start);
+        g.gain.setValueAtTime(vol, start);
+        g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(start); osc.stop(start + dur);
+      };
+      if (type === "blip") tone(520, now, 0.08, "sine", 0.045);
+      else if (type === "click") tone(320, now, 0.035, "triangle", 0.04);
+      else if (type === "alert") { tone(780, now, 0.12, "triangle", 0.07); tone(580, now + 0.13, 0.16, "triangle", 0.07); }
+      else if (type === "fanfare") { tone(523, now, 0.12, "sine", 0.06); tone(659, now + 0.12, 0.12, "sine", 0.06); tone(784, now + 0.24, 0.24, "sine", 0.07); }
+    } catch (_) {}
+  }
+
+  const state = {
+    level: 1,
+    simDays: 60,
+    speed: 1,
+    sfxEnabled: true,
+    day: 0,
+    playing: false,
+    timer: null,
+    selectedDistrict: "All Hong Kong (City-wide)",
+    origin: "Kwun Tong",
+    // Level 1: 4 DNA pts Day 0, +6 pts Day 10
+    dna: { droplet: 2, stealth: 0, mtr: 1, shedding: 1, lethality: 0 },
+    l1MaxDna: 4,
+    l1Mutated: false,
+    l1PeakActive: 0,
+    // Level 2: Randomized Origin Mystery
+    l2Origin: "Kwun Tong",
+    l2Detect: 25,
+    l2Delay: 6,
+    l2GodUnlocked: false,
+    l2GuessAccuracy: null,
+    l2MaxGap: 0,
+    // Level 3: Commander + Fog of War + 9-Policy Hub + Scenarios / PvP DNA
+    l3Cat: "surv",
+    l3Scenario: "standard",
+    l3Origin: "Kwun Tong",
+    l3CustomDna: [3, 2, 2, 1, 2],
+    l3: {
+      policies: new Set(),
+      appliedComp: new Set(),
+      targeted: [],
+      compliance: 100,
+      typhoonDay: -1,
+      concertDecision: null,
+      concertPrompted: false,
+      typhoonPrompted: false,
+      peakTrueActive: 0,
+      icuBreached: false,
+      ewsAlerted: false
+    },
+    history: [], // { S, I, R, D, I_hosp, ews }
+    reached: new Set(),
+    pulseDistricts: new Set(),
+    reportShown: false
+  };
+
+  function getL1DnaCode() {
+    const d = state.dna;
+    return `${d.droplet}-${d.stealth}-${d.mtr}-${d.shedding}-${d.lethality}`;
+  }
+
+  function getL3IcuCap() {
+    return state.l3.policies.has("icu_beds") ? 400000 : 250000;
+  }
+
+  function getL3Cost() {
+    let cost = 0;
+    POLICY_CATALOG.forEach(p => {
+      if (p.id !== "targeted" && state.l3.policies.has(p.id)) cost += p.cost;
+    });
+    cost += state.l3.targeted.length * 150;
+    return cost;
+  }
+
+  // ============================================================================
+  // 3. SIRD Spatial Simulation Engine
+  // ============================================================================
+  function getParamsForDay(day, currentActiveTotal) {
+    if (state.level === 1) {
+      const beta = 0.24 + state.dna.droplet * 0.085;
+      const baseInfDays = 5 + state.dna.shedding * 1.5;
+      const infDays = Math.max(2.5, baseInfDays * (1.0 - state.dna.lethality * 0.085));
+      const mobPct = 2 + state.dna.mtr * 4.5;
+      const detectPct = Math.max(8, Math.min(95, 55 - state.dna.stealth * 10 + state.dna.droplet * 4 + state.dna.lethality * 8));
+      const cfr = 0.002 + state.dna.lethality * 0.024;
+      return { betaBase: beta, maskPct: 10, infDays, mobPct, detectPct, delayDays: 4, festivalMult: 1.0, cfr };
+    }
+    if (state.level === 2) {
+      return {
+        betaBase: 0.50,
+        maskPct: 10,
+        infDays: 8,
+        mobPct: 10,
+        detectPct: state.l2Detect,
+        delayDays: state.l2Delay,
+        festivalMult: 1.0,
+        cfr: 0.01
+      };
+    }
+    // Level 3 (supports Standard, Hard Stealth, Chaos, and Classmate PvP DNA Code)
+    const pol = state.l3.policies;
+    const comp = state.l3.compliance;
+    let maskPct = 15 + (pol.has("kol_mask") ? 25 : 0) + (pol.has("cancel_fest") ? 15 : 0) + (comp - 80) * 0.18;
+    maskPct = Math.max(5, Math.min(82, maskPct));
+
+    let betaBase = 0.44, mobPct = 12, infDays = 8, baseDetect = 25, baseDelay = 6, baseCfr = 0.012;
+    if (state.l3Scenario === "hard") {
+      betaBase = 0.50; mobPct = 14; baseDetect = 15; baseDelay = 7; baseCfr = 0.014;
+    } else if (state.l3Scenario === "chaos") {
+      betaBase = 0.47; mobPct = 13; baseDetect = 22; baseDelay = 6; baseCfr = 0.024;
+    } else if (state.l3Scenario === "custom") {
+      const [dr, st, mt, sh, le] = state.l3CustomDna;
+      betaBase = 0.24 + dr * 0.085;
+      mobPct = 4 + mt * 3.5;
+      infDays = Math.max(3.0, (5 + sh * 1.5) * (1.0 - le * 0.085));
+      baseDetect = Math.max(10, Math.min(60, 42 - st * 7 + dr * 3 + le * 5));
+      baseDelay = Math.min(8, 5 + Math.floor(st / 2));
+      baseCfr = 0.004 + le * 0.022;
+    }
+
+    if (pol.has("rat")) betaBase *= 0.85;
+    if (pol.has("wfh_school")) betaBase *= 0.78;
+    if (pol.has("wfh_school")) mobPct *= 0.65;
+    if (pol.has("mtr_cut")) mobPct *= 0.45;
+    if (day === state.l3.typhoonDay) mobPct = 0;
+
+    let festivalMult = 1.0;
+    if (!pol.has("cancel_fest") && day >= 14 && day <= 18) festivalMult = 1.8;
+
+    const detectPct = pol.has("rat") ? Math.max(68, baseDetect + 35) : baseDetect;
+    const delayDays = pol.has("rat") ? 2 : baseDelay;
+
+    const icuCap = getL3IcuCap();
+    let cfr = (currentActiveTotal > icuCap) ? baseCfr * 2.2 : baseCfr;
+    if (pol.has("icu_beds")) cfr *= 0.70;
+    if (pol.has("antiviral")) cfr *= 0.50;
+
+    return { betaBase, maskPct, infDays, mobPct, detectPct, delayDays, festivalMult, cfr };
+  }
+
+  function buildMobilityMatrix(mobPct) {
+    const mNbr = mobPct / 100.0;
+    const mat = Array.from({ length: N }, () => new Float64Array(N));
+    if (mNbr <= 0) return mat;
+    const mCity = (0.05 * mNbr) / (N - 1);
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) mat[i][j] = i === j ? 0 : mCity;
+      const nbrs = HK_NEIGHBORS[HK_DISTRICTS[i].name] || [];
+      const w = mNbr / Math.max(nbrs.length, 1);
+      nbrs.forEach(nb => {
+        const j = DIST_IDX[nb];
+        if (j !== undefined) mat[i][j] += w;
+      });
+    }
+    return mat;
+  }
+
+  function resetSimulation() {
+    stopPlay();
+    state.day = 0;
+    state.reportShown = false;
+
+    // Level 1 reset
+    state.l1MaxDna = 4;
+    state.l1Mutated = false;
+    state.l1PeakActive = 200;
+    if (Object.values(state.dna).reduce((a, b) => a + b, 0) > 4) {
+      state.dna = { droplet: 2, stealth: 0, mtr: 1, shedding: 1, lethality: 0 };
+    }
+
+    // Level 2 reset -> pick a fresh random origin!
+    state.l2Origin = HK_DISTRICTS[Math.floor(Math.random() * N)].name;
+    state.l2GodUnlocked = false;
+    state.l2GuessAccuracy = null;
+    state.l2MaxGap = 0;
+    document.getElementById("l2-dock").classList.remove("open", "minimized");
+    document.getElementById("l2-form-view").style.display = "block";
+    document.getElementById("l2-reveal-view").style.display = "none";
+    document.getElementById("l2-god-status").textContent = "🔒 Origin & God's-Eye View Locked";
+
+    // Level 3 reset
+    state.l3Origin = state.l3Scenario === "chaos"
+      ? HK_DISTRICTS[Math.floor(Math.random() * N)].name
+      : "Kwun Tong";
+    state.l3 = {
+      policies: new Set(),
+      appliedComp: new Set(),
+      targeted: [],
+      compliance: 100,
+      typhoonDay: -1,
+      concertDecision: null,
+      concertPrompted: false,
+      typhoonPrompted: false,
+      peakTrueActive: 0,
+      icuBreached: false,
+      ewsAlerted: false
+    };
+
+    const origName = state.level === 1 ? state.origin : (state.level === 2 ? state.l2Origin : state.l3Origin);
+    const origIdx = DIST_IDX[origName] ?? 0;
+
+    const S = new Float64Array(HK_POP);
+    const I = new Float64Array(N);
+    const R = new Float64Array(N);
+    const D = new Float64Array(N);
+    I[origIdx] = 200;
+    S[origIdx] -= 200;
+
+    state.history = [{
+      S, I, R, D,
+      I_hosp: new Float64Array(N),
+      ews: new Float64Array(N)
+    }];
+    state.reached = new Set([origName]);
+    state.pulseDistricts = new Set([origName]);
+
+    document.getElementById("lbl-max-day").textContent = state.simDays - 1;
+    syncDnaUI();
+    renderPolicyHub();
+    updateUI();
+  }
+
+  function stepOneDay() {
+    if (state.day >= state.simDays - 1) {
+      stopPlay();
+      if (!state.reportShown) showEndReport();
+      return;
+    }
+
+    const nextDay = state.day + 1;
+
+    // Level 1: Day 10 Mutation Event
+    if (state.level === 1 && nextDay === 10 && !state.l1Mutated) {
+      state.l1Mutated = true;
+      state.l1MaxDna = 10;
+      stopPlay();
+      playSfx("alert");
+      syncDnaUI();
+      showEventModal(
+        "🧬 Day 10 Mutation Event: +6 DNA Points Unlocked!",
+        `Your pathogen has reached ${state.reached.size} district(s). You now have 6 extra DNA points (10 total) to evolve Phase 2 traits before resuming!`,
+        [{ label: "Allocate DNA Points", cls: "danger", onClick: () => closeModal("modal-event") }]
+      );
+      return;
+    }
+
+    // Level 3 Random Events
+    if (state.level === 3) {
+      if (nextDay === 10 && !state.l3.typhoonPrompted) {
+        state.l3.typhoonPrompted = true;
+        state.l3.typhoonDay = 10;
+        stopPlay();
+        playSfx("alert");
+        showEventModal(
+          "🌀 Typhoon Signal No. 8!",
+          "A severe typhoon hits Hong Kong today! All MTR, ferries, and cross-district traffic halt for 24 hours (0% Neighbor Mobility today — free breathing room!).",
+          [{ label: "Acknowledge & Continue", cls: "primary", onClick: () => closeModal("modal-event") }]
+        );
+      } else if (nextDay === 26 && !state.l3.concertPrompted) {
+        state.l3.concertPrompted = true;
+        stopPlay();
+        playSfx("alert");
+        showEventModal(
+          "🎤 Kai Tak Mega-Concert Decision",
+          "50,000 fans are heading to Kowloon City tonight. Cancel the concert at the last minute or let it proceed?",
+          [
+            {
+              label: "Cancel Concert (-12% Compliance)",
+              cls: "amber",
+              onClick: () => {
+                state.l3.concertDecision = "cancel";
+                state.l3.compliance = Math.max(20, state.l3.compliance - 12);
+                closeModal("modal-event");
+                updateUI();
+              }
+            },
+            {
+              label: "Let It Proceed (Kowloon City 1.9× Contact)",
+              cls: "danger",
+              onClick: () => {
+                state.l3.concertDecision = "allow";
+                closeModal("modal-event");
+                updateUI();
+              }
+            }
+          ]
+        );
+        return;
+      }
+    }
+
+    const prev = state.history[state.day];
+    const S = new Float64Array(prev.S);
+    const I = new Float64Array(prev.I);
+    const R = new Float64Array(prev.R);
+    const D = new Float64Array(prev.D);
+
+    const prevActiveTotal = I.reduce((a, b) => a + b, 0);
+    const p = getParamsForDay(nextDay, prevActiveTotal);
+    const mob = buildMobilityMatrix(p.mobPct);
+    const gamma = 1.0 / Math.max(p.infDays, 1.0);
+    const subSteps = 10;
+    const dt = 1.0 / subSteps;
+
+    for (let step = 0; step < subSteps; step++) {
+      const dS = new Float64Array(N);
+      const dI = new Float64Array(N);
+      const dR = new Float64Array(N);
+      const dD = new Float64Array(N);
+
+      for (let i = 0; i < N; i++) {
+        const dName = HK_DISTRICTS[i].name;
+        let effI = I[i];
+        const isTargeted = state.level === 3 && state.l3.targeted.includes(dName);
+        const mobScale = isTargeted ? 0.4 : 1.0;
+
+        for (let j = 0; j < N; j++) {
+          if (i !== j) effI += mob[i][j] * mobScale * I[j];
+        }
+
+        const localMask = Math.min(90, p.maskPct + (isTargeted ? 35 : 0));
+        const maskFactor = 1.0 - 0.65 * (localMask / 100.0);
+
+        let localMult = p.festivalMult;
+        if (state.level === 3 && state.l3.concertDecision === "allow" && dName === "Kowloon City" && nextDay >= 26 && nextDay <= 29) {
+          localMult *= 1.9;
+        }
+
+        const betaEff = p.betaBase * maskFactor * localMult;
+        const rawFlow = (betaEff * S[i] * effI) / HK_POP[i];
+        const flow = Math.min(rawFlow * dt, S[i]);
+        const outflow = Math.min(gamma * I[i] * dt, I[i]);
+        const dead = outflow * p.cfr;
+        const rec = outflow - dead;
+
+        dS[i] = -flow;
+        dI[i] = flow - outflow;
+        dR[i] = rec;
+        dD[i] = dead;
+      }
+
+      for (let i = 0; i < N; i++) {
+        S[i] += dS[i];
+        I[i] += dI[i];
+        R[i] += dR[i];
+        D[i] += dD[i];
+      }
+    }
+
+    const I_hosp = new Float64Array(N);
+    const ews = new Float64Array(N);
+    const delay = Math.round(p.delayDays);
+    const rate = p.detectPct / 100.0;
+    const srcIdx = nextDay - delay;
+
+    for (let i = 0; i < N; i++) {
+      I_hosp[i] = srcIdx >= 0 ? state.history[srcIdx].I[i] * rate : 0;
+      ews[i] = I[i] * 0.85;
+    }
+
+    state.history.push({ S, I, R, D, I_hosp, ews });
+    state.day = nextDay;
+
+    state.pulseDistricts.clear();
+    for (let i = 0; i < N; i++) {
+      const name = HK_DISTRICTS[i].name;
+      if (I[i] >= 50 && !state.reached.has(name)) {
+        state.reached.add(name);
+        state.pulseDistricts.add(name);
+      }
+    }
+    if (state.pulseDistricts.size > 0 && isTrueViewVisible()) playSfx("blip");
+
+    const totalTrue = I.reduce((a, b) => a + b, 0);
+    const totalHosp = I_hosp.reduce((a, b) => a + b, 0);
+    if (state.level === 1 && totalTrue > state.l1PeakActive) state.l1PeakActive = totalTrue;
+    if (state.level === 2 && (totalTrue - totalHosp) > state.l2MaxGap) state.l2MaxGap = totalTrue - totalHosp;
+    if (state.level === 3) {
+      if (totalTrue > state.l3.peakTrueActive) state.l3.peakTrueActive = totalTrue;
+      if (totalTrue > getL3IcuCap()) state.l3.icuBreached = true;
+    }
+
+    // Level 2 auto-pause at Day 24
+    if (state.level === 2 && state.day === 24 && !state.l2GodUnlocked) {
+      stopPlay();
+      openL2Dock();
+    }
+
+    updateUI();
+
+    if (state.day >= state.simDays - 1) {
+      stopPlay();
+      if (!state.reportShown) showEndReport();
+    }
+  }
+
+  // ============================================================================
+  // 4. Rendering: SVG Map, Fog-of-War SIRD Chart, KPIs, News Ticker
+  // ============================================================================
+  function isTrueViewVisible() {
+    if (state.level === 1) return true;
+    if (state.level === 2) return state.l2GodUnlocked;
+    // Level 3: Fog of War hides True Infections until final day!
+    return state.day >= state.simDays - 1;
+  }
+
+  function getColorScale(pct, scheme) {
+    const t = Math.max(0, Math.min(1, pct / 5.5));
+    if (scheme === "blue") {
+      return `rgb(${Math.round(22 + t * 37)},${Math.round(35 + t * 125)},${Math.round(62 + t * 193)})`;
+    }
+    return `rgb(${Math.round(28 + t * 220)},${Math.round(32 + (1 - t) * 20 - t * 10)},${Math.round(48 - t * 20)})`;
+  }
+
+  function renderMap() {
+    const svg = document.getElementById("hk-map-svg");
+    svg.setAttribute("viewBox", `0 0 ${MAP_W} ${MAP_H}`);
+    const snap = state.history[state.day];
+    const showTrue = isTrueViewVisible();
+    const vals = showTrue ? snap.I : snap.I_hosp;
+    const scheme = showTrue ? "red" : "blue";
+
+    let html = "";
+    HK_DISTRICTS.forEach((d, i) => {
+      const pct = (vals[i] / d.pop) * 100.0;
+      const fill = getColorScale(pct, scheme);
+      const isSel = state.selectedDistrict === d.name;
+      const isQuar = state.level === 3 && state.l3.targeted.includes(d.name);
+      const cls = `dist-poly${isSel ? " selected" : ""}${isQuar ? " quarantined" : ""}`;
+
+      d.polygons.forEach(ring => {
+        const pts = ring.map(([lon, lat]) => `${projX(lon).toFixed(1)},${projY(lat).toFixed(1)}`).join(" ");
+        html += `<polygon class="${cls}" data-dist="${d.name}" points="${pts}" fill="${fill}"></polygon>`;
+      });
+    });
+
+    HK_DISTRICTS.forEach((d, i) => {
+      const cx = projX(d.centroid[0]);
+      const cy = projY(d.centroid[1]);
+      if (showTrue && state.pulseDistricts.has(d.name)) {
+        html += `<circle class="pulse-circle" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6"></circle>`;
+      } else if (state.level === 3 && !showTrue && state.l3.policies.has("ews") && (snap.ews[i] / d.pop) > 0.008) {
+        // Purple EWS hotspot pulse ring on map!
+        html += `<circle class="pulse-circle ews-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6"></circle>`;
+      }
+      html += `<text class="dist-label" x="${cx.toFixed(1)}" y="${(cy + 3).toFixed(1)}">${SHORT_NAMES[d.name]}</text>`;
+    });
+
+    // Show Origin star ONLY when revealed (hidden in Level 2 until unlocked!)
+    if (showTrue) {
+      const origName = state.level === 1 ? state.origin : (state.level === 2 ? state.l2Origin : state.l3Origin);
+      const orig = HK_DISTRICTS[DIST_IDX[origName]];
+      if (orig) {
+        html += `<text x="${projX(orig.centroid[0]).toFixed(1)}" y="${(projY(orig.centroid[1]) - 10).toFixed(1)}" text-anchor="middle" font-size="14" style="pointer-events:none;">☣️</text>`;
+      }
+    }
+
+    svg.innerHTML = html;
+
+    // Sync Map Legend Colorbar Gradient (Red vs Blue)
+    const legGrad = document.getElementById("legend-grad");
+    if (legGrad) {
+      legGrad.style.background = scheme === "blue"
+        ? "linear-gradient(90deg, rgb(22,35,62), rgb(59,160,255))"
+        : "linear-gradient(90deg, rgb(28,52,48), rgb(248,22,28))";
+    }
+
+    const tooltip = document.getElementById("map-tooltip");
+    svg.querySelectorAll(".dist-poly").forEach(el => {
+      el.addEventListener("mousemove", e => {
+        const name = el.getAttribute("data-dist");
+        const idx = DIST_IDX[name];
+        const pop = HK_POP[idx];
+        const val = Math.round(vals[idx]);
+        const dead = Math.round(snap.D[idx]);
+        const pct = ((val / pop) * 100).toFixed(2);
+        const showDeaths = showTrue || state.level === 3;
+        const rect = svg.parentElement.getBoundingClientRect();
+        tooltip.style.display = "block";
+        tooltip.style.left = `${e.clientX - rect.left + 12}px`;
+        tooltip.style.top = `${e.clientY - rect.top - 10}px`;
+        tooltip.innerHTML = `<strong>${name}</strong><br>Pop: ${pop.toLocaleString()}<br>${showTrue ? "True Active" : "Reported Confirmed"}: <strong>${val.toLocaleString()}</strong> (${pct}%)${showDeaths ? `<br>Deceased (D): <strong style="color:#f472b6;">${dead.toLocaleString()}</strong>` : ""}`;
+      });
+      el.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
+      el.addEventListener("click", () => {
+        const name = el.getAttribute("data-dist");
+        if (state.level === 1 && state.day === 0) {
+          state.origin = name;
+          document.getElementById("l1-origin").value = name;
+          resetSimulation();
+        }
+        state.selectedDistrict = name;
+        document.getElementById("sel-district").value = name;
+        updateUI();
+      });
+    });
+
+    const titleEl = document.getElementById("map-title");
+    if (state.level === 1) titleEl.textContent = `HK 18 Districts — ${document.getElementById("l1-name").value || "Pathogen"} Spread (Day ${state.day})`;
+    else if (state.level === 2) titleEl.textContent = showTrue ? `HK 18 Districts — TRUE Infections & Origin ☣️ (Day ${state.day})` : `HK 18 Districts — Hospital Reports Only (Day ${state.day})`;
+    else titleEl.textContent = showTrue ? `HK 18 Districts — FINAL TRUE SPREAD REVEALED (Day ${state.day})` : `HK 18 Districts — Live Surveillance Map (${state.l3.policies.has("rat") ? "Rapid Test 68%" : "Hospital 25%"})`;
+  }
+
+  function extractSeries(key) {
+    const sel = state.selectedDistrict;
+    if (sel === "All Hong Kong (City-wide)") {
+      return state.history.map(h => h[key].reduce((a, b) => a + b, 0) / 1000.0);
+    }
+    const idx = DIST_IDX[sel];
+    return state.history.map(h => h[key][idx] / 1000.0);
+  }
+
+  function renderChart() {
+    const svg = document.getElementById("sir-chart-svg");
+    const W = 560, H = 400;
+    const padL = 54, padR = 18, padT = 26, padB = 40;
+    const pw = W - padL - padR, ph = H - padT - padB;
+
+    const sel = state.selectedDistrict;
+    const popK = (sel === "All Hong Kong (City-wide)" ? TOTAL_POP : HK_POP[DIST_IDX[sel]]) / 1000.0;
+    const showTrue = isTrueViewVisible();
+
+    let seriesList = [];
+    let yMax = 10;
+
+    if (state.level === 1) {
+      const sArr = extractSeries("S"), iArr = extractSeries("I"), rArr = extractSeries("R"), dArr = extractSeries("D");
+      yMax = popK * 1.05;
+      seriesList = [
+        { name: "Susceptible (S)", data: sArr, color: "#3b82f6", dash: "" },
+        { name: "Infected (I)", data: iArr, color: "#ef4444", dash: "", fill: "rgba(239,68,68,0.18)" },
+        { name: "Recovered (R)", data: rArr, color: "#10b981", dash: "" },
+        { name: "Deceased (D)", data: dArr, color: "#f472b6", dash: "" }
+      ];
+    } else if (state.level === 2) {
+      const repArr = extractSeries("I_hosp");
+      const trueArr = extractSeries("I");
+      yMax = Math.max(10, ...repArr, ...(showTrue ? trueArr : [0])) * 1.2;
+      seriesList = [{ name: "Hospital Confirmed", data: repArr, color: "#3b82f6", dash: "" }];
+      if (showTrue) {
+        seriesList.push({ name: "True Hidden Infections", data: trueArr, color: "#ef4444", dash: "5,4", fill: "rgba(245,158,11,0.18)" });
+      }
+    } else {
+      const hospArr = extractSeries("I_hosp");
+      const deadArr = extractSeries("D");
+      const ewsArr = extractSeries("ews");
+      const trueArr = extractSeries("I");
+      const icuCapK = getL3IcuCap() / 1000.0;
+
+      const visibleMax = Math.max(
+        10,
+        ...hospArr,
+        ...deadArr,
+        ...(state.l3.policies.has("ews") ? ewsArr : [0]),
+        ...(showTrue ? trueArr : [0]),
+        (showTrue && sel === "All Hong Kong (City-wide)") ? icuCapK * 1.1 : 0
+      );
+      yMax = visibleMax * 1.18;
+
+      seriesList = [
+        { name: state.l3.policies.has("rat") ? "Confirmed Cases (Rapid Tests 68%)" : "Hospital Confirmed (25%, 6d Lag)", data: hospArr, color: "#3b82f6", dash: "" },
+        { name: "Cumulative Deceased (D)", data: deadArr, color: "#f472b6", dash: "" }
+      ];
+      if (state.l3.policies.has("ews")) {
+        seriesList.push({ name: "Early Warning (Wastewater/Absence)", data: ewsArr, color: "#a855f7", dash: "" });
+      }
+      if (showTrue) {
+        seriesList.push({ name: "True Infections (Finale Reveal)", data: trueArr, color: "#ef4444", dash: "5,3" });
+      }
+    }
+
+    const xPos = d => padL + (d / (state.simDays - 1)) * pw;
+    const yPos = v => padT + ph - (Math.min(v, yMax) / yMax) * ph;
+
+    let out = "";
+    for (let k = 0; k <= 4; k++) {
+      const val = (yMax * k) / 4;
+      const y = yPos(val);
+      out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1e293b" stroke-dasharray="3,3"/>`;
+      out += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#94a3b8">${val >= 100 ? Math.round(val) + "k" : val.toFixed(1) + "k"}</text>`;
+    }
+    const tickStep = state.simDays > 90 ? 20 : state.simDays > 60 ? 15 : 10;
+    for (let d = 0; d < state.simDays; d += tickStep) {
+      const x = xPos(d);
+      out += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + ph}" stroke="#1e293b" stroke-dasharray="3,3"/>`;
+      out += `<text x="${x}" y="${H - 18}" text-anchor="middle" font-size="10" fill="#94a3b8">D${d}</text>`;
+    }
+
+    if (state.level === 3) {
+      const fx1 = xPos(14), fx2 = xPos(18);
+      out += `<rect x="${fx1}" y="${padT}" width="${fx2 - fx1}" height="${ph}" fill="rgba(245,158,11,0.12)"/>`;
+      out += `<text x="${(fx1 + fx2) / 2}" y="${padT + 13}" text-anchor="middle" font-size="9.5" fill="#fbbf24">Festival</text>`;
+      if (showTrue && sel === "All Hong Kong (City-wide)") {
+        const icuCapK = getL3IcuCap() / 1000.0;
+        const icuY = yPos(icuCapK);
+        out += `<line x1="${padL}" y1="${icuY}" x2="${W - padR}" y2="${icuY}" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="6,4"/>`;
+        out += `<text x="${W - padR - 4}" y="${icuY - 5}" text-anchor="end" font-size="9.5" fill="#fca5a5">ICU Cap (${Math.round(icuCapK)}K)</text>`;
+      }
+    }
+
+    if (state.day < state.simDays - 1) {
+      const curX = xPos(state.day);
+      out += `<rect x="${curX}" y="${padT}" width="${W - padR - curX}" height="${ph}" fill="rgba(2,6,23,0.55)"/>`;
+      out += `<line x1="${curX}" y1="${padT}" x2="${curX}" y2="${padT + ph}" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+    }
+
+    seriesList.forEach(s => {
+      const pts = s.data.map((v, d) => `${xPos(d).toFixed(1)},${yPos(v).toFixed(1)}`);
+      if (s.fill && s.data.length > 1) {
+        const areaPts = `${xPos(0).toFixed(1)},${yPos(0).toFixed(1)} ` + pts.join(" ") + ` ${xPos(s.data.length - 1).toFixed(1)},${yPos(0).toFixed(1)}`;
+        out += `<polygon points="${areaPts}" fill="${s.fill}"/>`;
+      }
+      out += `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} points="${pts.join(" ")}"/>`;
+      const lastV = s.data[s.data.length - 1];
+      out += `<circle cx="${xPos(s.data.length - 1)}" cy="${yPos(lastV)}" r="4" fill="${s.color}"/>`;
+    });
+
+    let lx = padL + 6;
+    seriesList.forEach((s, idx) => {
+      const ly = padT + 14 + idx * 15;
+      out += `<line x1="${lx}" y1="${ly - 3}" x2="${lx + 14}" y2="${ly - 3}" stroke="${s.color}" stroke-width="2.5" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`;
+      out += `<text x="${lx + 18}" y="${ly}" font-size="10.2" fill="#e2e8f0">${s.name}</text>`;
+    });
+
+    svg.innerHTML = out;
+    document.getElementById("chart-title").textContent = `${sel === "All Hong Kong (City-wide)" ? "All Hong Kong" : sel} — ${state.level === 3 && !showTrue ? "Live Surveillance & Deaths" : "SIRD Curve"} (Day 0–${state.day})`;
+  }
+
+  function updateKPIsAndNews() {
+    document.getElementById("lbl-day").textContent = state.day;
+    const snap = state.history[state.day];
+    const totalTrue = Math.round(snap.I.reduce((a, b) => a + b, 0));
+    const totalHosp = Math.round(snap.I_hosp.reduce((a, b) => a + b, 0));
+    const totalDead = Math.round(snap.D.reduce((a, b) => a + b, 0));
+    const totalS = snap.S.reduce((a, b) => a + b, 0);
+    const attackPct = ((TOTAL_POP - totalS) / TOTAL_POP) * 100.0;
+
+    const p = getParamsForDay(state.day, totalTrue);
+    const maskFactor = 1.0 - 0.65 * (p.maskPct / 100.0);
+    const rEff = p.betaBase * maskFactor * p.festivalMult * p.infDays;
+    const showTrue = isTrueViewVisible();
+
+    document.getElementById("kpi1-val").textContent = rEff.toFixed(2);
+    document.getElementById("kpi1-val").style.color = rEff >= 1.0 ? "#f87171" : "#34d399";
+
+    document.getElementById("kpi2-lbl").textContent = showTrue ? "True Active Infected" : "Reported Confirmed";
+    document.getElementById("kpi2-val").textContent = (showTrue ? totalTrue : totalHosp).toLocaleString();
+
+    const visibleDistCount = snap.I_hosp.filter(v => v >= 5).length;
+    document.getElementById("kpi3-lbl").textContent = showTrue ? "Districts Reached" : "Districts Reporting";
+    document.getElementById("kpi3-val").textContent = `${showTrue ? state.reached.size : visibleDistCount} / 18`;
+
+    document.getElementById("kpi4-lbl").textContent = showTrue ? "True Attack Rate" : "True Attack Rate";
+    document.getElementById("kpi4-val").textContent = showTrue ? `${attackPct.toFixed(1)}%` : "Fog of War";
+
+    // Deaths ALWAYS visible in Level 1 and Level 3 (and Level 2 once unlocked)!
+    document.getElementById("kpi5-val").textContent = (showTrue || state.level === 3) ? totalDead.toLocaleString() : "Hidden";
+
+    if (state.level === 3) {
+      const st = state.l3;
+      const icuCap = getL3IcuCap();
+      const strainPct = Math.min(100, Math.round((totalTrue / icuCap) * 100));
+      const hBar = document.getElementById("g-hosp-bar");
+      hBar.style.width = `${strainPct}%`;
+      hBar.style.background = strainPct >= 100 ? "#ef4444" : strainPct >= 70 ? "#f59e0b" : "#3b82f6";
+      document.getElementById("g-hosp-lbl").textContent = `🏥 ER / ICU Strain (Cap: ${Math.round(icuCap / 1000)}K)`;
+      document.getElementById("g-hosp-txt").textContent = strainPct >= 100 ? "OVERLOADED!" : strainPct >= 70 ? "High" : strainPct >= 30 ? "Moderate" : "Low";
+
+      const cBar = document.getElementById("g-comp-bar");
+      cBar.style.width = `${st.compliance}%`;
+      cBar.style.background = st.compliance < 45 ? "#ef4444" : st.compliance < 70 ? "#f59e0b" : "#10b981";
+      document.getElementById("g-comp-txt").textContent = `${Math.round(st.compliance)}%`;
+
+      const cost = getL3Cost();
+      const bBar = document.getElementById("g-bud-bar");
+      bBar.style.width = `${Math.min(100, (cost / BUDGET_CAP) * 100)}%`;
+      document.getElementById("g-bud-txt").textContent = `$${cost}K / $${BUDGET_CAP}K`;
+
+      document.getElementById("l3-surv-badge").textContent = st.policies.has("rat") ? "68% Det · 2d Lag" : "25% Det · 6d Lag";
+
+      // Dynamic District Lockdown button label
+      const lockBtn = document.getElementById("btn-quick-target");
+      const selD = state.selectedDistrict;
+      if (selD === "All Hong Kong (City-wide)") {
+        lockBtn.textContent = "🚧 District Lockdown (Click Map First)";
+        lockBtn.className = "btn-cmd";
+      } else if (st.targeted.includes(selD)) {
+        lockBtn.textContent = `🔓 Lift Lockdown: ${selD}`;
+        lockBtn.className = "btn-cmd amber";
+      } else {
+        lockBtn.textContent = `🚧 Lockdown ${selD} ($150K)`;
+        lockBtn.className = "btn-cmd primary";
+      }
+
+      // Update sidebar active chips
+      const chips = [];
+      POLICY_CATALOG.forEach(pol => {
+        if (pol.id !== "targeted" && st.policies.has(pol.id)) chips.push(`<span class="active-chip">${pol.icon} ${pol.name}</span>`);
+      });
+      st.targeted.forEach(d => chips.push(`<span class="active-chip">🚧 Lockdown: ${SHORT_NAMES[d]}</span>`));
+      document.getElementById("l3-active-chips").innerHTML = chips.length ? chips.join("") : "None active yet — open Policy Hub.";
+
+      if (st.policies.has("ews") && !st.ewsAlerted && totalTrue > 15000 && totalHosp < 4000) {
+        st.ewsAlerted = true;
+        playSfx("alert");
+        document.getElementById("news-text").textContent = "🚨 WASTEWATER EWS ALERT: Viral shedding surging in East Kowloon days before hospital reports!";
+        return;
+      }
+    }
+
+    const newsEl = document.getElementById("news-text");
+    const vName = document.getElementById("l1-name").value || "Pathogen";
+    if (state.day === 0) {
+      if (state.level === 1) newsEl.textContent = `Day 0: ${vName} emerges in ${state.origin}. Spend your 4 starter DNA points — 6 more unlock on Day 10!`;
+      else if (state.level === 2) newsEl.textContent = `Day 0: Unidentified respiratory cluster detected somewhere in Hong Kong. Investigate the map to find Patient Zero!`;
+      else newsEl.textContent = `Day 0: Outbreak alert in Hong Kong! True infections are hidden under Fog of War — use Policy Hub to sharpen intel & defend ICU!`;
+    } else if (state.level === 3 && totalTrue > getL3IcuCap()) {
+      newsEl.textContent = `Day ${state.day}: 🏥 RED ALERT — Public hospital A&E wards report severe overcrowding! Mortality rate surging!`;
+    } else if (showTrue && state.pulseDistricts.size > 0) {
+      const newly = Array.from(state.pulseDistricts).slice(0, 2).join(" & ");
+      newsEl.textContent = `Day ${state.day}: ⚠️ Outbreak crosses district borders — ${newly} reports community transmission!`;
+    } else if (state.level === 3 && state.day >= 14 && state.day <= 18 && !state.l3.policies.has("cancel_fest")) {
+      newsEl.textContent = `Day ${state.day}: 🏮 City-wide Festival underway! Crowded markets & transit boost contact rates 1.8×.`;
+    } else if ((showTrue || state.level === 3) && totalDead > 3000) {
+      newsEl.textContent = `Day ${state.day}: ☠️ Official death toll reaches ${totalDead.toLocaleString()} across Hong Kong.`;
+    } else {
+      newsEl.textContent = showTrue
+        ? `Day ${state.day}: ${state.reached.size}/18 districts affected. True attack rate at ${attackPct.toFixed(1)}%.`
+        : `Day ${state.day}: ${visibleDistCount}/18 districts reporting confirmed cases (${totalHosp.toLocaleString()} active confirmed).`;
+    }
+  }
+
+  function updateUI() {
+    renderMap();
+    renderChart();
+    updateKPIsAndNews();
+  }
+
+  // ============================================================================
+  // 5. Policy Hub (Level 3), Floating Detective Dock (Level 2), Report Dashboard
+  // ============================================================================
+  function renderPolicyHub() {
+    const st = state.l3;
+    const cost = getL3Cost();
+    const icuCap = getL3IcuCap();
+    document.getElementById("hub-bud-txt").textContent = `$${cost}K / $${BUDGET_CAP}K`;
+    document.getElementById("hub-comp-txt").textContent = `${Math.round(st.compliance)}%`;
+    document.getElementById("hub-icu-txt").textContent = `${Math.round(icuCap / 1000)}K`;
+    document.getElementById("hub-det-txt").textContent = st.policies.has("rat") ? "68% (2d lag)" : "25% (6d lag)";
+
+    const listEl = document.getElementById("policy-hub-list");
+    const items = POLICY_CATALOG.filter(p => p.cat === state.l3Cat);
+    listEl.innerHTML = items.map(p => {
+      const isTarget = p.id === "targeted";
+      const active = isTarget ? st.targeted.length > 0 : st.policies.has(p.id);
+      const subExtra = isTarget && st.targeted.length > 0
+        ? `<div style="font-size:0.72rem; color:#34d399; margin-top:3px;">Active zones: ${st.targeted.join(", ")}</div>`
+        : "";
+      return `
+        <div class="policy-card${active ? " active" : ""}" data-pol-id="${p.id}">
+          <div>
+            <div style="font-size:0.86rem; font-weight:700; color:#f8fafc;">${p.icon} ${p.name} ${active ? "✅" : ""}</div>
+            <div style="font-size:0.75rem; color:#94a3b8; margin-top:2px;">${p.desc}</div>
+            ${subExtra}
+          </div>
+          <span class="policy-cost">$${p.cost}K</span>
+        </div>
+      `;
+    }).join("");
+
+    listEl.querySelectorAll(".policy-card").forEach(card => {
+      card.addEventListener("click", () => toggleL3Policy(card.getAttribute("data-pol-id")));
+    });
+  }
+
+  function toggleL3Policy(id) {
+    const st = state.l3;
+    const cost = getL3Cost();
+    const pol = POLICY_CATALOG.find(p => p.id === id);
+    if (!pol) return;
+
+    if (id === "targeted") {
+      const sel = state.selectedDistrict;
+      if (sel === "All Hong Kong (City-wide)") return alert("Close Policy Hub and click a specific district on the map first!");
+      const idx = st.targeted.indexOf(sel);
+      if (idx >= 0) {
+        st.targeted.splice(idx, 1);
+      } else {
+        if (st.targeted.length >= 2) return alert("Max 2 targeted districts at once.");
+        if (cost + 150 > BUDGET_CAP) return alert(`Over $${BUDGET_CAP}K budget!`);
+        st.targeted.push(sel);
+        if (!st.appliedComp.has("t_" + sel)) {
+          st.appliedComp.add("t_" + sel);
+          st.compliance = Math.max(20, st.compliance - 4);
+        }
+      }
+    } else {
+      if (st.policies.has(id)) {
+        st.policies.delete(id);
+      } else {
+        if (cost + pol.cost > BUDGET_CAP) return alert(`Over $${BUDGET_CAP}K budget!`);
+        st.policies.add(id);
+        // One-time compliance adjustment per policy (prevents toggle farming)
+        if (!st.appliedComp.has(id)) {
+          st.appliedComp.add(id);
+          if (id === "kol_mask") st.compliance = Math.min(100, st.compliance + 10);
+          else if (id === "wfh_school") st.compliance = Math.max(20, st.compliance - 12);
+          else if (id === "mtr_cut") st.compliance = Math.max(20, st.compliance - 10);
+          else if (id === "cancel_fest") {
+            const totalHosp = state.history[state.day].I_hosp.reduce((a, b) => a + b, 0);
+            const pen = (st.policies.has("ews") && st.ewsAlerted) || totalHosp > 5000 ? 5 : 16;
+            st.compliance = Math.max(20, st.compliance - pen);
+          }
+        }
+      }
+    }
+    renderPolicyHub();
+    updateUI();
+  }
+
+  function openL2Dock() {
+    const dock = document.getElementById("l2-dock");
+    document.getElementById("l2-dock-title").textContent = state.l2GodUnlocked
+      ? `🔓 Ground Truth Revealed (Day ${state.day})`
+      : `🕵️ Detective Investigation (Day ${state.day})`;
+    dock.classList.add("open");
+    dock.classList.remove("minimized");
+    document.getElementById("btn-l2-min").textContent = "− Minimize";
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  function showEventModal(title, desc, buttons) {
+    document.getElementById("ev-title").textContent = title;
+    document.getElementById("ev-desc").textContent = desc;
+    const act = document.getElementById("ev-actions");
+    act.innerHTML = "";
+    buttons.forEach(b => {
+      const btn = document.createElement("button");
+      btn.className = `btn-cmd ${b.cls || ""}`;
+      btn.textContent = b.label;
+      btn.onclick = b.onClick;
+      act.appendChild(btn);
+    });
+    document.getElementById("modal-event").classList.add("open");
+  }
+
+  function showEndReport() {
+    state.reportShown = true;
+    const snap = state.history[state.day];
+    const totalS = snap.S.reduce((a, b) => a + b, 0);
+    const totalDead = Math.round(snap.D.reduce((a, b) => a + b, 0));
+    const attackPct = ((TOTAL_POP - totalS) / TOTAL_POP) * 100.0;
+
+    const gradeEl = document.getElementById("rep-grade");
+    const titleEl = document.getElementById("rep-title");
+    const subEl = document.getElementById("rep-subtitle");
+    const durEl = document.getElementById("rep-dur-pill");
+    const kpiGrid = document.getElementById("rep-kpi-grid");
+    const insightEl = document.getElementById("rep-insight");
+    const badgesEl = document.getElementById("rep-badges");
+
+    durEl.textContent = state.simDays === 60 ? "60 Days (Class Standard)" : `${state.simDays} Days (Extended)`;
+    let badges = [], kpis = [], g = "B", col = "#3b82f6", insight = "";
+
+    if (state.level === 1) {
+      const vName = document.getElementById("l1-name").value || "Pathogen";
+      if (attackPct >= 70 && state.reached.size === 18) { g = "S"; col = "#ef4444"; badges.push("🦠 Pandemic Mastermind"); }
+      else if (attackPct >= 45) { g = "A"; col = "#f59e0b"; badges.push("⚡ Fast Spreader"); }
+      else if (attackPct >= 20) { g = "B"; col = "#3b82f6"; }
+      else { g = "C"; col = "#64748b"; badges.push("🔥 Early Burnout"); }
+
+      if (state.dna.stealth >= 3) badges.push("👻 Silent Ghost");
+      if (state.dna.mtr >= 3) badges.push("🚇 MTR Express");
+      if (state.dna.lethality >= 3) badges.push("☠️ High Lethality");
+
+      titleEl.textContent = `${vName} — Pathogen Debrief`;
+      subEl.textContent = `Origin: ${state.origin} | Shareable DNA Code: [${getL1DnaCode()}]`;
+      kpis = [
+        { lbl: "City Attack Rate", val: `${attackPct.toFixed(1)}%`, sub: `${Math.round(TOTAL_POP - totalS).toLocaleString()} total infected`, color: "#f87171" },
+        { lbl: "Total Deceased (D)", val: totalDead.toLocaleString(), sub: `CFR: ${((0.002 + state.dna.lethality * 0.024) * 100).toFixed(1)}%`, color: "#f472b6" },
+        { lbl: "Districts Reached", val: `${state.reached.size} / 18`, sub: state.reached.size === 18 ? "Full Hong Kong coverage" : "Contained regionally", color: "#fbbf24" },
+        { lbl: "Peak Active Cases", val: Math.round(state.l1PeakActive).toLocaleString(), sub: "Simultaneous infections", color: "#60a5fa" }
+      ];
+      insight = state.dna.lethality >= 4 && attackPct < 45
+        ? "💡 Epidemiological Insight: Very high lethality incapacitated hosts too quickly, shortening the infectious window and causing early burnout!"
+        : "💡 Epidemiological Insight: Spreading silently first and mutating severity after Day 10 maximizes pandemic reach.";
+    } else if (state.level === 2) {
+      const acc = state.l2GuessAccuracy ?? 0;
+      g = acc >= 80 ? "S" : acc >= 50 ? "A" : "B";
+      col = acc >= 80 ? "#10b981" : "#3b82f6";
+      if (acc >= 80) badges.push("🔍 Master Epidemiologist");
+      if (state.l2GodUnlocked) badges.push("☣️ Origin Tracked");
+
+      titleEl.textContent = "Mystery Origin Detective Debrief";
+      subEl.textContent = `True Origin: ${state.l2Origin} | Screening: ${state.l2Detect}% | Delay: ${state.l2Delay}d`;
+      kpis = [
+        { lbl: "Detective Accuracy", val: state.l2GodUnlocked ? `${acc}%` : "N/A", sub: `Actual Origin: ${state.l2Origin}`, color: "#34d399" },
+        { lbl: "Peak Blind Spot Gap", val: Math.round(state.l2MaxGap).toLocaleString(), sub: "Unreported active cases at peak", color: "#fbbf24" },
+        { lbl: "City Attack Rate", val: `${attackPct.toFixed(1)}%`, sub: `${Math.round(TOTAL_POP - totalS).toLocaleString()} total infected`, color: "#f87171" },
+        { lbl: "Total Deceased (D)", val: totalDead.toLocaleString(), sub: "1.0% baseline CFR", color: "#f472b6" }
+      ];
+      insight = "💡 Epidemiological Insight: Tracing spatial waves backward lets epidemiologists pinpoint Patient Zero even when hospital reports lag days behind reality.";
+    } else {
+      const st = state.l3;
+      const icuCap = getL3IcuCap();
+      const hospExceeded = st.icuBreached;
+      if (!hospExceeded && attackPct < 30 && totalDead < 15000) { g = "S"; col = "#10b981"; badges.push("🏆 Guardian of Hong Kong"); }
+      else if (!hospExceeded && attackPct < 45) { g = "A"; col = "#3b82f6"; badges.push("🏥 ICU Savior"); }
+      else if (attackPct < 60) { g = "B"; col = "#f59e0b"; }
+      else { g = "C"; col = "#ef4444"; }
+
+      if (st.policies.has("ews")) badges.push("🔬 Wastewater Sleuth");
+      if (st.policies.has("rat")) badges.push("🧪 Rapid-Test Vision");
+      if (st.policies.has("antiviral") || st.policies.has("icu_beds")) badges.push("💊 Life Saver");
+      if (st.targeted.length > 0) badges.push("🚧 Precision Lockdown");
+      if (st.compliance < 55) badges.push("😠 Lockdown Fatigue");
+      if (hospExceeded) badges.push("⚠️ ICU Overwhelmed");
+
+      titleEl.textContent = "Commander Final Evaluation (Fog Lifted!)";
+      subEl.textContent = `Budget Spent: $${getL3Cost()}K / $${BUDGET_CAP}K | True Infections now revealed on map & chart`;
+      kpis = [
+        { lbl: "True Attack Rate", val: `${attackPct.toFixed(1)}%`, sub: `${Math.round(TOTAL_POP - totalS).toLocaleString()} total infected`, color: attackPct < 35 ? "#34d399" : "#f87171" },
+        { lbl: "Total Deceased (D)", val: totalDead.toLocaleString(), sub: hospExceeded ? "Elevated due to ICU overload!" : "Mortality controlled", color: "#f472b6" },
+        { lbl: "Peak True Active", val: Math.round(st.peakTrueActive).toLocaleString(), sub: `vs ${Math.round(icuCap / 1000)}K ICU Capacity`, color: hospExceeded ? "#ef4444" : "#60a5fa" },
+        { lbl: "Public Compliance", val: `${Math.round(st.compliance)}%`, sub: "Final public trust", color: st.compliance >= 60 ? "#34d399" : "#fbbf24" }
+      ];
+      insight = hospExceeded
+        ? "💡 Tactical Debrief: Hidden infections breached ICU capacity, driving deaths up. Try combining Rapid Tests/EWS with Medical Surge or Community measures!"
+        : "💡 Tactical Debrief: Excellent command under Fog of War — you protected hospital capacity and saved thousands of lives within budget!";
+    }
+
+    gradeEl.textContent = g;
+    gradeEl.style.background = col;
+    gradeEl.style.color = "#fff";
+    kpiGrid.innerHTML = kpis.map(k => `
+      <div class="dash-kpi" style="border-left-color:${k.color};">
+        <div class="dash-kpi-lbl">${k.lbl}</div>
+        <div class="dash-kpi-val" style="color:${k.color};">${k.val}</div>
+        <div class="dash-kpi-sub">${k.sub}</div>
+      </div>
+    `).join("");
+    insightEl.textContent = insight;
+    badgesEl.innerHTML = badges.map(b => `<span class="badge-pill">${b}</span>`).join("");
+    document.getElementById("btn-rep-pvp").style.display = state.level === 1 ? "inline-block" : "none";
+    if (g === "S" || g === "A") playSfx("fanfare");
+    document.getElementById("modal-report").classList.add("open");
+  }
+
+  // ============================================================================
+  // 6. Controls & Event Wiring
+  // ============================================================================
+  function startPlay() {
+    if (state.playing) return;
+    if (state.day >= state.simDays - 1) resetSimulation();
+    state.playing = true;
+    document.getElementById("btn-play").textContent = "⏸ Pause";
+    state.timer = setInterval(stepOneDay, state.speed === 2 ? 110 : 250);
+  }
+  function stopPlay() {
+    state.playing = false;
+    document.getElementById("btn-play").textContent = "▶ Play";
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+  }
+
+  // Populate dropdowns
+  const selDist = document.getElementById("sel-district");
+  const l1Origin = document.getElementById("l1-origin");
+  const guessOrigin = document.getElementById("guess-origin");
+  selDist.innerHTML = `<option value="All Hong Kong (City-wide)">All Hong Kong (City-wide)</option>` +
+    HK_DISTRICTS.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
+  const distOpts = HK_DISTRICTS.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
+  l1Origin.innerHTML = distOpts;
+  l1Origin.value = state.origin;
+  guessOrigin.innerHTML = distOpts;
+
+  selDist.addEventListener("change", e => { state.selectedDistrict = e.target.value; updateUI(); });
+  l1Origin.addEventListener("change", e => { state.origin = e.target.value; resetSimulation(); });
+  document.getElementById("l1-name").addEventListener("input", () => updateUI());
+  document.getElementById("sel-duration").addEventListener("change", e => {
+    state.simDays = parseInt(e.target.value, 10);
+    resetSimulation();
+  });
+
+  // Tab switching & Audio Toggle
+  document.getElementById("btn-audio").addEventListener("click", e => {
+    state.sfxEnabled = !state.sfxEnabled;
+    e.target.textContent = state.sfxEnabled ? "🔊 SFX" : "🔇 Muted";
+    if (state.sfxEnabled) playSfx("click");
+  });
+
+  document.getElementById("btn-speed").addEventListener("click", e => {
+    state.speed = state.speed === 1 ? 2 : 1;
+    e.target.textContent = `${state.speed}×`;
+    if (state.playing) {
+      clearInterval(state.timer);
+      state.timer = setInterval(stepOneDay, state.speed === 2 ? 110 : 250);
+    }
+    playSfx("click");
+  });
+
+  document.querySelectorAll(".bio-tab[data-level]").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".bio-tab[data-level]").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      state.level = parseInt(tab.getAttribute("data-level"), 10);
+      document.querySelectorAll(".level-ctrl").forEach(c => c.style.display = "none");
+      document.getElementById(`ctrl-level-${state.level}`).style.display = "block";
+      playSfx("click");
+      resetSimulation();
+    });
+  });
+
+  // Playback buttons
+  document.getElementById("btn-play").addEventListener("click", () => state.playing ? stopPlay() : startPlay());
+  document.getElementById("btn-step1").addEventListener("click", () => { stopPlay(); stepOneDay(); });
+  document.getElementById("btn-step5").addEventListener("click", () => {
+    stopPlay();
+    for (let k = 0; k < 5 && state.day < state.simDays - 1; k++) {
+      stepOneDay();
+      if (document.querySelector(".bio-modal-backdrop.open") || (state.level === 2 && state.day === 24 && !state.l2GodUnlocked)) break;
+    }
+  });
+  document.getElementById("btn-reset").addEventListener("click", resetSimulation);
+
+  // Level 1 DNA buttons
+  function syncDnaUI() {
+    const used = Object.values(state.dna).reduce((a, b) => a + b, 0);
+    const left = state.l1MaxDna - used;
+    const badge = document.getElementById("dna-phase-badge");
+    badge.textContent = state.l1Mutated ? `${left} / 10 Left (Phase 2)` : `${left} / 4 Left (Day 10: +6)`;
+    badge.style.color = left > 0 ? "#fbbf24" : "#f87171";
+    Object.entries(state.dna).forEach(([k, v]) => {
+      document.getElementById(`val-${k}`).textContent = v;
+    });
+    const codeEl = document.getElementById("l1-dna-code");
+    if (codeEl) codeEl.textContent = getL1DnaCode();
+  }
+  document.getElementById("btn-copy-dna").addEventListener("click", () => {
+    const code = getL1DnaCode();
+    if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+    const btn = document.getElementById("btn-copy-dna");
+    btn.textContent = "✅ Copied!";
+    setTimeout(() => { btn.textContent = "📋 Copy"; }, 1400);
+    playSfx("click");
+  });
+  document.querySelectorAll(".dna-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const trait = btn.getAttribute("data-trait");
+      const delta = parseInt(btn.getAttribute("data-d"), 10);
+      const used = Object.values(state.dna).reduce((a, b) => a + b, 0);
+      if (delta > 0 && (used >= state.l1MaxDna || state.dna[trait] >= 5)) return;
+      if (delta < 0 && state.dna[trait] <= 0) return;
+      state.dna[trait] += delta;
+      playSfx("click");
+      syncDnaUI();
+      updateUI();
+    });
+  });
+
+  // Level 2 controls & Floating Detective Dock
+  document.getElementById("l2-detect").addEventListener("input", e => {
+    state.l2Detect = parseInt(e.target.value, 10);
+    document.getElementById("lbl-l2-detect").textContent = `${state.l2Detect}%`;
+  });
+  document.getElementById("l2-delay").addEventListener("input", e => {
+    state.l2Delay = parseInt(e.target.value, 10);
+    document.getElementById("lbl-l2-delay").textContent = `${state.l2Delay} days`;
+  });
+  document.getElementById("btn-l2-guess").addEventListener("click", () => { stopPlay(); openL2Dock(); });
+  document.getElementById("btn-l2-reroll").addEventListener("click", resetSimulation);
+  document.getElementById("btn-l2-min").addEventListener("click", e => {
+    e.stopPropagation();
+    const dock = document.getElementById("l2-dock");
+    dock.classList.toggle("minimized");
+    document.getElementById("btn-l2-min").textContent = dock.classList.contains("minimized") ? "+ Expand" : "− Minimize";
+  });
+  document.getElementById("l2-dock-header").addEventListener("click", () => {
+    const dock = document.getElementById("l2-dock");
+    if (dock.classList.contains("minimized")) {
+      dock.classList.remove("minimized");
+      document.getElementById("btn-l2-min").textContent = "− Minimize";
+    }
+  });
+  document.getElementById("btn-l2-close").addEventListener("click", e => {
+    e.stopPropagation();
+    document.getElementById("l2-dock").classList.remove("open");
+  });
+  document.getElementById("btn-l2-continue").addEventListener("click", () => {
+    document.getElementById("l2-dock").classList.remove("open");
+  });
+
+  document.getElementById("btn-l2-submit").addEventListener("click", () => {
+    const snap = state.history[state.day];
+    const totalTrue = Math.round(snap.I.reduce((a, b) => a + b, 0));
+    const totalHosp = Math.round(snap.I_hosp.reduce((a, b) => a + b, 0));
+    const actualTier = totalTrue < 50000 ? 0 : totalTrue < 200000 ? 1 : totalTrue < 600000 ? 2 : 3;
+    const guessTier = parseInt(document.getElementById("guess-total").value, 10);
+    const guessOrig = document.getElementById("guess-origin").value;
+
+    const ranked = HK_DISTRICTS.map((d, i) => ({
+      name: d.name,
+      pct: (snap.I[i] / d.pop) * 100.0,
+      cases: Math.round(snap.I[i])
+    })).sort((a, b) => b.pct - a.pct);
+
+    const isExactOrig = guessOrig === state.l2Origin;
+    const isNeighborOrig = (HK_NEIGHBORS[state.l2Origin] || []).includes(guessOrig);
+
+    let acc = 20;
+    if (guessTier === actualTier) acc += 40;
+    else if (Math.abs(guessTier - actualTier) === 1) acc += 20;
+    if (isExactOrig) acc += 40;
+    else if (isNeighborOrig) acc += 20;
+
+    state.l2GuessAccuracy = acc;
+    state.l2GodUnlocked = true;
+
+    const mult = totalHosp > 0 ? (totalTrue / totalHosp).toFixed(1) : "∞";
+    document.getElementById("l2-dock-title").textContent = `🔓 Ground Truth Revealed (Day ${state.day})`;
+    document.getElementById("l2-rev-score").textContent = `Accuracy: ${acc}%`;
+    document.getElementById("l2-rev-true").textContent = totalTrue.toLocaleString();
+    document.getElementById("l2-rev-mult").textContent = `Hospital: ${totalHosp.toLocaleString()} (${mult}× larger!)`;
+    document.getElementById("l2-rev-origin").textContent = state.l2Origin;
+    document.getElementById("l2-rev-origin-verdict").textContent = isExactOrig
+      ? "✅ Exact Patient Zero match!"
+      : isNeighborOrig
+        ? `🟡 Close! ${guessOrig} borders ${state.l2Origin}.`
+        : `Your guess: ${guessOrig}`;
+    document.getElementById("l2-rev-gcase-verdict").textContent = guessTier === actualTier
+      ? `✅ Cases tier exact match (${TIER_LABELS[guessTier]})`
+      : `Your tier: ${TIER_LABELS[guessTier]} · Actual: ${TIER_LABELS[actualTier]}`;
+    document.getElementById("l2-rev-top3").innerHTML = ranked.slice(0, 3).map((r, i) =>
+      `<strong>#${i + 1} ${r.name}</strong>: ${r.pct.toFixed(1)}% (${r.cases.toLocaleString()})`
+    ).join("<br>");
+
+    document.getElementById("l2-form-view").style.display = "none";
+    document.getElementById("l2-reveal-view").style.display = "block";
+    document.getElementById("l2-god-status").innerHTML = `🔓 <strong>Revealed!</strong> Origin: ${state.l2Origin} · Accuracy: ${acc}%`;
+    updateUI();
+  });
+
+  // Level 3 Scenario selector & Classmate DNA PvP Import
+  document.getElementById("l3-scenario").addEventListener("change", e => {
+    state.l3Scenario = e.target.value;
+    document.getElementById("l3-custom-wrap").style.display = state.l3Scenario === "custom" ? "flex" : "none";
+    playSfx("click");
+    resetSimulation();
+  });
+  document.getElementById("btn-apply-dna").addEventListener("click", () => {
+    const raw = document.getElementById("l3-dna-input").value.trim();
+    const parts = raw.split("-").map(x => parseInt(x, 10));
+    if (parts.length !== 5 || parts.some(x => isNaN(x) || x < 0 || x > 5) || parts.reduce((a, b) => a + b, 0) > 10) {
+      return alert("Invalid DNA Code! Enter 5 numbers (0–5) separated by dashes, summing to ≤ 10 (e.g. 3-2-2-1-2).");
+    }
+    state.l3CustomDna = parts;
+    state.l3Scenario = "custom";
+    playSfx("alert");
+    resetSimulation();
+  });
+
+  // Level 3 Policy Hub modal & quick containment button
+  document.getElementById("btn-open-policy-hub").addEventListener("click", () => {
+    stopPlay();
+    renderPolicyHub();
+    document.getElementById("modal-policies").classList.add("open");
+  });
+  document.getElementById("btn-close-policy-hub").addEventListener("click", () => closeModal("modal-policies"));
+  document.getElementById("btn-quick-target").addEventListener("click", () => toggleL3Policy("targeted"));
+  document.querySelectorAll(".pol-cat-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".pol-cat-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.l3Cat = btn.getAttribute("data-cat");
+      renderPolicyHub();
+    });
+  });
+
+  // Report modal buttons
+  document.getElementById("btn-rep-pvp").addEventListener("click", () => {
+    const code = getL1DnaCode();
+    state.l3CustomDna = [state.dna.droplet, state.dna.stealth, state.dna.mtr, state.dna.shedding, state.dna.lethality];
+    state.l3Scenario = "custom";
+    document.getElementById("l3-scenario").value = "custom";
+    document.getElementById("l3-dna-input").value = code;
+    document.getElementById("l3-custom-wrap").style.display = "flex";
+    closeModal("modal-report");
+    document.querySelector('.bio-tab[data-level="3"]').click();
+  });
+  document.getElementById("btn-rep-close").addEventListener("click", () => closeModal("modal-report"));
+  document.getElementById("btn-rep-retry").addEventListener("click", () => {
+    closeModal("modal-report");
+    resetSimulation();
+  });
+
+  // Initialize
+  resetSimulation();
+})();
+</script>
+```
