@@ -172,8 +172,8 @@ Yu Cheng Hsu
 <section id="intended-learning-outcomes" class="slide level2 c">
 <h2>Intended learning outcomes</h2>
 <ul>
-<li>Recognize and apply Bernoulli and binomial distributions in statistical models</li>
-<li>Derive the binomial and negative binomial distributions</li>
+<li>Recognize and apply Bernoulli, binomial, geometric, negative binomial, and hypergeometric distributions in statistical models</li>
+<li>Derive sums of independent binomials via MGFs and explain Beta-Binomial overdispersion</li>
 </ul>
 </section>
 <section id="bernoulli-distribution" class="slide level2 smaller">
@@ -326,7 +326,7 @@ P_Y \left( y \right)
 </section>
 <section id="illustration" class="slide level2">
 <h2>Illustration</h2>
-<div id="c01e6e47" class="cell" data-execution_count="1">
+<div id="32d37270" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -387,7 +387,7 @@ P\left( X = x \mid r, p \right) \; = \;
 </section>
 <section id="illustration-1" class="slide level2">
 <h2>Illustration</h2>
-<div id="2b66a826" class="cell" data-execution_count="2">
+<div id="5affc3b3" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -426,7 +426,7 @@ p (1 - p)^{x - 1}
 </section>
 <section id="illustration-2" class="slide level2">
 <h2>Illustration</h2>
-<div id="e8c49870" class="cell" data-execution_count="3">
+<div id="6937ebae" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -449,8 +449,8 @@ P(T=t)=(1-\frac{1}{2N_e})^{t-1}(\frac{1}{2N_e})
 </div><div class="column">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../../assets/images/biof2014/coalescent.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Coalescent illustration from @nakagome2015use"><img data-src="../../../assets/images/biof2014/coalescent.png" alt="Coalescent illustration from Nakagome (2015)"></a></p>
-<figcaption>Coalescent illustration from <span class="citation" data-cites="nakagome2015use">Nakagome (<a href="#/example-capture-and-re-capture-experiment-optional-1" role="doc-biblioref" onclick="">2015</a>)</span></figcaption>
+<p><a href="../../..\assets/images/biof2014/coalescent.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Coalescent illustration from @nakagome2015use"><img data-src="../../..\assets/images/biof2014/coalescent.png" alt="Coalescent illustration from Nakagome (2015)"></a></p>
+<figcaption>Coalescent illustration from <span class="citation" data-cites="nakagome2015use">Nakagome (<a href="#/illustration-binomial-vs.-beta-binomial-overdispersion" role="doc-biblioref" onclick="">2015</a>)</span></figcaption>
 </figure>
 </div>
 </div></div>
@@ -546,7 +546,7 @@ P(X=i | N)\frac{\binom{M}{i}\binom{N-M}{n-i}}{\binom{N}{n}}
 \]</span></p>
 </div></div>
 </section>
-<section id="example-capture-and-re-capture-experiment-optional-1" class="slide level2 smaller scrollable">
+<section id="example-capture-and-re-capture-experiment-optional-1" class="slide level2 smaller">
 <h2>Example: Capture and Re-capture Experiment (Optional)</h2>
 <div class="columns">
 <div class="column">
@@ -569,6 +569,68 @@ P(X=i | N)\frac{\binom{M}{i}\binom{N-M}{n-i}}{\binom{N}{n}}
 \end{aligned}
 \]</span></p>
 </div><p>The best estimation of population size the larget integer less than <span class="math inline">\(\frac{mn}{i}\)</span></p>
+</div>
+</section>
+<section id="moment-generating-functions-mgf" class="slide level2 smaller">
+<h2>Moment Generating Functions (MGF)</h2>
+<p>From Casella &amp; Berger (Ch. 2.3), the <strong>Moment Generating Function</strong> of <span class="math inline">\(X\)</span> is <span class="math inline">\(M_X(t) = \mathbb{E}[e^{tX}]\)</span> (if finite near <span class="math inline">\(t=0\)</span>).</p>
+<div class="columns">
+<div class="column">
+<p><strong>Why is MGF useful?</strong></p>
+<ol type="1">
+<li><strong>Generates moments by differentiation:</strong> <span class="math display">\[\mathbb{E}[X^k] = M_X^{(k)}(0)\]</span></li>
+<li><strong>Uniqueness:</strong> If two distributions have the same MGF near 0, they are the <strong>same distribution</strong>.</li>
+<li><strong>Sums of independent RVs:</strong> <span class="math display">\[M_{X+Y}(t) = M_X(t)\,M_Y(t)\]</span></li>
+</ol>
+</div><div class="column">
+<p><strong>Example: Sum of Binomials</strong></p>
+<p>For <span class="math inline">\(X \sim \text{Bin}(n, p)\)</span>, <span class="math inline">\(M_X(t) = (1 - p + pe^t)^n\)</span>. If <span class="math inline">\(X_1 \sim \text{Bin}(n_1, p)\)</span> and <span class="math inline">\(X_2 \sim \text{Bin}(n_2, p)\)</span> are independent:</p>
+<div class="hide">
+<p><span class="math display">\[
+\begin{aligned}
+M_{X_1 + X_2}(t) &amp;= (1 - p + pe^t)^{n_1}(1 - p + pe^t)^{n_2} \\
+&amp;= (1 - p + pe^t)^{n_1 + n_2} \\
+\implies X_1 + X_2 &amp;\sim \text{Bin}(n_1 + n_2, p)
+\end{aligned}
+\]</span></p>
+</div>
+</div></div>
+</section>
+<section id="overdispersion-beta-binomial-model" class="slide level2 smaller">
+<h2>Overdispersion: Beta-Binomial Model</h2>
+<p>In real sequencing experiments (e.g., <strong>allele-specific expression</strong> or <strong>DNA methylation</strong> across <span class="math inline">\(n\)</span> reads), samples rarely share the exact same probability <span class="math inline">\(p\)</span>.</p>
+<div class="columns">
+<div class="column">
+<p><strong>Hierarchical Generative Story</strong></p>
+<ol type="1">
+<li>Sample-specific probability varies: <span class="math display">\[p_i \sim \text{Beta}(\alpha, \beta)\]</span></li>
+<li>Read count given <span class="math inline">\(p_i\)</span>: <span class="math display">\[X_i \mid p_i \sim \text{Bin}(n, p_i)\]</span></li>
+</ol>
+<p>Marginalizing out <span class="math inline">\(p_i\)</span> gives the <strong>Beta-Binomial</strong> distribution!</p>
+</div><div class="column">
+<p><strong>Mean &amp; Overdispersed Variance</strong></p>
+<p>Let <span class="math inline">\(\mu_p = \frac{\alpha}{\alpha+\beta}\)</span>. Then <span class="math inline">\(\mathbb{E}[X] = n\mu_p\)</span>, while:</p>
+<div class="hide">
+<p><span class="math display">\[
+\text{Var}(X) = n\mu_p(1-\mu_p)\underbrace{\left(1 + \frac{n-1}{\alpha + \beta + 1}\right)}_{\text{Overdispersion factor } &gt; 1}
+\]</span></p>
+</div>
+<ul>
+<li>Standard Binomial assumes <span class="math inline">\(\text{Var}(X) = n\mu_p(1-\mu_p)\)</span>.</li>
+<li>Ignoring overdispersion leads to <strong>underestimated SEs</strong> and inflated false positives!</li>
+</ul>
+</div></div>
+</section>
+<section id="illustration-binomial-vs.-beta-binomial-overdispersion" class="slide level2 smaller scrollable">
+<h2>Illustration: Binomial vs.&nbsp;Beta-Binomial Overdispersion</h2>
+<div id="30ac66fb" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><a href="2-binomial-full_files/figure-revealjs/cell-5-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5"><img data-src="2-binomial-full_files/figure-revealjs/cell-5-output-1.png"></a></p>
+</figure>
+</div>
+</div>
 </div>
 
 

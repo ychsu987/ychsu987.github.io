@@ -222,7 +222,7 @@ T = \frac{Z}{\sqrt{V / \nu}} \sim t_\nu
 <li><strong>Bioinformatics use:</strong> small-sample differential expression (<span class="math inline">\(t\)</span>-test, <code>limma</code> moderated <span class="math inline">\(t\)</span>-statistic).</li>
 </ul>
 </div><div class="column">
-<div id="4d575a48" class="cell" data-execution_count="1">
+<div id="fa99c98d" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -261,7 +261,7 @@ p \sim \text{Beta}(\alpha, \beta), \; k \mid p \sim \text{Bin}(n, p) \implies p 
 <li><strong>Connection to Lecture 4:</strong> The Dirichlet distribution is simply the <strong>multivariate generalization</strong> of the Beta distribution (<span class="math inline">\(K=2\)</span> Dirichlet <span class="math inline">\(\equiv\)</span> Beta)!</li>
 </ul>
 </div><div class="column">
-<div id="f45848f4" class="cell" data-execution_count="2">
+<div id="636ee446" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -283,7 +283,7 @@ p \sim \text{Beta}(\alpha, \beta), \; k \mid p \sim \text{Bin}(n, p) \implies p 
 <li><p><strong>Interpretation:</strong> <span class="hide"> The posterior mean is a weighted average of the prior mean and the sample mean, weighted by their respective precisions. </span></p></li>
 </ul>
 </div><div class="column">
-<div id="5229f2f1" class="cell" data-execution_count="3">
+<div id="d4af53d8" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -305,7 +305,7 @@ p \sim \text{Beta}(\alpha, \beta), \; k \mid p \sim \text{Bin}(n, p) \implies p 
 <li><p>The posterior predictive distribution follows a non-standardized Student’s t-distribution.</p></li>
 </ul>
 </div><div class="column">
-<div id="99c4dd04" class="cell" data-execution_count="4">
+<div id="cd925c7a" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -513,7 +513,7 @@ Z \leadsto N(0,1) \\
 <li>Does this 0.2 difference from 0 so important?</li>
 </ul>
 </div><div class="column" style="width:55%;">
-<div id="4dab199b" class="cell" data-execution_count="5">
+<div id="b740e0f1" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -528,15 +528,87 @@ Z \leadsto N(0,1) \\
 <h2>Curse of big data in bioinformatics</h2>
 <p>Suppose a <strong>single-cell RNA-seq</strong> dataset measures a gene across <span class="math inline">\(n = 50{,}000\)</span> cells per condition, and the observed mean expression difference is tiny (<span class="math inline">\(\Delta = 0.02\)</span> log-CPM, <span class="math inline">\(\sigma = 1.0\)</span>).</p>
 <ul>
-<li>Standard error: <span class="math inline">\(\text{SE} = \frac{\sigma}{\sqrt{n}} = \frac{1.0}{\sqrt{50{,}000}} \approx 0.0045\)</span></li>
-<li>Test statistic: <span class="math inline">\(Z = \frac{0.02}{0.0045} \approx 4.47 \implies p &lt; 10^{-5}\)</span> (<strong>statistically significant!</strong>)</li>
+<li><p>Standard error: <span class="math inline">\(\text{SE} = \frac{\sigma}{\sqrt{n}} = \frac{1.0}{\sqrt{50{,}000}} \approx 0.0045\)</span></p></li>
+<li><p>Test statistic: <span class="math inline">\(Z = \frac{0.02}{0.0045} \approx 4.47 \implies p &lt; 10^{-5}\)</span> (<strong>statistically significant!</strong>)</p></li>
+<li><p><strong>Takeaway</strong></p></li>
 </ul>
-<p><strong>Takeaway</strong></p>
 <div class="hide">
 <ul>
 <li>With huge <span class="math inline">\(n\)</span>, <strong>even biologically meaningless differences become statistically significant</strong> because <span class="math inline">\(\text{SE} \propto 1/\sqrt{n} \to 0\)</span>.</li>
 <li>Always report <strong>effect size</strong> (e.g., <span class="math inline">\(\log_2\)</span> fold-change, odds ratio, confidence interval) alongside <span class="math inline">\(p\)</span>-values — <em>statistical significance <span class="math inline">\(\neq\)</span> biological significance</em>.</li>
 </ul>
+</div>
+</section>
+<section id="transformations-the-log-normal-distribution" class="slide level2 smaller">
+<h2>Transformations &amp; the Log-Normal Distribution</h2>
+<p>From Casella &amp; Berger (Ch. 2.1), if <span class="math inline">\(Y = g(X)\)</span> is strictly monotone, its pdf transforms via the <strong>Jacobian</strong>: <span class="math display">\[f_Y(y) = f_X\big(g^{-1}(y)\big) \left|\frac{d}{dy}g^{-1}(y)\right|\]</span></p>
+<div class="columns">
+<div class="column">
+<p><strong>Application: Log-Normal (<span class="math inline">\(Y = e^X\)</span>, <span class="math inline">\(X \sim N(\mu, \sigma^2)\)</span>)</strong></p>
+<div class="hide">
+<p><span class="math display">\[
+f_Y(y) = \frac{1}{y\sqrt{2\pi}\sigma} \exp\!\left(-\frac{(\ln y - \mu)^2}{2\sigma^2}\right), \quad y &gt; 0
+\]</span></p>
+</div>
+</div><div class="column">
+<p><strong>Why so common in bioinformatics?</strong></p>
+<ul>
+<li>Products of many independent multiplicative factors (cell growth, fluorescence intensity, RNA-seq TPM/FPKM) become <strong>Normal on the log scale</strong> by CLT!</li>
+<li>That is why bioinformatics pipelines routinely analyze <span class="math inline">\(\log_2(\text{expression} + 1)\)</span>.</li>
+</ul>
+</div></div>
+</section>
+<section id="bayes-estimators-under-different-loss-functions" class="slide level2 smaller">
+<h2>Bayes Estimators Under Different Loss Functions</h2>
+<p>Suppose we have a posterior <span class="math inline">\(p(\theta \mid x)\)</span>. Which <strong>single point estimate</strong> <span class="math inline">\(\hat{\theta}(x)\)</span> should we report? From Casella &amp; Berger (Ch. 7.2–7.3), it depends on the <strong>loss function</strong> <span class="math inline">\(L(\theta, a)\)</span>:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Loss Function <span class="math inline">\(L(\theta, a)\)</span></th>
+<th>Bayes Risk Minimizer (<span class="math inline">\(\arg\min_a \mathbb{E}[L(\theta, a) \mid x]\)</span>)</th>
+<th>Property</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Squared Error:</strong> <span class="math inline">\((\theta - a)^2\)</span></td>
+<td><strong>Posterior Mean</strong> <span class="math inline">\(\mathbb{E}[\theta \mid x]\)</span></td>
+<td>Standard Bayesian estimator</td>
+</tr>
+<tr class="even">
+<td><strong>Absolute Error:</strong> <span class="math inline">\(|\theta - a|\)</span></td>
+<td><strong>Posterior Median</strong></td>
+<td>Robust to skewed posteriors</td>
+</tr>
+<tr class="odd">
+<td><strong>0–1 Loss (as <span class="math inline">\(\epsilon \to 0\)</span>):</strong> <span class="math inline">\(I(|\theta - a| &gt; \epsilon)\)</span></td>
+<td><strong>Posterior Mode (MAP)</strong></td>
+<td>Bridges Bayes to penalized MLE</td>
+</tr>
+</tbody>
+</table>
+<div class="hide">
+<ul>
+<li>For symmetric posteriors (like Normal-Normal), Mean <span class="math inline">\(=\)</span> Median <span class="math inline">\(=\)</span> Mode. For skewed posteriors (like Gamma or Beta), they differ!</li>
+</ul>
+</div>
+</section>
+<section id="prior-sensitivity-posterior-consistency" class="slide level2 smaller">
+<h2>Prior Sensitivity &amp; Posterior Consistency</h2>
+<p>What happens when two researchers start with <strong>different priors</strong> as the sample size <span class="math inline">\(n\)</span> grows?</p>
+<div id="04a5a937" class="cell" data-execution_count="6">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><a href="6-continuous-full_files/figure-revealjs/cell-7-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6"><img data-src="6-continuous-full_files/figure-revealjs/cell-7-output-1.png"></a></p>
+</figure>
+</div>
+</div>
 </div>
 
 

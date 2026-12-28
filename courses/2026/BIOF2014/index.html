@@ -40,7 +40,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-fc539113232677d296c547e50173fa21.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-f9e6e4d29af3f5f6ee06eaf03ed5edd8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -74,6 +74,35 @@ if (/print-pdf|view=print/i.test(window.location.search)) {
 }
 </script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -104,46 +133,19 @@ if (/print-pdf|view=print/i.test(window.location.search)) {
     </a>
     <ul class="dropdown-menu" aria-labelledby="nav-menu-courses">    
         <li>
-    <a class="dropdown-item" href="../../../talks.html">
- <span class="dropdown-text">Invited talks</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="../../../hybridPBL.html">
- <span class="dropdown-text">Hybrid PBL Lectures</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="../../../quant.html">
- <span class="dropdown-text">Quantitative analysis</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="../../../courses.html">
- <span class="dropdown-text">Course overview (Current Term + Archive)</span></a>
+ <span class="dropdown-text">By Course &amp; Term</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../programming.html">
- <span class="dropdown-text">Scientific computing</span></a>
+    <a class="dropdown-item" href="../../../topics.html">
+ <span class="dropdown-text">By Topic</span></a>
   </li>  
     </ul>
   </li>
-  <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-teaching" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">Teaching</span>
-    </a>
-    <ul class="dropdown-menu" aria-labelledby="nav-menu-teaching">    
-        <li>
-    <a class="dropdown-item" href="../../../teaching/plague-sim-v2.html">
- <span class="dropdown-text">HK Bio-Command Simulator (Interactive)</span></a>
+  <li class="nav-item">
+    <a class="nav-link" href="../../../talks.html"> 
+<span class="menu-text">Talks</span></a>
   </li>  
-        <li>
-    <a class="dropdown-item" href="../../../teaching/plague-briefing.html">
- <span class="dropdown-text">Classroom Briefing (RevealJS)</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="../../../teaching/plague-sim.html">
- <span class="dropdown-text">Legacy Simulator (Shinylive)</span></a>
-  </li>  
-    </ul>
-  </li>
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
@@ -185,7 +187,7 @@ if (/print-pdf|view=print/i.test(window.location.search)) {
 </header>
 
 
-<p>Lecture and tutorial materials for BIOF2014. Use <strong>Blank</strong> for student-facing slides/problem sets, <strong>✍️ Annotated</strong> for in-class sketch notes, and <strong>Full</strong> for complete solutions.</p>
+<p>Lecture and tutorial materials for BIOF2014 (10-lecture curriculum). Use <strong>Blank</strong> for student-facing slides/problem sets, <strong>✍️ Annotated</strong> for in-class sketch notes, and <strong>Full</strong> for complete solutions.</p>
 <section id="lectures" class="level2">
 <h2 class="anchored" data-anchor-id="lectures">Lectures</h2>
 <table class="caption-top table">
@@ -205,58 +207,64 @@ if (/print-pdf|view=print/i.test(window.location.search)) {
 <td>—</td>
 </tr>
 <tr class="even">
-<td>1 — Uniform Distribution</td>
+<td>1 — Uniform &amp; Empirical Distributions</td>
 <td><a href="../../../courses/2026/BIOF2014/1-distribution.html">Blank</a></td>
 <td><a href="../../2025/BIOF2014/sketches/1-distribution-sketch.pdf">✍️ Annotated PDF</a></td>
 <td><a href="../../../courses/2026/BIOF2014/1-distribution-full.html">Full</a></td>
 </tr>
 <tr class="odd">
-<td>2 — Discrete Distribution Family (Binomial)</td>
+<td>2 — Discrete Distribution Family (Binomial &amp; Beta-Binomial)</td>
 <td><a href="../../../courses/2026/BIOF2014/2-binomial.html">Blank</a></td>
 <td><a href="../../2025/BIOF2014/sketches/2-Discrete distribution family-sketch.pdf">✍️ Annotated PDF</a></td>
 <td><a href="../../../courses/2026/BIOF2014/2-binomial-full.html">Full</a></td>
 </tr>
 <tr class="even">
-<td>3 — Multivariate Statistics</td>
+<td>3 — Multivariate Statistics &amp; Bayesian Updating</td>
 <td><a href="../../../courses/2026/BIOF2014/3-multivariate.html">Blank</a></td>
 <td><a href="../../2025/BIOF2014/sketches/3-multivariate-sketch.pdf">✍️ Annotated PDF</a></td>
 <td><a href="../../../courses/2026/BIOF2014/3-multivariate-full.html">Full</a></td>
 </tr>
 <tr class="odd">
-<td>4 — Discrete Distribution Family (Multivariate Discrete)</td>
+<td>4 — Multinomial, Dirichlet &amp; Bayesian Inference</td>
 <td><a href="../../../courses/2026/BIOF2014/4-multinomial.html">Blank</a></td>
 <td><a href="../../2025/BIOF2014/sketches/4-Discrete distribution family-2-sketch.pdf">✍️ Annotated PDF</a></td>
 <td><a href="../../../courses/2026/BIOF2014/4-multinomial-full.html">Full</a></td>
 </tr>
 <tr class="even">
-<td>5 — Measuring in Intervals (Poisson and Related)</td>
+<td>5 — Measuring in Intervals (Poisson, Exponential &amp; Gamma)</td>
 <td><a href="../../../courses/2026/BIOF2014/5-poisson.html">Blank</a></td>
 <td><a href="../../2025/BIOF2014/sketches/5-Discrete distribution family-3-sketch.pdf">✍️ Annotated PDF</a></td>
 <td><a href="../../../courses/2026/BIOF2014/5-poisson-full.html">Full</a></td>
 </tr>
 <tr class="odd">
-<td>6 — Continuous Distribution Family</td>
+<td>6 — Continuous Distributions, Limit Theorems &amp; Bayes Estimators</td>
 <td><a href="../../../courses/2026/BIOF2014/6-continuous.html">Blank</a></td>
 <td><a href="../../2025/BIOF2014/sketches/6-Continuous distribution family-sketch.pdf">✍️ Annotated PDF</a></td>
 <td><a href="../../../courses/2026/BIOF2014/6-continuous-full.html">Full</a></td>
 </tr>
 <tr class="even">
-<td>7 — Parametric Estimation (MLE and Hypothesis Testing)</td>
+<td>7 — Parametric Estimation, Hypothesis Testing &amp; FDR</td>
 <td><a href="../../../courses/2026/BIOF2014/7-model-fitting.html">Blank</a></td>
 <td><a href="../../2025/BIOF2014/sketches/7-Model fitting-sketch.pdf">✍️ Annotated PDF</a></td>
 <td><a href="../../../courses/2026/BIOF2014/7-model-fitting-full.html">Full</a></td>
 </tr>
 <tr class="odd">
-<td>8 — Generalized Linear Models (Logistic, Multinomial &amp; Ordinal)</td>
+<td>8 — Generalized Linear Models (Logistic, Poisson &amp; Negative Binomial)</td>
 <td><a href="../../../courses/2026/BIOF2014/8-glm.html">Blank</a></td>
 <td>—</td>
 <td><a href="../../../courses/2026/BIOF2014/8-glm-full.html">Full</a></td>
 </tr>
 <tr class="even">
-<td>9 — Parametric Estimation (EM Algorithm)</td>
-<td><a href="../../../courses/2026/BIOF2014/9-em.html">Blank</a></td>
+<td>9 — Regularization &amp; Bayesian Shrinkage (<span class="math inline">\(p \gg n\)</span>)</td>
+<td><a href="../../../courses/2026/BIOF2014/9-regularization.html">Blank</a></td>
+<td>—</td>
+<td><a href="../../../courses/2026/BIOF2014/9-regularization-full.html">Full</a></td>
+</tr>
+<tr class="odd">
+<td>10 — Latent Variables &amp; EM Algorithm (GMM &amp; MAP-EM)</td>
+<td><a href="../../../courses/2026/BIOF2014/10-em.html">Blank</a></td>
 <td><a href="../../2025/BIOF2014/sketches/8-EM-sketch.pdf">✍️ Annotated PDF</a></td>
-<td><a href="../../../courses/2026/BIOF2014/9-em-full.html">Full</a></td>
+<td><a href="../../../courses/2026/BIOF2014/10-em-full.html">Full</a></td>
 </tr>
 </tbody>
 </table>
@@ -324,10 +332,24 @@ if (/print-pdf|view=print/i.test(window.location.search)) {
 <td>—</td>
 </tr>
 <tr class="even">
-<td>9 — Expectation-Maximization Algorithm (WebR)</td>
+<td>8 — Generalized Linear Models &amp; Overdispersion (WebR)</td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-8.html">Open</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-8-slides.html">Slides</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-8-full.html">Full</a></td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>9 — Regularization &amp; Bayesian Shrinkage (WebR)</td>
 <td><a href="../../../courses/2026/BIOF2014/tutorial-9.html">Open</a></td>
 <td><a href="../../../courses/2026/BIOF2014/tutorial-9-slides.html">Slides</a></td>
 <td><a href="../../../courses/2026/BIOF2014/tutorial-9-full.html">Full</a></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>10 — Expectation-Maximization Algorithm (WebR)</td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-10.html">Open</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-10-slides.html">Slides</a></td>
+<td><a href="../../../courses/2026/BIOF2014/tutorial-10-full.html">Full</a></td>
 <td>—</td>
 </tr>
 </tbody>

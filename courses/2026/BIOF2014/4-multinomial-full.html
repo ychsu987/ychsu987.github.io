@@ -172,8 +172,8 @@ Yu Cheng Hsu
 <section id="intended-learning-outcomes" class="slide level2">
 <h2>Intended learning outcomes</h2>
 <ul>
-<li>Define the properties of Categorical, Multinomial, and Dirichlet distributions.</li>
-<li>Explain the use of the Dirichlet distribution as a conjugate prior and the concept of pseudo-counts.</li>
+<li>Define the properties of Categorical, Multinomial, and Dirichlet distributions and model overdispersion with Dirichlet-Multinomial.</li>
+<li>Apply conjugate priors (pseudo-counts) and contrast Bayesian credible intervals and Bayes factors with frequentist inference.</li>
 </ul>
 </section>
 <section id="categorical-distribution" class="slide level2 smaller">
@@ -249,7 +249,7 @@ p(X=i)=p_i
 <ul>
 <li>You can view the Dirichlet distribution as a multivariate version of the Beta distribution.</li>
 </ul>
-<div id="20a690fa" class="cell" data-execution_count="1">
+<div id="872a4325" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -336,7 +336,7 @@ P(x_{N+1} = j \mid D, \mathbf{\alpha}) = \frac{\alpha_j + c_j}{\sum_{i=1}^K (\al
 <section id="illustration-of-dirichlet-prior" class="slide level2 smaller">
 <h2>Illustration of Dirichlet Prior</h2>
 <p>Dirichlet prior adds a psuedo <span class="math inline">\(\alpha\)</span> observations. (The observed data is [8,2,2])</p>
-<div id="ca8ee748" class="cell" data-execution_count="2">
+<div id="2d33e235" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -386,7 +386,7 @@ P(\textbf{p} \mid \mathbf{x}, \mathbf{\alpha}) \propto \left( \prod_{i=1}^K p_i^
 \]</span></p>
 </div>
 <p><strong>Interpretation</strong>: The <span class="math inline">\(\alpha_i\)</span> values act as “imaginary” observations seen before the experiment.</p>
-<div id="d571dd53" class="cell" data-execution_count="3">
+<div id="850f2285" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -444,7 +444,7 @@ P(\textbf{p} \mid \mathbf{x}, \mathbf{\alpha}) \propto \left( \prod_{i=1}^K p_i^
 <p><strong>Motif discovery</strong></p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../../assets/images/biof2014/motif.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Motif discovery from @d2006does"><img data-src="../../../assets/images/biof2014/motif.png" style="width:70.0%" alt="Motif discovery from D’haeseleer (2006)"></a></p>
+<p><a href="../../..\assets/images/biof2014/motif.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Motif discovery from @d2006does"><img data-src="../../..\assets/images/biof2014/motif.png" style="width:70.0%" alt="Motif discovery from D’haeseleer (2006)"></a></p>
 <figcaption>Motif discovery from <span class="citation" data-cites="d2006does">D’haeseleer (<a href="#/bibliography" role="doc-biblioref" onclick="">2006</a>)</span></figcaption>
 </figure>
 </div>
@@ -452,11 +452,190 @@ P(\textbf{p} \mid \mathbf{x}, \mathbf{\alpha}) \propto \left( \prod_{i=1}^K p_i^
 <p><strong>Metagenomics</strong></p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../../assets/images/biof2014/microbiome.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Gut microbiome composition of different types from @arumugam2011enterotypes"><img data-src="../../../assets/images/biof2014/microbiome.jpg" style="width:70.0%" alt="Gut microbiome composition of different types from Arumugam et al. (2011)"></a></p>
+<p><a href="../../..\assets/images/biof2014/microbiome.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Gut microbiome composition of different types from @arumugam2011enterotypes"><img data-src="../../..\assets/images/biof2014/microbiome.jpg" style="width:70.0%" alt="Gut microbiome composition of different types from Arumugam et al. (2011)"></a></p>
 <figcaption>Gut microbiome composition of different types from <span class="citation" data-cites="arumugam2011enterotypes">Arumugam et al. (<a href="#/bibliography" role="doc-biblioref" onclick="">2011</a>)</span></figcaption>
 </figure>
 </div>
 </div></div>
+</section>
+<section id="overdispersion-in-counts-dirichlet-multinomial" class="slide level2 smaller">
+<h2>Overdispersion in Counts: Dirichlet-Multinomial</h2>
+<p>Just like Binomial underestimates variance when <span class="math inline">\(p\)</span> varies across samples, <strong>Multinomial</strong> underestimates variance in <strong>metagenomics / microbiome</strong> relative abundance data!</p>
+<div class="columns">
+<div class="column">
+<p><strong>Generative Model</strong></p>
+<ol type="1">
+<li>Sample-specific composition vector: <span class="math display">\[\mathbf{p}_i \sim \text{Dirichlet}(\boldsymbol{\alpha}), \quad \alpha_0 = \sum_{k=1}^K \alpha_k\]</span></li>
+<li>Sequencing read counts (<span class="math inline">\(N\)</span> total reads): <span class="math display">\[\mathbf{X}_i \mid \mathbf{p}_i \sim \text{Multinomial}(N, \mathbf{p}_i)\]</span></li>
+</ol>
+</div><div class="column">
+<p><strong>Marginal Mean &amp; Variance</strong></p>
+<p>Let <span class="math inline">\(\mu_k = \frac{\alpha_k}{\alpha_0}\)</span>. Then <span class="math inline">\(\mathbb{E}[X_{ik}] = N\mu_k\)</span>, and:</p>
+<div class="hide">
+<p><span class="math display">\[
+\text{Var}(X_{ik}) = N\mu_k(1-\mu_k)\left(1 + \frac{N - 1}{\alpha_0 + 1}\right)
+\]</span></p>
+</div>
+<ul>
+<li>Larger <span class="math inline">\(\alpha_0\)</span> (stronger concentration) <span class="math inline">\(\implies\)</span> less biological heterogeneity across samples.</li>
+<li>As <span class="math inline">\(\alpha_0 \to \infty\)</span>, Dirichlet-Multinomial converges back to standard Multinomial!</li>
+</ul>
+</div></div>
+</section>
+<section id="illustration-multinomial-vs.-dirichlet-multinomial" class="slide level2 smaller">
+<h2>Illustration: Multinomial vs.&nbsp;Dirichlet-Multinomial</h2>
+<div id="8a8eb615" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><a href="4-multinomial-full_files/figure-revealjs/cell-5-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6"><img data-src="4-multinomial-full_files/figure-revealjs/cell-5-output-1.png"></a></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="bayesian-credible-intervals-vs.-confidence-intervals" class="slide level2 smaller">
+<h2>Bayesian Credible Intervals vs.&nbsp;Confidence Intervals</h2>
+<p>From Casella &amp; Berger (Ch. 9), how we interpret an interval estimate depends fundamentally on our statistical paradigm:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th>Frequentist 95% Confidence Interval</th>
+<th>Bayesian 95% Credible Interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Status of <span class="math inline">\(\theta\)</span></td>
+<td>Fixed, unknown constant</td>
+<td>Random variable with a posterior distribution</td>
+</tr>
+<tr class="even">
+<td>Status of interval <span class="math inline">\([L, U]\)</span></td>
+<td>Random across repeated experiments</td>
+<td>Computed conditionally on the <strong>observed</strong> data <span class="math inline">\(x\)</span></td>
+</tr>
+<tr class="odd">
+<td>Interpretation</td>
+<td>“95% of intervals constructed this way across repeated samples cover <span class="math inline">\(\theta\)</span>.”</td>
+<td>“Given the observed data and prior, <span class="math inline">\(P(\theta \in [L, U] \mid x) = 0.95\)</span>.”</td>
+</tr>
+<tr class="even">
+<td>Small-sample handling</td>
+<td>Relies on asymptotic normality or exact inversion</td>
+<td>Exact directly from posterior <span class="math inline">\(p(\theta \mid x)\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="hide">
+<ul>
+<li><strong>Takeaway:</strong> A Bayesian credible interval directly answers the question most biologists naturally think an interval answers!</li>
+</ul>
+</div>
+</section>
+<section id="example-credible-interval-for-variant-frequency" class="slide level2 smaller">
+<h2>Example: Credible Interval for Variant Frequency</h2>
+<p>Suppose targeted sequencing observes <span class="math inline">\(k = 3\)</span> mutant reads out of <span class="math inline">\(n = 10\)</span> reads at a locus, and we place a conjugate <span class="math inline">\(\text{Beta}(1, 1)\)</span> (or symmetric <span class="math inline">\(\text{Dirichlet}(1,1)\)</span>) prior on the variant allele frequency <span class="math inline">\(p\)</span>.</p>
+<ol type="1">
+<li>What is the posterior distribution of <span class="math inline">\(p\)</span>?</li>
+</ol>
+<div class="hide">
+<p><span class="math display">\[
+p \mid k=3 \sim \text{Beta}(1 + 3,\; 1 + 7) = \text{Beta}(4, 8)
+\]</span> Posterior mean: <span class="math inline">\(\mathbb{E}[p \mid k] = \frac{4}{4+8} = \frac{1}{3} \approx 0.333\)</span>.</p>
+</div>
+<ol start="2" type="1">
+<li>How do we compute an <strong>equal-tailed 95% Credible Interval</strong> vs.&nbsp;<strong>HPD (Highest Posterior Density)</strong> interval?</li>
+</ol>
+<div class="hide">
+<ul>
+<li><strong>Equal-tailed 95% CI:</strong> <span class="math inline">\([q_{0.025},\; q_{0.975}]\)</span> of <span class="math inline">\(\text{Beta}(4, 8) \approx [0.109,\; 0.610]\)</span>.</li>
+<li><strong>HPD interval:</strong> Narrowest interval containing 95% posterior mass (useful when the posterior is skewed!).</li>
+</ul>
+</div>
+</section>
+<section id="bayesian-hypothesis-testing-bayes-factors" class="slide level2 smaller">
+<h2>Bayesian Hypothesis Testing: Bayes Factors</h2>
+<p>Instead of <span class="math inline">\(p\)</span>-values against a single null <span class="math inline">\(H_0\)</span>, Bayesian testing compares the <strong>marginal likelihood</strong> (evidence) of two competing models <span class="math inline">\(M_1\)</span> and <span class="math inline">\(M_0\)</span>:</p>
+<p><span class="math display">\[
+\underbrace{\frac{P(M_1 \mid D)}{P(M_0 \mid D)}}_{\text{Posterior Odds}} = \underbrace{\frac{P(D \mid M_1)}{P(D \mid M_0)}}_{\text{Bayes Factor } (BF_{10})} \times \underbrace{\frac{P(M_1)}{P(M_0)}}_{\text{Prior Odds}}
+\]</span></p>
+<ul>
+<li>Marginal likelihood integrates over all parameter values weighted by the prior: <span class="math display">\[P(D \mid M_k) = \int P(D \mid \theta_k, M_k)\,p(\theta_k \mid M_k)\,d\theta_k\]</span></li>
+</ul>
+<div class="hide">
+<ul>
+<li><strong>Automatic Occam’s Razor:</strong> A more complex model spreads prior mass over a wider parameter space, so it is naturally penalized unless the data strongly justify the extra flexibility.</li>
+<li><strong>Jeffreys’ Scale:</strong> <span class="math inline">\(BF_{10} &gt; 3\)</span> (moderate evidence), <span class="math inline">\(BF_{10} &gt; 10\)</span> (strong evidence), <span class="math inline">\(BF_{10} &gt; 100\)</span> (decisive evidence).</li>
+</ul>
+</div>
+</section>
+<section id="choosing-priors-in-practice" class="slide level2 smaller">
+<h2>Choosing Priors in Practice</h2>
+<p>When using <span class="math inline">\(\text{Dirichlet}(\alpha_1, \dots, \alpha_K)\)</span>, what does <span class="math inline">\(\alpha_0 = \sum_{k=1}^K \alpha_k\)</span> mean?</p>
+<ul>
+<li><strong>Uninformative / Flat:</strong> <span class="math inline">\(\alpha = (1, \dots, 1)\)</span> (uniform on the simplex; <span class="math inline">\(K=2 \implies \text{Beta}(1,1)\)</span>).</li>
+<li><strong>Jeffreys Prior:</strong> <span class="math inline">\(\alpha = (0.5, \dots, 0.5)\)</span> (invariant to reparameterization).</li>
+<li><strong>Weakly Informative / Pseudo-counts:</strong> small <span class="math inline">\(\alpha_k &gt; 0\)</span> (e.g., <span class="math inline">\(\alpha_k = 0.5\)</span> or <span class="math inline">\(1\)</span>) prevents <strong>zero-probability collapse</strong> for rare taxa or motifs when sample size <span class="math inline">\(N\)</span> is small.</li>
+<li><strong>Informative Prior:</strong> derived from historical experiments or reference databases (effective prior sample size = <span class="math inline">\(\alpha_0\)</span>).</li>
+</ul>
+</section>
+<section id="summary-the-conjugate-family-map" class="slide level2 smaller">
+<h2>Summary: The Conjugate Family Map</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Likelihood (Data Model)</th>
+<th>Parameter</th>
+<th>Conjugate Prior</th>
+<th>Posterior Update</th>
+<th>Bioinformatics Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bernoulli / Binomial</td>
+<td><span class="math inline">\(p\)</span></td>
+<td><span class="math inline">\(\text{Beta}(\alpha, \beta)\)</span></td>
+<td><span class="math inline">\(\text{Beta}(\alpha + k,\; \beta + n - k)\)</span></td>
+<td>Variant allele frequency (VAF)</td>
+</tr>
+<tr class="even">
+<td>Categorical / Multinomial</td>
+<td><span class="math inline">\(\mathbf{p}\)</span></td>
+<td><span class="math inline">\(\text{Dirichlet}(\boldsymbol{\alpha})\)</span></td>
+<td><span class="math inline">\(\text{Dirichlet}(\boldsymbol{\alpha} + \mathbf{x})\)</span></td>
+<td>DNA motifs, gut microbiome taxa</td>
+</tr>
+<tr class="odd">
+<td>Poisson</td>
+<td><span class="math inline">\(\lambda\)</span></td>
+<td><span class="math inline">\(\text{Gamma}(\alpha, \beta)\)</span></td>
+<td><span class="math inline">\(\text{Gamma}(\alpha + \sum x_i,\; \beta + n)\)</span></td>
+<td>Somatic mutation rate</td>
+</tr>
+<tr class="even">
+<td>Normal (known <span class="math inline">\(\sigma^2\)</span>)</td>
+<td><span class="math inline">\(\mu\)</span></td>
+<td><span class="math inline">\(\text{Normal}(\mu_0, \sigma_0^2)\)</span></td>
+<td>Precision-weighted Normal</td>
+<td>Gene expression level</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="bibliography" class="slide level2 smaller scrollable">
 <h2>Bibliography</h2>

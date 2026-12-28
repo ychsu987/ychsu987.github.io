@@ -31,7 +31,27 @@
       margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
       vertical-align: middle;
     }
-  </style>
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
   <link rel="stylesheet" href="../../../site_libs/revealjs/dist/theme/quarto-ed38e28f065dabf014fc15cdac891daf.css">
   <link href="../../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
@@ -138,7 +158,7 @@
 
 <section id="title-slide" data-background-image="../../../assets/images/biof2014/triangle.jpg" data-background-position="right" data-background-size="35% 100%" class="quarto-title-block center">
   <h1 class="title">Generalized Linear Models</h1>
-  <p class="subtitle">Logistic, Multinomial, and Ordinal Regression</p>
+  <p class="subtitle">Logistic, Poisson, and Negative Binomial Regression in Bioinformatics</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -152,9 +172,9 @@ Yu Cheng Hsu
 <section id="intended-learning-outcomes" class="slide level2 smaller">
 <h2>Intended learning outcomes</h2>
 <ul>
-<li>Explain the three components of a Generalized Linear Model (random component, systematic component, and link function).</li>
-<li>Formulate binary, multinomial, and ordinal logistic regression models and interpret regression coefficients (<span class="math inline">\(\beta\)</span>) as log-odds ratios.</li>
-<li>Connect logistic regression to contingency table analysis and confounding (e.g., Simpson’s paradox).</li>
+<li>Explain the three components of a Generalized Linear Model (random component, systematic component, and link function) and how GLMs are fit via IRLS and Deviance.</li>
+<li>Formulate binary, multinomial, ordinal, Poisson, and Negative Binomial regression models (including sequencing-depth offsets).</li>
+<li>Diagnose overdispersion in biological count data and resolve complete separation using Bayesian priors.</li>
 </ul>
 </section>
 <section>
@@ -206,7 +226,7 @@ p(x)=\frac{e^{\alpha+\beta x}}{1+e^{\alpha+\beta x}}
 \]</span></p>
 </div><div class="column">
 <p>For a dichotomous predictor <span class="math inline">\(x\)</span> with values 0 and 1, <span class="math inline">\(\beta\)</span> is the log odds ratio (<span class="math inline">\(\log(\text{OR})\)</span>).</p>
-<div id="0055983c" class="cell" data-execution_count="1">
+<div id="30fe23dc" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -337,7 +357,7 @@ p(x)=\frac{e^{\alpha+\beta x}}{1+e^{\alpha+\beta x}}
 </table>
 </div><div class="column" style="width:50%;">
 <p>Model: (Success/Fail) ~ Stone size + Treatment</p>
-<div id="345b4c70" class="cell" data-execution_count="2">
+<div id="235392f6" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-stdout">
 <pre><code>
 -- Log Odds Ratios &amp; CI w/o Control Stone Size --
@@ -373,7 +393,7 @@ P(x \leq k)=p(x=1) + \dots + p(x=k), \text{where } p(x\leq K) = 1
 <section id="ordinal-logistic-regression-1" class="slide level2 smaller">
 <h2>Ordinal logistic regression</h2>
 <p>Illustration: <span class="math inline">\(\alpha_{-1}=-3,\alpha_{0}=2, \beta=1.5\)</span></p>
-<div id="5817dafb" class="cell" data-execution_count="3">
+<div id="c3f7f7b7" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -387,11 +407,252 @@ P(x \leq k)=p(x=1) + \dots + p(x=k), \text{where } p(x\leq K) = 1
 <li>Finding cut-offs for different ordinal outcomes</li>
 <li>If we extend to really continuous case, then we do not need that cut-offs to specific class</li>
 </ol>
+</section></section>
+<section>
+<section id="fitting-glms-count-regression" class="title-slide slide level1 center">
+<h1>Fitting GLMs &amp; Count Regression</h1>
+
 </section>
-<section id="bibliography" class="slide level2">
+<section id="fitting-glms-irls-deviance" class="slide level2 smaller">
+<h2>Fitting GLMs: IRLS &amp; Deviance</h2>
+<p>Unlike ordinary linear regression, GLMs (Logistic, Poisson, Negative Binomial) generally have <strong>no closed-form MLE</strong> <span class="math inline">\(\hat{\beta} = (X^T X)^{-1} X^T y\)</span>.</p>
+<div class="columns">
+<div class="column">
+<p><strong>Iteratively Reweighted Least Squares (IRLS)</strong></p>
+<ul>
+<li>Solves <span class="math inline">\(\nabla \ell(\beta) = 0\)</span> via <strong>Newton–Raphson</strong> (using Fisher Information from Lecture 7).</li>
+<li>Updates <span class="math inline">\(\beta^{(t+1)}\)</span> by solving a sequence of <strong>weighted linear regressions</strong> until convergence.</li>
+</ul>
+</div><div class="column">
+<p><strong>Deviance (Goodness-of-Fit)</strong></p>
+<p><span class="math display">\[
+D = 2\big[\ell(\text{saturated model}) - \ell(\hat{\beta})\big]
+\]</span></p>
+<ul>
+<li>Generalizes Residual Sum of Squares (RSS) to GLMs.</li>
+<li>Comparing two nested GLMs via <span class="math inline">\(\Delta D = D_{\text{reduced}} - D_{\text{full}} \sim \chi^2_{\Delta df}\)</span> is <strong>literally the Likelihood Ratio Test (LRT)</strong> from Lecture 7!</li>
+</ul>
+</div></div>
+</section>
+<section id="count-data-in-bioinformatics-poisson-regression" class="slide level2 smaller">
+<h2>Count Data in Bioinformatics: Poisson Regression</h2>
+<p>Suppose <span class="math inline">\(Y_i \in \{0, 1, 2, \dots\}\)</span> is a <strong>count</strong> (e.g., somatic mutations per Mb, sequencing read counts, hospital visits). Linear regression can predict negative counts and assumes constant variance.</p>
+<div class="columns">
+<div class="column">
+<p><strong>Poisson GLM Formulation</strong></p>
+<ol type="1">
+<li><strong>Random component:</strong> <span class="math inline">\(Y_i \sim \text{Poisson}(\mu_i)\)</span></li>
+<li><strong>Systematic component:</strong> <span class="math inline">\(\eta_i = \beta_0 + \beta_1 x_i\)</span></li>
+<li><strong>Log link:</strong> <span class="math inline">\(\log(\mu_i) = \eta_i \implies \mu_i = e^{\beta_0 + \beta_1 x_i}\)</span></li>
+</ol>
+</div><div class="column">
+<p><strong>Interpreting <span class="math inline">\(\beta_1\)</span></strong></p>
+<p>For a 1-unit increase in <span class="math inline">\(x_i\)</span>:</p>
+<div class="hide">
+<p><span class="math display">\[
+\frac{\mathbb{E}[Y \mid x+1]}{\mathbb{E}[Y \mid x]} = \frac{e^{\beta_0 + \beta_1(x+1)}}{e^{\beta_0 + \beta_1 x}} = e^{\beta_1}
+\]</span></p>
+</div>
+<ul>
+<li><span class="math inline">\(e^{\beta_1}\)</span> is the <strong>Incidence Rate Ratio (IRR)</strong> or <strong>Fold Change</strong>!</li>
+<li>E.g., <span class="math inline">\(\beta_1 = 0.693 \implies e^{\beta_1} = 2.0\)</span> (<strong>2-fold expression increase</strong>).</li>
+</ul>
+</div></div>
+</section>
+<section id="sequencing-depth-normalization-via-offset" class="slide level2 smaller">
+<h2>Sequencing Depth Normalization via Offset</h2>
+<p>In RNA-seq, sample A might be sequenced to <span class="math inline">\(40\text{M}\)</span> total reads while sample B only gets <span class="math inline">\(20\text{M}\)</span> reads. How do we compare gene counts fairly without dividing away integer count properties?</p>
+<p><strong>Include <span class="math inline">\(\log(\text{library size } s_i)\)</span> as an Offset!</strong></p>
+<p><span class="math display">\[
+\log(\mu_i) = \log(s_i) + \beta_0 + \beta_1 x_i \iff \log\!\left(\frac{\mu_i}{s_i}\right) = \beta_0 + \beta_1 x_i
+\]</span></p>
+<div class="hide">
+<ul>
+<li>An <strong>offset</strong> is a covariate whose regression coefficient is <strong>fixed to 1</strong> (not estimated from data).</li>
+<li>It models the <strong>rate</strong> (counts per million reads, or mutations per megabase) while keeping raw integer counts <span class="math inline">\(Y_i\)</span> as the likelihood response!</li>
+</ul>
+</div>
+</section>
+<section id="overdispersion-in-biological-count-data" class="slide level2 smaller">
+<h2>Overdispersion in Biological Count Data</h2>
+<p>Poisson regression assumes <strong>equidispersion</strong>: <span class="math inline">\(\text{Var}(Y_i) = \mathbb{E}[Y_i] = \mu_i\)</span>.</p>
+<p>In real biological replicates (mice, patients, single cells), we almost always observe <strong>Overdispersion</strong>:</p>
+<p><span class="math display">\[
+\text{Var}(Y_i) \gg \mathbb{E}[Y_i]
+\]</span></p>
+<p><strong>Why does this happen?</strong></p>
+<ul>
+<li>Technical sequencing noise alone is roughly Poisson.</li>
+<li><strong>Biological variability</strong> across subjects (genetics, microenvironment, cell state) adds extra variance on top of technical noise.</li>
+<li><strong>Danger:</strong> Fitting a Poisson GLM to overdispersed data <strong>underestimates standard errors</strong>, producing massively inflated false positives!</li>
+</ul>
+</section>
+<section id="negative-binomial-regression-gamma-poisson-mixture" class="slide level2 smaller">
+<h2>Negative Binomial Regression (Gamma-Poisson Mixture)</h2>
+<p>How do we build biological variability directly into the count model? Combine <strong>Lecture 3 (Law of Total Variance)</strong> and <strong>Lecture 5 (Poisson + Gamma)</strong>!</p>
+<div class="columns">
+<div class="column">
+<p><strong>Hierarchical Generative Model</strong></p>
+<ol type="1">
+<li>Sample-specific true rate varies across replicates: <span class="math display">\[\lambda_i \sim \text{Gamma}\!\left(\text{shape}=\frac{1}{\alpha},\; \text{rate}=\frac{1}{\alpha\mu_i}\right)\]</span> so <span class="math inline">\(\mathbb{E}[\lambda_i] = \mu_i\)</span> and <span class="math inline">\(\text{Var}(\lambda_i) = \alpha\mu_i^2\)</span>.</li>
+<li>Sequencing count given <span class="math inline">\(\lambda_i\)</span>: <span class="math display">\[Y_i \mid \lambda_i \sim \text{Poisson}(\lambda_i)\]</span></li>
+</ol>
+</div><div class="column">
+<p><strong>Marginal Mean &amp; Variance</strong></p>
+<p>Integrating out <span class="math inline">\(\lambda_i\)</span> yields <span class="math inline">\(Y_i \sim \text{Negative Binomial}(\mu_i, \alpha)\)</span>:</p>
+<div class="hide">
+<p><span class="math display">\[
+\mathbb{E}[Y_i] = \mu_i
+\]</span> <span class="math display">\[
+\begin{aligned}
+\text{Var}(Y_i) &amp;= \mathbb{E}[\text{Var}(Y_i \mid \lambda_i)] + \text{Var}(\mathbb{E}[Y_i \mid \lambda_i]) \\
+&amp;= \mathbb{E}[\lambda_i] + \text{Var}(\lambda_i) \\
+&amp;= \mu_i + \alpha\mu_i^2
+\end{aligned}
+\]</span></p>
+</div>
+<ul>
+<li><span class="math inline">\(\alpha \ge 0\)</span> is the <strong>dispersion parameter</strong> (<span class="math inline">\(\alpha \to 0\)</span> recovers Poisson!).</li>
+</ul>
+</div></div>
+</section>
+<section id="illustration-poisson-vs.-negative-binomial-variance" class="slide level2 smaller">
+<h2>Illustration: Poisson vs.&nbsp;Negative Binomial Variance</h2>
+<div id="7716f31e" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><a href="8-glm-full_files/figure-revealjs/cell-5-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img data-src="8-glm-full_files/figure-revealjs/cell-5-output-1.png"></a></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="case-study-rna-seq-differential-expression-deseq2-edger" class="slide level2 smaller">
+<h2>Case Study: RNA-seq Differential Expression (<code>DESeq2</code> / <code>edgeR</code>)</h2>
+<p>Now you can read the entire statistical engine behind <code>DESeq2</code> (<span class="citation" data-cites="love2014moderated">Love, Huber, and Anders (<a href="#/bibliography" role="doc-biblioref" onclick="">2014</a>)</span>) without treating it as a black box:</p>
+<ol type="1">
+<li><strong>Count Model:</strong> Gene <span class="math inline">\(g\)</span> in sample <span class="math inline">\(i\)</span> follows <span class="math inline">\(K_{gi} \sim \text{NB}(\mu_{gi} = s_i q_{gi},\; \alpha_g)\)</span> with normalization factor (offset) <span class="math inline">\(s_i\)</span>.</li>
+<li><strong>GLM Design:</strong> <span class="math inline">\(\log(q_{gi}) = \beta_{g0} + \beta_{g1} x_i\)</span> (where <span class="math inline">\(\beta_{g1}\)</span> is <span class="math inline">\(\log_2\)</span> fold-change, up to <span class="math inline">\(\ln 2\)</span>).</li>
+<li><strong>Bayesian / Empirical Bayes Shrinkage:</strong> With only <span class="math inline">\(n=3\)</span> replicates per group, <span class="math inline">\(\hat{\alpha}_g\)</span> is noisy <span class="math inline">\(\implies\)</span> shrink <span class="math inline">\(\hat{\alpha}_g\)</span> toward a gene-wide prior trend (preview of <strong>Lecture 9</strong>!).</li>
+<li><strong>Inference &amp; Correction:</strong> Test <span class="math inline">\(H_0: \beta_{g1} = 0\)</span> via <strong>Wald test</strong> or <strong>LRT</strong> (Lecture 7), then apply <strong>Benjamini–Hochberg FDR</strong> across 20,000 genes.</li>
+</ol>
+</section>
+<section id="logistic-regression-pitfall-complete-separation" class="slide level2 smaller">
+<h2>Logistic Regression Pitfall: Complete Separation</h2>
+<p>Suppose a rare somatic mutation <span class="math inline">\(x \in \{0, 1\}\)</span> occurs in <strong>10/10 cancer patients</strong> and <strong>0/10 healthy controls</strong>:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th>Cancer (<span class="math inline">\(Y=1\)</span>)</th>
+<th>Healthy (<span class="math inline">\(Y=0\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mutation (<span class="math inline">\(x=1\)</span>)</td>
+<td>10</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Wild-type (<span class="math inline">\(x=0\)</span>)</td>
+<td>0</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>What happens to the MLE of <span class="math inline">\(\beta_1\)</span> in <span class="math inline">\(\log\frac{p(x)}{1-p(x)} = \beta_0 + \beta_1 x\)</span>?</li>
+</ul>
+<div class="hide">
+<ul>
+<li>To push <span class="math inline">\(p(1) \to 1\)</span> and <span class="math inline">\(p(0) \to 0\)</span>, the log-likelihood increases monotonically as <span class="math inline">\(\beta_1 \to +\infty\)</span>!</li>
+<li><strong>No finite MLE exists</strong> (<strong>complete separation</strong>), and <span class="math inline">\(\text{SE}(\hat{\beta}_1)\)</span> explodes.</li>
+</ul>
+</div>
+</section>
+<section id="bayesian-glm-solving-separation-with-priors" class="slide level2 smaller">
+<h2>Bayesian GLM: Solving Separation with Priors</h2>
+<p>How does a <strong>Bayesian</strong> fix complete separation (and small-sample instability) in GLMs?</p>
+<p>Place a <strong>weakly informative prior</strong> on the regression coefficients (e.g., <span class="math inline">\(\beta_j \sim N(0, \tau^2)\)</span> or Gelman’s <span class="math inline">\(\text{Cauchy}(0, 2.5)\)</span>):</p>
+<p><span class="math display">\[
+\ell_{\text{MAP}}(\beta) = \ell(\beta) - \frac{1}{2\tau^2} \sum_{j=1}^p \beta_j^2
+\]</span></p>
+<div class="hide">
+<ul>
+<li>The prior adds a quadratic penalty that pulls <span class="math inline">\(\hat{\beta}_{\text{MAP}}\)</span> away from <span class="math inline">\(\pm\infty\)</span>, guaranteeing a <strong>unique finite estimate</strong> and realistic uncertainty intervals!</li>
+<li>Wait a second… subtracting <span class="math inline">\(\lambda \sum \beta_j^2\)</span> from the log-likelihood — <strong>isn’t that Ridge Regularization?!</strong> (See <strong>Lecture 9</strong>!)</li>
+</ul>
+</div>
+</section>
+<section id="summary-choosing-the-right-glm" class="slide level2 smaller">
+<h2>Summary: Choosing the Right GLM</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Response Data Type</th>
+<th>Random Component</th>
+<th>Canonical / Standard Link</th>
+<th>Coefficient Interpretation</th>
+<th>Bioinformatics Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Continuous (symmetric)</td>
+<td>Normal</td>
+<td>Identity: <span class="math inline">\(\mu = \eta\)</span></td>
+<td>Additive mean change <span class="math inline">\(\beta\)</span></td>
+<td>Microarray / log-TPM expression</td>
+</tr>
+<tr class="even">
+<td>Binary (<span class="math inline">\(0/1\)</span>)</td>
+<td>Bernoulli / Binomial</td>
+<td>Logit: <span class="math inline">\(\log\frac{p}{1-p} = \eta\)</span></td>
+<td>Odds ratio <span class="math inline">\(e^\beta\)</span></td>
+<td>Disease vs.&nbsp;control GWAS / variant effect</td>
+</tr>
+<tr class="odd">
+<td>Unordered categories</td>
+<td>Multinomial</td>
+<td>Softmax / Baseline logit</td>
+<td>Relative risk ratio <span class="math inline">\(e^{\beta_k}\)</span></td>
+<td>Cell-type classification</td>
+</tr>
+<tr class="even">
+<td>Count (equidispersed)</td>
+<td>Poisson</td>
+<td>Log: <span class="math inline">\(\log\mu = \log s + \eta\)</span></td>
+<td>Rate ratio / Fold change <span class="math inline">\(e^\beta\)</span></td>
+<td>Rare mutation rates (with offset)</td>
+</tr>
+<tr class="odd">
+<td>Count (overdispersed)</td>
+<td>Negative Binomial</td>
+<td>Log: <span class="math inline">\(\log\mu = \log s + \eta\)</span></td>
+<td>Fold change <span class="math inline">\(e^\beta\)</span></td>
+<td>Bulk &amp; single-cell RNA-seq (<code>DESeq2</code>)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="bibliography" class="slide level2 smaller scrollable">
 <h2>Bibliography</h2>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-love2014moderated" class="csl-entry" role="listitem">
+Love, Michael I, Wolfgang Huber, and Simon Anders. 2014. <span>“Moderated Estimation of Fold Change and Dispersion for <span>RNA</span>-Seq Data with <span>DESeq2</span>.”</span> <em>Genome Biology</em> 15 (12): 550.
+</div>
+</div>
 </section></section>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">

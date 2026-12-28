@@ -171,8 +171,8 @@ Yu Cheng Hsu
 <section id="intended-learning-outcomes" class="slide level2 c">
 <h2>Intended learning outcomes</h2>
 <ul>
-<li>Apply definitions and theorems regarding joint, conditional, and marginal distributions.</li>
-<li>Recognize and explain Simpson’s paradox.</li>
+<li>Apply definitions and theorems regarding joint, conditional, and marginal distributions (including the Law of Total Expectation/Variance).</li>
+<li>Formulate Bayesian updating via conditional probability and explain Simpson’s paradox and confounding.</li>
 </ul>
 </section>
 <section id="random-vector" class="slide level2 smaller">
@@ -245,7 +245,7 @@ f_{X, Y}(x, y) \ge 0 \quad \forall \, (x, y) \in \mathcal{R}^2
 </section>
 <section id="example" class="slide level2 smaller">
 <h2>Example</h2>
-<div id="2fed1c5e" class="cell" data-execution_count="1">
+<div id="47ebaab4" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -272,7 +272,7 @@ f_{x_2}(x_2) \triangleq  \sum_{x_1 \in \mathcal{X_1}}f(x_1,x_2)
 <p>The reason why it is called <em>marginal</em> as it marginalize out the variables not of your concern</p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../../assets/images/biof2014/marginal.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Illustration of marginal distribution from @TACQ2010332"><img data-src="../../../assets/images/biof2014/marginal.jpg" height="250" alt="Illustration of marginal distribution from Tacq (2010)"></a></p>
+<p><a href="../../..\assets/images/biof2014/marginal.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Illustration of marginal distribution from @TACQ2010332"><img data-src="../../..\assets/images/biof2014/marginal.jpg" height="250" alt="Illustration of marginal distribution from Tacq (2010)"></a></p>
 <figcaption>Illustration of marginal distribution from <span class="citation" data-cites="TACQ2010332">Tacq (<a href="#/bibliography-note" role="doc-biblioref" onclick="">2010</a>)</span></figcaption>
 </figure>
 </div>
@@ -585,6 +585,56 @@ X \perp Y \; \Rightarrow \quad &amp; f_{Y \mid X}(y \mid x) = f_Y(y) \\
 <ul>
 <li>Statistical dependencies are used to <em>approximate</em> causal effects by including possibly all confounders.</li>
 </ul>
+</section>
+<section id="bayesian-updating-via-conditional-probability" class="slide level2 smaller">
+<h2>Bayesian Updating via Conditional Probability</h2>
+<p>Notice that <strong>Bayes’ Theorem</strong> is just rearranging conditional probability <span class="math inline">\(P(A \mid B) = \frac{P(A, B)}{P(B)}\)</span> into an engine for <strong>learning from data</strong>:</p>
+<p><span class="math display">\[
+p(\theta \mid x) = \frac{p(x \mid \theta)\,p(\theta)}{p(x)} = \frac{p(x \mid \theta)\,p(\theta)}{\int p(x \mid \theta')\,p(\theta')\,d\theta'}
+\]</span></p>
+<div class="columns">
+<div class="column">
+<ul>
+<li><strong>Prior</strong> <span class="math inline">\(p(\theta)\)</span>: belief about parameter <span class="math inline">\(\theta\)</span> before seeing data.</li>
+<li><strong>Likelihood</strong> <span class="math inline">\(p(x \mid \theta)\)</span>: probability of observed data under <span class="math inline">\(\theta\)</span>.</li>
+<li><strong>Posterior</strong> <span class="math inline">\(p(\theta \mid x)\)</span>: updated belief after observing <span class="math inline">\(x\)</span>.</li>
+</ul>
+</div><div class="column">
+<p><strong>Key Takeaway</strong></p>
+<div class="hide">
+<ul>
+<li>The denominator <span class="math inline">\(p(x)\)</span> (<strong>marginal likelihood / evidence</strong>) does not depend on <span class="math inline">\(\theta\)</span> — it only ensures <span class="math inline">\(\int p(\theta \mid x)\,d\theta = 1\)</span>.</li>
+<li>Hence we write <span class="math inline">\(p(\theta \mid x) \propto p(x \mid \theta)\,p(\theta)\)</span>.</li>
+</ul>
+</div>
+</div></div>
+</section>
+<section id="law-of-total-expectation-variance" class="slide level2 smaller">
+<h2>Law of Total Expectation &amp; Variance</h2>
+<p>From Casella &amp; Berger (Ch. 4.4), conditioning on another random variable <span class="math inline">\(X\)</span> lets us decompose expectations and variance cleanly (essential for <strong>hierarchical &amp; mixture models</strong>):</p>
+<div class="columns">
+<div class="column">
+<p><strong>Law of Total Expectation (Adam’s Law)</strong></p>
+<div class="hide">
+<p><span class="math display">\[
+\mathbb{E}[Y] = \mathbb{E}\big[\mathbb{E}(Y \mid X)\big]
+\]</span></p>
+</div>
+<p><strong>Bioinformatics Intuition</strong></p>
+<ul>
+<li>Overall average gene expression = average of subpopulation means weighted by cell-type proportions.</li>
+</ul>
+</div><div class="column">
+<p><strong>Law of Total Variance (Eve’s Law)</strong></p>
+<div class="hide">
+<p><span class="math display">\[
+\text{Var}(Y) = \underbrace{\mathbb{E}\big[\text{Var}(Y \mid X)\big]}_{\text{Within-group variance}} + \underbrace{\text{Var}\big(\mathbb{E}(Y \mid X)\big)}_{\text{Between-group variance}}
+\]</span></p>
+</div>
+<ul>
+<li>Explains why <strong>hierarchical models</strong> (e.g., Beta-Binomial, Gamma-Poisson) always have larger variance than fixed-parameter models!</li>
+</ul>
+</div></div>
 </section>
 <section id="bibliography-note" class="slide level2 smaller scrollable">
 <h2>Bibliography Note</h2>

@@ -284,8 +284,8 @@ Yu Cheng Hsu
 <h1>Beyond Classification</h1>
 
 </section>
-<section id="prediction-vs.-inference-dont-drop-confounders-by-p-value" class="slide level2 smaller">
-<h2>Prediction vs.&nbsp;Inference: don’t drop confounders by <span class="math inline">\(p\)</span>-value!</h2>
+<section id="prediction-vs.-inference" class="slide level2">
+<h2>Prediction vs.&nbsp;Inference</h2>
 <p>We learned to drop predictors with <span class="math inline">\(p &gt; 0.05\)</span> to simplify a classifier. In <strong>observational EHR research</strong>, that rule can <strong>bias your clinical conclusion</strong>:</p>
 <div class="columns">
 <div class="column">
@@ -293,7 +293,7 @@ Yu Cheng Hsu
 <ul>
 <li><strong>Goal</strong>: Predict who will die (<code>death</code>), using the most parsimonious feature set.</li>
 <li><strong>Variable selection</strong>: Drop weak predictors (<span class="math inline">\(p&gt;0.05\)</span>), use stepwise AIC, or LASSO.</li>
-<li><strong>Why it’s fine here</strong>: If <code>drug</code> is mostly prescribed to frail patients, drug acts as a valid proxy for frailty, the model still predicts risk accurately!</li>
+<li><strong>Why it’s fine here</strong>: If <code>drug</code> is mostly prescribed to frail patients, drug acts as a valid proxy for frailty, the model still predicts risk accurately.</li>
 </ul>
 </div><div class="column">
 <p><strong>Clinical / EHR Inference (<span class="math inline">\(\hat{\beta}\)</span>)</strong></p>
@@ -380,15 +380,15 @@ Yu Cheng Hsu
 </div>
 </div>
 <ul>
-<li>Ranking is identical: Adding a constant <code>+1.1</code> is monotonic, so the patient order never changes: ROC-AUC is identical!</li>
+<li>Ranking is identical: Adding a constant <code>+1.1</code> is monotonic, so the patient order never changes: ROC-AUC is identical.</li>
 <li>Clinical danger: If ICU admission is triggered at (<span class="math inline">\(\hat{p}\geq 0.25\)</span>), Hospital B will over-treat low-risk patients and suffer severe alarm fatigue.</li>
 <li><strong>Brier Score</strong> <span class="math inline">\(= \frac{1}{n}\sum (y_i - \hat{p}_i)^2\)</span> captures both discrimination and calibration (lower is better).</li>
 <li><strong>why ROC alone isn’t enough</strong> Clinicians intervene at a threshold (e.g.&nbsp;<span class="math inline">\(\hat{p} \ge 0.10\)</span> )choice depends on the <strong>cost of a false negative vs.&nbsp;false positive</strong> (<em>Decision Curve Analysis / Net Benefit</em>).</li>
 </ul>
 </section>
-<section id="ehr-numerical-pitfall-quasi-complete-separation" class="slide level2 smaller">
-<h2>EHR numerical pitfall: quasi-complete separation</h2>
-<p>In EHR data with sparse ICD-10 or procedure codes, a predictor can <strong>perfectly</strong> (or nearly perfectly) predict the outcome (e.g., <em>all</em> patients with a palliative-care code die within 30 days). Standard MLE breaks down:</p>
+<section id="numerical-pitfall-quasi-complete-separation" class="slide level2">
+<h2>Numerical pitfall: quasi-complete separation</h2>
+<p>In EHR data with sparse ICD-10 or procedure codes, a predictor can <strong>perfectly</strong> (or nearly perfectly) predict the outcome (e.g., <strong>ALL</strong> patients with a palliative-care code die within 30 days). Standard MLE breaks down:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a><span class="fu">set.seed</span>(<span class="dv">7402</span>)</span>
 <span id="cb7-2"><a></a>n <span class="ot">&lt;-</span> <span class="dv">400</span></span>
@@ -409,35 +409,31 @@ palliative     19.38     692.98    0.03     0.98</code></pre>
 </section>
 <section id="section" class="slide level2">
 <h2></h2>
-<div class="columns">
-<div class="column">
 <p><strong>How to spot it immediately</strong></p>
 <ul>
 <li>R warns: <code>fitted probabilities numerically 0 or 1 occurred</code>.</li>
-<li>Coefficient <span class="math inline">\(\hat{\beta}\)</span> explodes (<span class="math inline">\(\sim 19\)</span>) while <strong>Std. Error explodes</strong> (<span class="math inline">\(\sim 693\)</span>), making the Wald <span class="math inline">\(p\)</span>-value <span class="math inline">\(= 0.98\)</span> even though 100% of palliative patients died!</li>
+<li>Coefficient <span class="math inline">\(\hat{\beta}\)</span> explodes (<span class="math inline">\(\sim 19\)</span>) while <strong>Std. Error explodes</strong> (<span class="math inline">\(\sim 693\)</span>), making the Wald <span class="math inline">\(p\)</span>-value <span class="math inline">\(= 0.98\)</span> even though 100% of palliative patients died</li>
 </ul>
-</div><div class="column">
 <p><strong>How to fix in R</strong></p>
 <ul>
 <li><strong>Firth’s penalized likelihood:</strong> <code>logistf::logistf()</code> (finite, bias-reduced OR + profile-likelihood CI).</li>
-<li><strong>Penalized logistic regression (Ridge / LASSO):</strong> <code>glmnet::cv.glmnet(..., family = "binomial")</code> — also handles hundreds of collinear ICD codes.</li>
+<li><strong>Penalized logistic regression (Ridge / LASSO):</strong> <code>glmnet::cv.glmnet(..., family = "binomial")</code>, also handles hundreds of collinear ICD codes.</li>
 </ul>
-</div></div>
 </section></section>
 <section>
 <section id="beyond-binary-ordinal-multinomial-outcomes" class="title-slide slide level1 center">
 <h1>Beyond Binary: Ordinal &amp; Multinomial Outcomes</h1>
 
 </section>
-<section id="multi-category-clinical-endpoints-in-ehr" class="slide level2 smaller">
-<h2>Multi-category clinical endpoints in EHR</h2>
-<p>Not every EHR outcome is a binary <span class="math inline">\(\{0, 1\}\)</span> flag — dichotomizing throws away clinical resolution!</p>
-<table class="caption-top" style="width:100%;">
+<section id="multi-category-clinical-endpoints" class="slide level2">
+<h2>Multi-category clinical endpoints</h2>
+<p>Not every EHR outcome is a binary <span class="math inline">\(\{0, 1\}\)</span> flag, dichotomizing throws away clinical resolution.</p>
+<table class="caption-top">
 <colgroup>
-<col style="width: 21%">
-<col style="width: 42%">
-<col style="width: 14%">
-<col style="width: 21%">
+<col style="width: 15%">
+<col style="width: 46%">
+<col style="width: 15%">
+<col style="width: 23%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -449,14 +445,14 @@ palliative     19.38     692.98    0.03     0.98</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>Ordinal</strong> (<span class="math inline">\(1 &lt; 2 &lt; \dots &lt; K\)</span>)</td>
+<td><strong>Ordinal</strong> (<span class="math inline">\(\small 1 &lt; 2 &lt; \dots &lt; K\)</span>)</td>
 <td>Disease severity, clinical scales</td>
 <td><code>MASS::polr()</code></td>
 <td><strong>Common (cumulative) OR</strong></td>
 </tr>
 <tr class="even">
-<td><strong>Nominal</strong> (unordered <span class="math inline">\(1, \dots, K\)</span>)</td>
-<td>Discharge disposition (<em>Home, Rehab, Hospice/Death</em>), first-line drug choice (<em>Metformin, SU, SGLT2i</em>)</td>
+<td><strong>Nominal</strong> (unordered <span class="math inline">\(\small 1, \dots, K\)</span>)</td>
+<td>Discharge disposition, first-line drug choice</td>
 <td><code>nnet::multinom()</code></td>
 <td><strong>Relative Risk Ratio (RRR)</strong> vs.&nbsp;baseline</td>
 </tr>
@@ -479,111 +475,146 @@ palliative     19.38     692.98    0.03     0.98</code></pre>
 </div>
 </div>
 </section>
-<section id="ordinal-logistic-regression-the-proportional-odds-model" class="slide level2 smaller">
-<h2>Ordinal logistic regression: the Proportional Odds Model</h2>
+<section id="ordinal-logistic-regression" class="slide level2 smaller">
+<h2>Ordinal logistic regression</h2>
 <p>For an ordered outcome <span class="math inline">\(Y \in \{1, 2, \dots, K\}\)</span> (e.g., <code>1 = Outpatient</code>, <code>2 = Hospital Ward</code>, <code>3 = ICU/Death</code>), we model the <strong>cumulative odds</strong> across each cutpoint <span class="math inline">\(k = 1, \dots, K-1\)</span>:</p>
 <p><span class="math display">\[
+\small
 \log\left(\frac{P(Y \le k \mid \mathbf{x})}{P(Y &gt; k \mid \mathbf{x})}\right) = \alpha_k - \boldsymbol{\beta}^\top \mathbf{x}
-\quad \Longleftrightarrow \quad
+\Longleftrightarrow
 \log\left(\frac{P(Y &gt; k \mid \mathbf{x})}{P(Y \le k \mid \mathbf{x})}\right) = -\alpha_k + \boldsymbol{\beta}^\top \mathbf{x}
 \]</span></p>
 <ul>
 <li><strong>Cutpoints (<span class="math inline">\(\alpha_1 &lt; \alpha_2 &lt; \dots &lt; \alpha_{K-1}\)</span>):</strong> separate the ordered categories (each threshold has its own intercept).</li>
-<li><strong>One shared slope (<span class="math inline">\(\boldsymbol{\beta}\)</span>):</strong> the <strong>Proportional Odds (parallel lines) assumption</strong> — the effect of <span class="math inline">\(x_j\)</span> on being in a <em>worse</em> category (<span class="math inline">\(Y &gt; k\)</span> vs.&nbsp;<span class="math inline">\(Y \le k\)</span>) is the <strong>same</strong> regardless of which threshold <span class="math inline">\(k\)</span> we choose!</li>
+<li><strong>One shared slope (<span class="math inline">\(\boldsymbol{\beta}\)</span>):</strong> the <strong>Proportional Odds (parallel lines) assumption</strong>, the effect of <span class="math inline">\(x_j\)</span> on being in a <em>worse</em> category (<span class="math inline">\(Y &gt; k\)</span> vs.&nbsp;<span class="math inline">\(Y \le k\)</span>) is the <strong>same</strong> regardless of which threshold <span class="math inline">\(k\)</span> we choose ((the Proportional Odds Model))</li>
 <li><strong>Interpretation:</strong> With the <code>MASS::polr()</code> parameterization (<span class="math inline">\(\alpha_k - \boldsymbol{\beta}^\top \mathbf{x}\)</span>), a positive <span class="math inline">\(\beta_j &gt; 0\)</span> means higher <span class="math inline">\(x_j\)</span> shifts patients toward <strong>higher (worse) categories</strong>, with common <span class="math inline">\(\text{OR} = e^{\beta_j}\)</span>.</li>
 </ul>
 </section>
-<section id="worked-r-example-covidrespiratory-severity-masspolr" class="slide level2 smaller">
-<h2>Worked R example: COVID/respiratory severity (<code>MASS::polr</code>)</h2>
-<p>Simulate <span class="math inline">\(N = 1{,}200\)</span> EHR respiratory infection encounters with ordered outcome <code>severity</code>: <strong>Outpatient &lt; Ward &lt; ICU/Death</strong>.</p>
+<section id="worked-example-covid-severity" class="slide level2 smaller">
+<h2>Worked example: COVID severity</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<p><strong>True data-generating model</strong> (<span class="math inline">\(N = 1{,}200\)</span> encounters, <code>Outpatient &lt; Ward &lt; ICU_Death</code>):</p>
+<p><span class="math display">\[
+\small
+\eta_i = 0.45\,\text{age}_{10,i} - 0.85\,\text{vaccinated}_i
+\]</span></p>
+<p><span class="math display">\[
+\small
+\begin{aligned}
+\text{logit}\,P(Y_i \le k) =&amp; \alpha_k - \eta_i, \\
+\alpha_1 =&amp; 2.8,\; \alpha_2 = 4.8
+\end{aligned}
+\]</span></p>
+<ul>
+<li>True common odds ratios: <strong>Age (per 10 yrs)</strong> <span class="math inline">\(e^{0.45} = 1.57\)</span>, <strong>Vaccinated</strong> <span class="math inline">\(e^{-0.85} = 0.43\)</span>.</li>
+</ul>
+</div><div class="column" style="width:59%;">
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a><span class="fu">library</span>(MASS)</span>
 <span id="cb9-2"><a></a><span class="fu">set.seed</span>(<span class="dv">7402</span>)</span>
 <span id="cb9-3"><a></a>n <span class="ot">&lt;-</span> <span class="dv">1200</span></span>
 <span id="cb9-4"><a></a>df_ord <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
 <span id="cb9-5"><a></a>  <span class="at">age_10     =</span> <span class="fu">rnorm</span>(n, <span class="fl">5.8</span>, <span class="fl">1.5</span>),</span>
-<span id="cb9-6"><a></a>  <span class="at">vaccinated =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.55</span>),</span>
-<span id="cb9-7"><a></a>  <span class="at">cci        =</span> <span class="fu">rpois</span>(n, <span class="fl">1.8</span>)</span>
-<span id="cb9-8"><a></a>)</span>
-<span id="cb9-9"><a></a>eta <span class="ot">&lt;-</span> <span class="fl">0.45</span> <span class="sc">*</span> df_ord<span class="sc">$</span>age_10 <span class="sc">-</span> <span class="fl">0.85</span> <span class="sc">*</span> df_ord<span class="sc">$</span>vaccinated <span class="sc">+</span> <span class="fl">0.50</span> <span class="sc">*</span> df_ord<span class="sc">$</span>cci</span>
-<span id="cb9-10"><a></a><span class="co"># Cumulative probabilities for cutpoints alpha = (2.8, 4.8)</span></span>
-<span id="cb9-11"><a></a>p_le1 <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fl">2.8</span> <span class="sc">-</span> eta)</span>
-<span id="cb9-12"><a></a>p_le2 <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fl">4.8</span> <span class="sc">-</span> eta)</span>
-<span id="cb9-13"><a></a>u <span class="ot">&lt;-</span> <span class="fu">runif</span>(n)</span>
-<span id="cb9-14"><a></a>df_ord<span class="sc">$</span>severity <span class="ot">&lt;-</span> <span class="fu">factor</span>(</span>
-<span id="cb9-15"><a></a>  <span class="fu">ifelse</span>(u <span class="sc">&lt;</span> p_le1, <span class="st">"Outpatient"</span>, <span class="fu">ifelse</span>(u <span class="sc">&lt;</span> p_le2, <span class="st">"Ward"</span>, <span class="st">"ICU_Death"</span>)),</span>
-<span id="cb9-16"><a></a>  <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Outpatient"</span>, <span class="st">"Ward"</span>, <span class="st">"ICU_Death"</span>), <span class="at">ordered =</span> <span class="cn">TRUE</span></span>
-<span id="cb9-17"><a></a>)</span>
-<span id="cb9-18"><a></a></span>
-<span id="cb9-19"><a></a>fit_ord <span class="ot">&lt;-</span> <span class="fu">polr</span>(severity <span class="sc">~</span> age_10 <span class="sc">+</span> vaccinated <span class="sc">+</span> cci, <span class="at">data =</span> df_ord, <span class="at">Hess =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb9-20"><a></a>est <span class="ot">&lt;-</span> <span class="fu">coef</span>(fit_ord)</span>
-<span id="cb9-21"><a></a>se  <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcov</span>(fit_ord)))[<span class="fu">names</span>(est)]</span>
-<span id="cb9-22"><a></a><span class="fu">round</span>(<span class="fu">data.frame</span>(</span>
-<span id="cb9-23"><a></a>  <span class="at">beta    =</span> est,</span>
-<span id="cb9-24"><a></a>  <span class="at">cOR     =</span> <span class="fu">exp</span>(est),</span>
-<span id="cb9-25"><a></a>  <span class="at">CI_low  =</span> <span class="fu">exp</span>(est <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se),</span>
-<span id="cb9-26"><a></a>  <span class="at">CI_high =</span> <span class="fu">exp</span>(est <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se)</span>
-<span id="cb9-27"><a></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb9-6"><a></a>  <span class="at">vaccinated =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.55</span>)</span>
+<span id="cb9-7"><a></a>)</span>
+<span id="cb9-8"><a></a>eta <span class="ot">&lt;-</span> <span class="fl">0.45</span> <span class="sc">*</span> df_ord<span class="sc">$</span>age_10 <span class="sc">-</span> <span class="fl">0.85</span> <span class="sc">*</span> df_ord<span class="sc">$</span>vaccinated</span>
+<span id="cb9-9"><a></a><span class="co"># Cumulative probabilities for cutpoints alpha = (2.8, 4.8)</span></span>
+<span id="cb9-10"><a></a>p_le1 <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fl">2.8</span> <span class="sc">-</span> eta)</span>
+<span id="cb9-11"><a></a>p_le2 <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fl">4.8</span> <span class="sc">-</span> eta)</span>
+<span id="cb9-12"><a></a>u <span class="ot">&lt;-</span> <span class="fu">runif</span>(n)</span>
+<span id="cb9-13"><a></a>df_ord<span class="sc">$</span>severity <span class="ot">&lt;-</span> <span class="fu">factor</span>(</span>
+<span id="cb9-14"><a></a>  <span class="fu">ifelse</span>(u <span class="sc">&lt;</span> p_le1, <span class="st">"Outpatient"</span>, <span class="fu">ifelse</span>(u <span class="sc">&lt;</span> p_le2, <span class="st">"Ward"</span>, <span class="st">"ICU_Death"</span>)),</span>
+<span id="cb9-15"><a></a>  <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Outpatient"</span>, <span class="st">"Ward"</span>, <span class="st">"ICU_Death"</span>), <span class="at">ordered =</span> <span class="cn">TRUE</span></span>
+<span id="cb9-16"><a></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div></div>
+</section>
+<section id="fitted-with-polr" class="slide level2">
+<h2>Fitted with <code>polr</code></h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>fit_ord <span class="ot">&lt;-</span> <span class="fu">polr</span>(severity <span class="sc">~</span> age_10 <span class="sc">+</span> vaccinated, <span class="at">data =</span> df_ord, <span class="at">Hess =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-2"><a></a>est <span class="ot">&lt;-</span> <span class="fu">coef</span>(fit_ord)</span>
+<span id="cb10-3"><a></a>se  <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcov</span>(fit_ord)))[<span class="fu">names</span>(est)]</span>
+<span id="cb10-4"><a></a><span class="fu">round</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb10-5"><a></a>  <span class="at">beta    =</span> est,</span>
+<span id="cb10-6"><a></a>  <span class="at">cOR     =</span> <span class="fu">exp</span>(est),</span>
+<span id="cb10-7"><a></a>  <span class="at">CI_low  =</span> <span class="fu">exp</span>(est <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se),</span>
+<span id="cb10-8"><a></a>  <span class="at">CI_high =</span> <span class="fu">exp</span>(est <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se)</span>
+<span id="cb10-9"><a></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             beta   cOR CI_low CI_high
-age_10      0.412 1.509  1.392   1.637
-vaccinated -0.632 0.532  0.425   0.666
-cci         0.534 1.705  1.559   1.864</code></pre>
+age_10      0.472 1.604  1.468   1.753
+vaccinated -0.922 0.398  0.311   0.508</code></pre>
 </div>
 </div>
 <ul>
 <li><strong>Interpretation:</strong> Being vaccinated reduces the odds of escalating to a worse severity tier (Ward/ICU vs.&nbsp;Outpatient, <em>or</em> ICU vs.&nbsp;Ward/Outpatient) by ~47% (<span class="math inline">\(\text{cOR} = 0.53\)</span>, 95% CI <span class="math inline">\(0.43\)</span>–<span class="math inline">\(0.67\)</span>).</li>
 </ul>
 </section>
-<section id="checking-the-proportional-odds-assumption" class="slide level2 smaller">
+<section id="checking-the-proportional-odds-assumption" class="slide level2">
 <h2>Checking the Proportional Odds assumption</h2>
-<p>How do we know one single slope <span class="math inline">\(\beta\)</span> is valid across all cutpoints? Compare separate <strong>binary logistic regressions</strong> at each cumulative split (<span class="math inline">\(Y \ge \text{Ward}\)</span> vs.&nbsp;<span class="math inline">\(Y = \text{ICU/Death}\)</span>):</p>
+<p>Compare separate <strong>binary logistic regressions</strong> at each cumulative split (<span class="math inline">\(Y \ge \text{Ward}\)</span> vs.&nbsp;<span class="math inline">\(Y = \text{ICU/Death}\)</span>) to check proportional Odds assumption</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a>m_ge_ward <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">I</span>(severity <span class="sc">&gt;=</span> <span class="st">"Ward"</span>)      <span class="sc">~</span> age_10 <span class="sc">+</span> vaccinated <span class="sc">+</span> cci, <span class="at">data =</span> df_ord, <span class="at">family =</span> <span class="fu">binomial</span>())</span>
-<span id="cb11-2"><a></a>m_icu     <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">I</span>(severity <span class="sc">==</span> <span class="st">"ICU_Death"</span>) <span class="sc">~</span> age_10 <span class="sc">+</span> vaccinated <span class="sc">+</span> cci, <span class="at">data =</span> df_ord, <span class="at">family =</span> <span class="fu">binomial</span>())</span>
-<span id="cb11-3"><a></a></span>
-<span id="cb11-4"><a></a><span class="fu">round</span>(<span class="fu">rbind</span>(</span>
-<span id="cb11-5"><a></a>  <span class="st">"Cut 1: Ward/ICU vs Outpatient"</span> <span class="ot">=</span> <span class="fu">coef</span>(m_ge_ward)[<span class="sc">-</span><span class="dv">1</span>],</span>
-<span id="cb11-6"><a></a>  <span class="st">"Cut 2: ICU vs Outpatient/Ward"</span> <span class="ot">=</span> <span class="fu">coef</span>(m_icu)[<span class="sc">-</span><span class="dv">1</span>],</span>
-<span id="cb11-7"><a></a>  <span class="st">"Proportional Odds (polr)"</span>      <span class="ot">=</span> <span class="fu">coef</span>(fit_ord)</span>
-<span id="cb11-8"><a></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a>m_ge_ward <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">I</span>(severity <span class="sc">&gt;=</span> <span class="st">"Ward"</span>)      <span class="sc">~</span> age_10 <span class="sc">+</span> vaccinated, <span class="at">data =</span> df_ord, <span class="at">family =</span> <span class="fu">binomial</span>())</span>
+<span id="cb12-2"><a></a>m_icu     <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">I</span>(severity <span class="sc">==</span> <span class="st">"ICU_Death"</span>) <span class="sc">~</span> age_10 <span class="sc">+</span> vaccinated , <span class="at">data =</span> df_ord, <span class="at">family =</span> <span class="fu">binomial</span>())</span>
+<span id="cb12-3"><a></a></span>
+<span id="cb12-4"><a></a><span class="fu">round</span>(<span class="fu">rbind</span>(</span>
+<span id="cb12-5"><a></a>  <span class="st">"Cut 1: Ward/ICU vs Outpatient"</span> <span class="ot">=</span> <span class="fu">coef</span>(m_ge_ward)[<span class="sc">-</span><span class="dv">1</span>],</span>
+<span id="cb12-6"><a></a>  <span class="st">"Cut 2: ICU vs Outpatient/Ward"</span> <span class="ot">=</span> <span class="fu">coef</span>(m_icu)[<span class="sc">-</span><span class="dv">1</span>],</span>
+<span id="cb12-7"><a></a>  <span class="st">"Proportional Odds (polr)"</span>      <span class="ot">=</span> <span class="fu">coef</span>(fit_ord)</span>
+<span id="cb12-8"><a></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                              age_10 vaccinated   cci
-Cut 1: Ward/ICU vs Outpatient  0.404     -0.681 0.523
-Cut 2: ICU vs Outpatient/Ward  0.424     -0.601 0.556
-Proportional Odds (polr)       0.412     -0.632 0.534</code></pre>
+<pre><code>                              age_10 vaccinated
+Cut 1: Ward/ICU vs Outpatient  0.481     -0.952
+Cut 2: ICU vs Outpatient/Ward  0.473     -0.805
+Proportional Odds (polr)       0.472     -0.922</code></pre>
 </div>
 </div>
+<p>The slopes across Cut 1 and Cut 2 are very similar → proportional odds holds nicely.</p>
 <ul>
-<li><strong>Here:</strong> The slopes across Cut 1 and Cut 2 are very similar → proportional odds holds nicely!</li>
-<li><strong>Formal test in R:</strong> <code>brant::brant(fit_ord)</code>.</li>
-<li><strong>If violated</strong> (e.g., a biomarker strongly predicts ICU admission but not Ward admission): use <strong>partial proportional odds</strong> (<code>VGAM::vglm</code>) or fall back to <strong>multinomial logistic regression</strong>.</li>
+<li><strong>If violated</strong>: <strong>partial proportional odds</strong> (<code>VGAM::vglm</code>) or fall back to <strong>multinomial logistic regression</strong>.</li>
 </ul>
 </section>
-<section id="multinomial-logistic-regression-unordered-ehr-outcomes" class="slide level2 smaller">
-<h2>Multinomial logistic regression: unordered EHR outcomes</h2>
+<section id="multinomial-logistic-regression" class="slide level2">
+<h2>Multinomial logistic regression</h2>
 <p>When categories have <strong>no natural ordering</strong> (e.g., hospital discharge disposition: <strong>Home</strong> [baseline], <strong>Rehab</strong>, <strong>Hospice/Death</strong>), fit <span class="math inline">\(K - 1\)</span> baseline-category logit equations simultaneously:</p>
 <p><span class="math display">\[
+\small
 \log\left(\frac{P(Y = k \mid \mathbf{x})}{P(Y = \text{Home} \mid \mathbf{x})}\right) = \alpha_k + \boldsymbol{\beta}_k^\top \mathbf{x}, \qquad k \in \{\text{Rehab},\; \text{Hospice/Death}\}
 \]</span></p>
+<p>Simulate <span class="math inline">\(N = 1{,}200\)</span> hospitalized patients discharged to <strong>Home</strong> (reference), <strong>Rehab</strong>, or <strong>Hospice/Death</strong> — unordered categories with distinct clinical drivers:</p>
+<p><span class="math display">\[
+\small
+\begin{aligned}
+\log\frac{P(\text{Rehab})}{P(\text{Home})} &amp;= -3.8 + 0.35\,\text{age}_{10} + 0.15\,\text{cci} + \mathbf{1.20}\,\text{fall_hx} \\
+\log\frac{P(\text{Hospice/Death})}{P(\text{Home})} &amp;= -6.2 + 0.50\,\text{age}_{10} + \mathbf{0.75}\,\text{cci} + 0.10\,\text{fall_hx}
+\end{aligned}
+\]</span></p>
+<ul>
+<li>True Relative Risk Ratios (<span class="math inline">\(\text{RRR} = e^{\beta}\)</span>): <strong><code>fall_hx</code></strong> strongly drives Rehab (<span class="math inline">\(e^{1.20} = 3.32\)</span>) vs.&nbsp;Hospice (<span class="math inline">\(e^{0.10} = 1.11\)</span>); <strong><code>cci</code></strong> strongly drives Hospice (<span class="math inline">\(e^{0.75} = 2.12\)</span>) vs.&nbsp;Rehab (<span class="math inline">\(e^{0.15} = 1.16\)</span>).</li>
+</ul>
+</section>
+<section id="worked-example-discharge-disposition" class="slide level2">
+<h2>Worked example: Discharge disposition</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a><span class="fu">library</span>(nnet)</span>
-<span id="cb13-2"><a></a><span class="fu">set.seed</span>(<span class="dv">7402</span>)</span>
-<span id="cb13-3"><a></a>n <span class="ot">&lt;-</span> <span class="dv">1200</span></span>
-<span id="cb13-4"><a></a>df_nom <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">age_10 =</span> <span class="fu">rnorm</span>(n, <span class="fl">6.5</span>, <span class="fl">1.3</span>), <span class="at">cci =</span> <span class="fu">rpois</span>(n, <span class="fl">2.0</span>), <span class="at">fall_hx =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.25</span>))</span>
-<span id="cb13-5"><a></a></span>
-<span id="cb13-6"><a></a><span class="co"># Linear predictors vs. reference category "Home"</span></span>
-<span id="cb13-7"><a></a>lp_rehab   <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">3.8</span> <span class="sc">+</span> <span class="fl">0.35</span> <span class="sc">*</span> df_nom<span class="sc">$</span>age_10 <span class="sc">+</span> <span class="fl">0.15</span> <span class="sc">*</span> df_nom<span class="sc">$</span>cci <span class="sc">+</span> <span class="fl">1.20</span> <span class="sc">*</span> df_nom<span class="sc">$</span>fall_hx</span>
-<span id="cb13-8"><a></a>lp_hospice <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">6.2</span> <span class="sc">+</span> <span class="fl">0.50</span> <span class="sc">*</span> df_nom<span class="sc">$</span>age_10 <span class="sc">+</span> <span class="fl">0.75</span> <span class="sc">*</span> df_nom<span class="sc">$</span>cci <span class="sc">+</span> <span class="fl">0.10</span> <span class="sc">*</span> df_nom<span class="sc">$</span>fall_hx</span>
-<span id="cb13-9"><a></a>denom <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">+</span> <span class="fu">exp</span>(lp_rehab) <span class="sc">+</span> <span class="fu">exp</span>(lp_hospice)</span>
-<span id="cb13-10"><a></a>probs <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span> <span class="sc">/</span> denom, <span class="fu">exp</span>(lp_rehab) <span class="sc">/</span> denom, <span class="fu">exp</span>(lp_hospice) <span class="sc">/</span> denom)</span>
-<span id="cb13-11"><a></a>df_nom<span class="sc">$</span>disposition <span class="ot">&lt;-</span> <span class="fu">factor</span>(</span>
-<span id="cb13-12"><a></a>  <span class="fu">apply</span>(probs, <span class="dv">1</span>, <span class="cf">function</span>(p) <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"Home"</span>, <span class="st">"Rehab"</span>, <span class="st">"Hospice_Death"</span>), <span class="dv">1</span>, <span class="at">prob =</span> p)),</span>
-<span id="cb13-13"><a></a>  <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Home"</span>, <span class="st">"Rehab"</span>, <span class="st">"Hospice_Death"</span>)</span>
-<span id="cb13-14"><a></a>)</span>
-<span id="cb13-15"><a></a></span>
-<span id="cb13-16"><a></a>fit_nom <span class="ot">&lt;-</span> <span class="fu">multinom</span>(disposition <span class="sc">~</span> age_10 <span class="sc">+</span> cci <span class="sc">+</span> fall_hx, <span class="at">data =</span> df_nom, <span class="at">trace =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb13-17"><a></a><span class="fu">round</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(fit_nom)), <span class="dv">2</span>)  <span class="co"># Relative Risk Ratios (RRR) vs. Home</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a><span class="fu">library</span>(nnet)</span>
+<span id="cb14-2"><a></a><span class="fu">set.seed</span>(<span class="dv">7402</span>)</span>
+<span id="cb14-3"><a></a>n <span class="ot">&lt;-</span> <span class="dv">1200</span></span>
+<span id="cb14-4"><a></a>df_nom <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">age_10 =</span> <span class="fu">rnorm</span>(n, <span class="fl">6.5</span>, <span class="fl">1.3</span>), <span class="at">cci =</span> <span class="fu">rpois</span>(n, <span class="fl">2.0</span>), <span class="at">fall_hx =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.25</span>))</span>
+<span id="cb14-5"><a></a></span>
+<span id="cb14-6"><a></a><span class="co"># Linear predictors vs. reference category "Home"</span></span>
+<span id="cb14-7"><a></a>lp_rehab   <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">3.8</span> <span class="sc">+</span> <span class="fl">0.35</span> <span class="sc">*</span> df_nom<span class="sc">$</span>age_10 <span class="sc">+</span> <span class="fl">0.15</span> <span class="sc">*</span> df_nom<span class="sc">$</span>cci <span class="sc">+</span> <span class="fl">1.20</span> <span class="sc">*</span> df_nom<span class="sc">$</span>fall_hx</span>
+<span id="cb14-8"><a></a>lp_hospice <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">6.2</span> <span class="sc">+</span> <span class="fl">0.50</span> <span class="sc">*</span> df_nom<span class="sc">$</span>age_10 <span class="sc">+</span> <span class="fl">0.75</span> <span class="sc">*</span> df_nom<span class="sc">$</span>cci <span class="sc">+</span> <span class="fl">0.10</span> <span class="sc">*</span> df_nom<span class="sc">$</span>fall_hx</span>
+<span id="cb14-9"><a></a>denom <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">+</span> <span class="fu">exp</span>(lp_rehab) <span class="sc">+</span> <span class="fu">exp</span>(lp_hospice)</span>
+<span id="cb14-10"><a></a>probs <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span> <span class="sc">/</span> denom, <span class="fu">exp</span>(lp_rehab) <span class="sc">/</span> denom, <span class="fu">exp</span>(lp_hospice) <span class="sc">/</span> denom)</span>
+<span id="cb14-11"><a></a>df_nom<span class="sc">$</span>disposition <span class="ot">&lt;-</span> <span class="fu">factor</span>(</span>
+<span id="cb14-12"><a></a>  <span class="fu">apply</span>(probs, <span class="dv">1</span>, <span class="cf">function</span>(p) <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"Home"</span>, <span class="st">"Rehab"</span>, <span class="st">"Hospice_Death"</span>), <span class="dv">1</span>, <span class="at">prob =</span> p)),</span>
+<span id="cb14-13"><a></a>  <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Home"</span>, <span class="st">"Rehab"</span>, <span class="st">"Hospice_Death"</span>)</span>
+<span id="cb14-14"><a></a>)</span>
+<span id="cb14-15"><a></a></span>
+<span id="cb14-16"><a></a>fit_nom <span class="ot">&lt;-</span> <span class="fu">multinom</span>(disposition <span class="sc">~</span> age_10 <span class="sc">+</span> cci <span class="sc">+</span> fall_hx, <span class="at">data =</span> df_nom, <span class="at">trace =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb14-17"><a></a><span class="fu">round</span>(<span class="fu">exp</span>(<span class="fu">coef</span>(fit_nom)), <span class="dv">2</span>)  <span class="co"># Relative Risk Ratios (RRR) vs. Home</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>              (Intercept) age_10  cci fall_hx
 Rehab                0.03   1.41 1.09    3.12
@@ -591,61 +622,61 @@ Hospice_Death        0.00   1.71 2.09    0.87</code></pre>
 </div>
 </div>
 <ul>
-<li><strong>Clinical insight captured only by multinomial:</strong> History of falls (<code>fall_hx</code>) strongly drives <strong>Rehab</strong> (<span class="math inline">\(\text{RRR} = 3.12\)</span>) but <em>not</em> Hospice/Death (<span class="math inline">\(\text{RRR} = 0.87\)</span>), whereas comorbidity burden (<code>cci</code>) strongly drives <strong>Hospice/Death</strong> (<span class="math inline">\(\text{RRR} = 2.09\)</span>)!</li>
+<li><strong>Clinical insight captured only by multinomial:</strong> History of falls (<code>fall_hx</code>) strongly drives <strong>Rehab</strong> (<span class="math inline">\(\text{RRR} = 3.12\)</span>) but <em>not</em> Hospice/Death (<span class="math inline">\(\text{RRR} = 0.87\)</span>)</li>
 </ul>
 </section></section>
 <section>
 <section id="true-count-rate-models-in-ehr" class="title-slide slide level1 center">
-<h1>3. True Count &amp; Rate Models in EHR</h1>
+<h1>True Count &amp; Rate Models in EHR</h1>
 
 </section>
-<section id="beyond-w02-modified-poisson-real-event-counts-follow-up-time" class="slide level2 smaller">
-<h2>Beyond W02 Modified Poisson: real event counts &amp; follow-up time</h2>
-<p>In <strong>Week 2</strong>, Modified Poisson was a trick to estimate Risk Ratios for <strong>binary</strong> outcomes. Here we model <strong>actual event counts</strong> <span class="math inline">\(Y_i \in \{0, 1, 2, \dots\}\)</span> (ED visits, hospitalizations, asthma exacerbations).</p>
+<section id="real-event-counts-follow-up-time" class="slide level2">
+<h2>Real event counts &amp; follow-up time</h2>
+<p>Modified Poisson was a trick to estimate Risk Ratios for <strong>binary</strong> outcomes. Here we model <strong>actual event counts</strong> <span class="math inline">\(Y_i \in \{0, 1, 2, \dots\}\)</span> (ED visits, hospitalizations, asthma exacerbations).</p>
 <p>In EHR cohorts, patients have <strong>unequal observation windows</strong> <span class="math inline">\(t_i\)</span> (e.g., 4 months vs.&nbsp;5 years). We model the <strong>incidence rate</strong> <span class="math inline">\(\lambda_i = \mu_i / t_i\)</span> using an <strong><code>offset</code></strong>:</p>
 <p><span class="math display">\[
+\small
 \log\left(\frac{\mu_i}{t_i}\right) = \beta_0 + \beta_1 x_{1i} + \dots
 \quad \Longleftrightarrow \quad
 \log(\mu_i) = \underbrace{\log(t_i)}_{\text{fixed coef = 1}} + \beta_0 + \beta_1 x_{1i} + \dots
 \]</span></p>
 <ul>
 <li><span class="math inline">\(e^{\beta_j}\)</span> is the <strong>Incidence Rate Ratio (IRR)</strong> — multiplicative change in event rate per unit increase in <span class="math inline">\(x_j\)</span>.</li>
-<li><strong>Never put <code>person_years</code> as a normal predictor</strong> (that estimates an arbitrary slope instead of scaling expected counts proportionally to exposure time!).</li>
+<li><strong>Never put <code>person_years</code> as a normal predictor</strong> (that estimates an arbitrary slope instead of scaling expected counts proportionally to exposure time.).</li>
 </ul>
 </section>
-<section id="overdispersion-the-frequent-flyer-reality-of-ehr-counts" class="slide level2 smaller">
-<h2>Overdispersion: the “frequent flyer” reality of EHR counts</h2>
+<section id="overdispersion" class="slide level2">
+<h2>Overdispersion</h2>
 <p>Poisson assumes <strong>equidispersion</strong>: <span class="math inline">\(\text{Var}(Y_i) = \mathbb{E}[Y_i] = \mu_i\)</span>. In EHR utilization data, a small subset of complex patients (“frequent flyers”) creates massive variance (<span class="math inline">\(\text{Var}(Y_i) \gg \mu_i\)</span>):</p>
 <div class="cell">
 <div class="cell-output-display">
 <div>
 <figure>
-<p><a href="categorical_files/figure-revealjs/unnamed-chunk-10-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img data-src="categorical_files/figure-revealjs/unnamed-chunk-10-1.png" width="940"></a></p>
+<p><a href="categorical_files/figure-revealjs/unnamed-chunk-11-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img data-src="categorical_files/figure-revealjs/unnamed-chunk-11-1.png" width="940"></a></p>
 </figure>
 </div>
 </div>
 </div>
-<p>Notice how <strong>Poisson</strong> under-predicts both <strong>0 visits</strong> and the <strong>heavy right tail</strong> (<span class="math inline">\(\ge 6\)</span> visits), whereas <strong>Negative Binomial</strong> matches the EHR distribution!</p>
+<p>Inspection tips: Under-predicts both <strong>0 visits</strong> and the <strong>heavy right tail</strong> (<span class="math inline">\(\ge 6\)</span> visits)</p>
 </section>
-<section id="what-happens-if-you-ignore-overdispersion-poisson-vs.-nb-in-r" class="slide level2 smaller">
-<h2>What happens if you ignore overdispersion? (Poisson vs.&nbsp;NB in R)</h2>
-<p>Look at what happens to our <strong>pure noise variable</strong> (<code>noise_var</code>, true <span class="math inline">\(\text{IRR} = 1.0\)</span>) and the standard errors when we compare <code>glm(..., poisson())</code> vs.&nbsp;<code>MASS::glm.nb()</code>:</p>
+<section id="poisson-vs.-nb" class="slide level2 smaller">
+<h2>Poisson vs.&nbsp;NB</h2>
+<p>We compare <code>glm(..., poisson())</code> vs.&nbsp;<code>MASS::glm.nb()</code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a><span class="co"># 1. Check dispersion ratio (Deviance / df; &gt;&gt; 1 indicates overdispersion)</span></span>
-<span id="cb15-2"><a></a><span class="fu">c</span>(<span class="at">dispersion_ratio =</span> <span class="fu">round</span>(fit_pois<span class="sc">$</span>deviance <span class="sc">/</span> fit_pois<span class="sc">$</span>df.residual, <span class="dv">2</span>),</span>
-<span id="cb15-3"><a></a>  <span class="at">nb_theta         =</span> <span class="fu">round</span>(fit_nb<span class="sc">$</span>theta, <span class="dv">2</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a></a><span class="co"># 1. Check dispersion ratio (Deviance / df; &gt;&gt; 1 indicates overdispersion)</span></span>
+<span id="cb16-2"><a></a><span class="fu">c</span>(<span class="at">dispersion_ratio =</span> <span class="fu">round</span>(fit_pois<span class="sc">$</span>deviance <span class="sc">/</span> fit_pois<span class="sc">$</span>df.residual, <span class="dv">2</span>),</span>
+<span id="cb16-3"><a></a>  <span class="at">nb_theta         =</span> <span class="fu">round</span>(fit_nb<span class="sc">$</span>theta, <span class="dv">2</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>dispersion_ratio         nb_theta 
             3.10             0.69 </code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a></a><span class="co"># 2. Compare Standard Errors and p-values: Poisson vs. Negative Binomial</span></span>
-<span id="cb17-2"><a></a>p_coef  <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit_pois)<span class="sc">$</span>coefficients</span>
-<span id="cb17-3"><a></a>nb_coef <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit_nb)<span class="sc">$</span>coefficients</span>
-<span id="cb17-4"><a></a></span>
-<span id="cb17-5"><a></a><span class="fu">round</span>(<span class="fu">data.frame</span>(</span>
-<span id="cb17-6"><a></a>  <span class="at">IRR_Pois =</span> <span class="fu">exp</span>(p_coef[, <span class="dv">1</span>]),  <span class="at">SE_Pois =</span> p_coef[, <span class="dv">2</span>],  <span class="at">p_Pois =</span> p_coef[, <span class="dv">4</span>],</span>
-<span id="cb17-7"><a></a>  <span class="at">IRR_NB   =</span> <span class="fu">exp</span>(nb_coef[, <span class="dv">1</span>]), <span class="at">SE_NB   =</span> nb_coef[, <span class="dv">2</span>], <span class="at">p_NB   =</span> nb_coef[, <span class="dv">4</span>]</span>
-<span id="cb17-8"><a></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a></a><span class="co"># 2. Compare Standard Errors and p-values: Poisson vs. Negative Binomial</span></span>
+<span id="cb18-2"><a></a>p_coef  <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit_pois)<span class="sc">$</span>coefficients</span>
+<span id="cb18-3"><a></a>nb_coef <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit_nb)<span class="sc">$</span>coefficients</span>
+<span id="cb18-4"><a></a><span class="fu">round</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb18-5"><a></a>  <span class="at">IRR_Pois =</span> <span class="fu">exp</span>(p_coef[, <span class="dv">1</span>]),  <span class="at">SE_Pois =</span> p_coef[, <span class="dv">2</span>],  <span class="at">p_Pois =</span> p_coef[, <span class="dv">4</span>],</span>
+<span id="cb18-6"><a></a>  <span class="at">IRR_NB   =</span> <span class="fu">exp</span>(nb_coef[, <span class="dv">1</span>]), <span class="at">SE_NB   =</span> nb_coef[, <span class="dv">2</span>], <span class="at">p_NB   =</span> nb_coef[, <span class="dv">4</span>]</span>
+<span id="cb18-7"><a></a>), <span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>            IRR_Pois SE_Pois p_Pois IRR_NB SE_NB  p_NB
 (Intercept)    0.246   0.094  0.000  0.213 0.184 0.000
@@ -655,64 +686,35 @@ noise_var      0.966   0.019  0.068  0.960 0.038 0.284</code></pre>
 </div>
 </div>
 <ul>
-<li><strong>Point estimates (IRR)</strong> stay very similar, <strong>but Poisson underestimates SEs by ~2×</strong>, inflating false positives!</li>
+<li><strong>Point estimates (IRR)</strong> stay very similar, <strong>but Poisson underestimates SEs by ~2×</strong>, inflating false positives.</li>
 <li><strong>Negative Binomial</strong> models <span class="math inline">\(\text{Var}(Y_i) = \mu_i + \mu_i^2 / \theta\)</span> directly (and you can formally compare models via <code>AIC(fit_pois, fit_nb)</code>).</li>
 </ul>
-</section>
-<section id="excess-zeros-zero-inflated-vs.-hurdle-models-concept" class="slide level2 smaller">
-<h2>Excess zeros: Zero-Inflated vs.&nbsp;Hurdle models (concept)</h2>
-<p>In healthcare utilization (e.g., annual hospitalizations or specialist visits), <strong>70–90% of patients have <code>0</code> events</strong>. Even Negative Binomial may not capture two distinct clinical mechanisms:</p>
-<div class="columns">
-<div class="column">
-<p><strong>Zero-Inflated Models (ZIP / ZINB)</strong></p>
-<ul>
-<li>Assumes <strong>two latent subpopulations</strong>:
-<ol type="1">
-<li><strong>Structural zeros</strong> (healthy non-utilizers who will never visit)</li>
-<li><strong>At-risk population</strong> (whose counts follow Poisson/NB — <em>can still produce 0 by chance</em>)</li>
-</ol></li>
-<li>In R: <code>pscl::zeroinfl(y ~ x | z, dist = "negbin")</code></li>
-</ul>
-</div><div class="column">
-<p><strong>Hurdle Models (Two-Part Models)</strong></p>
-<ul>
-<li>Models healthcare use as <strong>two sequential decisions</strong>:
-<ol type="1">
-<li><strong>Part 1 (Logistic):</strong> <em>Does the patient cross the “hurdle” to seek care at all?</em> (<span class="math inline">\(Y = 0\)</span> vs.&nbsp;<span class="math inline">\(Y &gt; 0\)</span>)</li>
-<li><strong>Part 2 (Truncated Poisson/NB):</strong> <em>Given <span class="math inline">\(Y &gt; 0\)</span>, how many visits occur?</em></li>
-</ol></li>
-<li>Often <strong>more clinically interpretable</strong> in health economics &amp; EHR!</li>
-<li>In R: <code>pscl::hurdle(y ~ x | z, dist = "negbin")</code></li>
-</ul>
-</div></div>
 </section></section>
 <section>
-<section id="looking-ahead-how-today-connects-to-the-rest-of-sbms7402" class="title-slide slide level1 center">
-<h1>4. Looking Ahead: How Today Connects to the Rest of SBMS7402</h1>
+<section id="looking-ahead" class="title-slide slide level1 center">
+<h1>Looking Ahead</h1>
 
 </section>
 <section id="one-assumption-we-still-made-today" class="slide level2 smaller">
 <h2>One assumption we still made today…</h2>
 <p>Every model today (<code>glm</code>, <code>polr</code>, <code>multinom</code>, <code>glm.nb</code>) still assumes <strong>independent rows (i.i.d.)</strong> and a <strong>constant event rate over follow-up</strong>. In real EHR, two things break those assumptions:</p>
 <ol type="1">
-<li><strong>Time-to-event &amp; right-censoring</strong> <em>(Next week — W07 Survival Analysis, Prof.&nbsp;Eric Wan)</em>
+<li><strong>Time-to-event &amp; right-censoring</strong>
 <ul>
-<li>What if we care about <strong>when</strong> an event happens, risk changes over time (e.g., high mortality right after surgery), and patients are lost to follow-up?</li>
-<li><code>glm(..., poisson, offset)</code> assumes a constant rate → <strong>Kaplan–Meier &amp; Cox Proportional Hazards (<code>survival::coxph</code>)</strong> solve this.</li>
+<li>What if we care about <strong>when</strong> an event happens, risk changes over time (e.g., high mortality right after surgery), and patients are lost to follow-up? Proportional Hazards (<code>survival::coxph</code>)** solve this.</li>
 </ul></li>
-<li><strong>Repeated visits &amp; hospital clustering</strong> <em>(W10 Mixed-Effects Models, Dr.&nbsp;Ray Hsu)</em>
+<li><strong>Repeated visits &amp; hospital clustering</strong>
 <ul>
 <li>What if the same patient contributes <strong>multiple hospitalizations</strong>, or patients are nested within <strong>different hospitals/districts</strong>?</li>
-<li>Standard <code>glm()</code> underestimates SEs again → <strong>Mixed-Effects Models (<code>lme4::lmer</code> / <code>glmer</code>)</strong> and <strong>GEE (<code>geepack::geeglm</code>)</strong>!</li>
 </ul></li>
 </ol>
 </section>
-<section id="semester-modeling-roadmap" class="slide level2 smaller">
+<section id="semester-modeling-roadmap" class="slide level2">
 <h2>Semester modeling roadmap</h2>
 <table class="caption-top">
 <colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
+<col style="width: 16%">
+<col style="width: 33%">
 <col style="width: 25%">
 <col style="width: 25%">
 </colgroup>
@@ -732,7 +734,7 @@ noise_var      0.966   0.019  0.068  0.960 0.038 0.284</code></pre>
 <td>Mean difference (<span class="math inline">\(\beta\)</span>), residual diagnostics</td>
 </tr>
 <tr class="even">
-<td><strong>W06 <em>(Today)</em></strong></td>
+<td><strong>W06</strong></td>
 <td>Binary pitfalls, Ordinal, Multinomial, Counts + unequal follow-up</td>
 <td><code>glm()</code>, <code>MASS::polr()</code>, <code>nnet::multinom()</code>, <code>MASS::glm.nb()</code></td>
 <td>Calibration, separation, cOR / RRR / IRR, <code>offset()</code>, overdispersion</td>
@@ -743,12 +745,27 @@ noise_var      0.966   0.019  0.068  0.960 0.038 0.284</code></pre>
 <td><code>survival::coxph()</code></td>
 <td>Hazard Ratio (HR) when risk varies over time</td>
 </tr>
-<tr class="even">
-<td><strong>W09</strong></td>
-<td>Thousands of binary ICD-10 codes</td>
-<td>Comorbidity networks</td>
-<td>Pairwise co-occurrence / OR graphs across diseases</td>
+</tbody>
+</table>
+</section>
+<section id="semester-modeling-roadmap-1" class="slide level2">
+<h2>Semester modeling roadmap</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 33%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Week</th>
+<th>EHR Endpoint / Structure</th>
+<th>Core R Model</th>
+<th>Key Takeaway</th>
 </tr>
+</thead>
+<tbody>
 <tr class="odd">
 <td><strong>W10</strong></td>
 <td>Repeated patient visits / hospital clusters</td>
@@ -1001,42 +1018,80 @@ noise_var      0.966   0.019  0.068  0.960 0.038 0.284</code></pre>
     </script>
     <script src="../../../assets/js/print-chalkboard-all.js"></script>
     
+
     <script>
+
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+
       // slide changes (different for each slide format).
+
       (function () {
+
         // dispatch for htmlwidgets
+
         function fireSlideEnter() {
+
           const event = window.document.createEvent("Event");
+
           event.initEvent("slideenter", true, true);
+
           window.document.dispatchEvent(event);
+
         }
+
+    
 
         function fireSlideChanged(previousSlide, currentSlide) {
+
           fireSlideEnter();
 
+    
+
           // dispatch for shiny
+
           if (window.jQuery) {
+
             if (previousSlide) {
+
               window.jQuery(previousSlide).trigger("hidden");
+
             }
+
             if (currentSlide) {
+
               window.jQuery(currentSlide).trigger("shown");
+
             }
+
           }
+
         }
+
+    
 
         // hookup for slidy
+
         if (window.w3c_slidy) {
+
           window.w3c_slidy.add_observer(function (slide_num) {
+
             // slide_num starts at position 1
+
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+
           });
+
         }
 
+    
+
       })();
+
     </script>
+
+    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {

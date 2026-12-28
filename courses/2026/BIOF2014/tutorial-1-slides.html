@@ -315,7 +315,7 @@ P(X) = \sum_{t} \frac{1}{N} \sum_{i=1}^N I(x_i = X_t) = \frac{N}{N}= 1
 <p>Hoo Hey How (魚蝦蟹) is a traditional Southern Chinese dice game rooted in Hokkien culture and popularly played during festivals like Chinese New Year. Using three six-sided dice marked with symbols—typically fish, prawn, crab, gourd, rooster, and stag. Players place bets on a board featuring these icons. After the dice are rolled, payouts are awarded based on how many times a chosen symbol appears: 1:1 for one match, 2:1 for two, and 3:1 for three. This game is also popular in Vietnam called Bầu Cua Cá Cọp and Cambodia called Klah Klok.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../../assets/images/biof2014/hooHeyHow.JPG" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Illustration of Hoo Hey How By Outlookxp - Own work, CC BY-SA 3.0, Link"><img data-src="../../../assets/images/biof2014/hooHeyHow.JPG" alt="Illustration of Hoo Hey How By Outlookxp - Own work, CC BY-SA 3.0, Link"></a></p>
+<p><a href="../../..\assets/images/biof2014/hooHeyHow.JPG" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Illustration of Hoo Hey How By Outlookxp - Own work, CC BY-SA 3.0, Link"><img data-src="../../..\assets/images/biof2014/hooHeyHow.JPG" alt="Illustration of Hoo Hey How By Outlookxp - Own work, CC BY-SA 3.0, Link"></a></p>
 <figcaption>Illustration of Hoo Hey How By Outlookxp - Own work, CC BY-SA 3.0, <a href="https://commons.wikimedia.org/w/index.php?curid=30465860">Link</a></figcaption>
 </figure>
 </div>
@@ -767,42 +767,80 @@ Neller, Todd W, and Clifton GM Presser. 2005. <span>“Pigtail: A Pig Addendum.�
     window._ojs.runtime.interpretFromScriptTags();
     </script>
     
+
     <script>
+
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+
       // slide changes (different for each slide format).
+
       (function () {
+
         // dispatch for htmlwidgets
+
         function fireSlideEnter() {
+
           const event = window.document.createEvent("Event");
+
           event.initEvent("slideenter", true, true);
+
           window.document.dispatchEvent(event);
+
         }
+
+    
 
         function fireSlideChanged(previousSlide, currentSlide) {
+
           fireSlideEnter();
 
+    
+
           // dispatch for shiny
+
           if (window.jQuery) {
+
             if (previousSlide) {
+
               window.jQuery(previousSlide).trigger("hidden");
+
             }
+
             if (currentSlide) {
+
               window.jQuery(currentSlide).trigger("shown");
+
             }
+
           }
+
         }
+
+    
 
         // hookup for slidy
+
         if (window.w3c_slidy) {
+
           window.w3c_slidy.add_observer(function (slide_num) {
+
             // slide_num starts at position 1
+
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+
           });
+
         }
 
+    
+
       })();
+
     </script>
+
+    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
