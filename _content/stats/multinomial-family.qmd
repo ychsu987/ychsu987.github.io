@@ -73,6 +73,59 @@ Summary of categorical data
 
 :::
 
+## Beta distribution {.smaller}
+
+A continuous distribution on $[0, 1]$ — ideal for modeling **probabilities, proportions, or allele frequencies** ($K = 2$ case).
+
+:::{.columns}
+
+:::{.column}
+**Properties ($X \sim \text{Beta}(\alpha, \beta)$)**
+
+- Support: $x \in [0, 1]$; shape parameters $\alpha > 0, \beta > 0$
+- pdf:
+
+:::{.hide}
+$$
+f(x \mid \alpha, \beta) = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha)\Gamma(\beta)} x^{\alpha - 1}(1 - x)^{\beta - 1}
+$$
+:::
+
+- Expectation: $\mathbb{E}[X] = \frac{\alpha}{\alpha + \beta}$
+- **Conjugate prior for Binomial / Bernoulli:**
+
+:::{.hide}
+$$
+p \sim \text{Beta}(\alpha, \beta), \; k \mid p \sim \text{Bin}(n, p) \implies p \mid k \sim \text{Beta}(\alpha + k, \beta + n - k)
+$$
+:::
+:::
+
+:::{.column}
+```{python}
+#| echo: false
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import beta as beta_dist
+
+x = np.linspace(0.001, 0.999, 400)
+plt.figure(figsize=(6, 4))
+params = [(1, 1, 'Uniform'), (2, 2, 'Symmetric'), (5, 2, 'Right-skewed'), (0.5, 0.5, 'U-shaped')]
+for a, b, desc in params:
+    plt.plot(x, beta_dist.pdf(x, a, b), lw=2, label=f'Beta({a}, {b}) — {desc}')
+plt.title('Beta Distribution Shapes')
+plt.xlabel('p')
+plt.ylabel('Density')
+plt.ylim(0, 3.2)
+plt.legend(fontsize=9)
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+:::
+
+:::
+
 ## Dirichlet distribution {.smaller}
 
 The Dirichlet distribution is the conjugate prior of the Categorical and Multinomial distributions. It describes the belief about the probability vector $p$ in these models.
@@ -525,6 +578,68 @@ plt.tight_layout(rect=[0.03, 0, 1, 0.95])
 :::
 
 :::
+
+## Overdispersion: Beta-Binomial Model {.smaller}
+
+In real sequencing experiments (e.g., **allele-specific expression** or **DNA methylation** across $n$ reads), samples rarely share the exact same probability $p$.
+
+:::{.columns}
+
+:::{.column}
+**Hierarchical Generative Story ($K = 2$)**
+
+1. Sample-specific probability varies:
+   $$p_i \sim \text{Beta}(\alpha, \beta)$$
+2. Read count given $p_i$:
+   $$X_i \mid p_i \sim \text{Bin}(n, p_i)$$
+
+Marginalizing out $p_i$ gives the **Beta-Binomial** distribution!
+:::
+
+:::{.column}
+**Mean & Overdispersed Variance**
+
+Let $\mu_p = \frac{\alpha}{\alpha+\beta}$. By Law of Total Variance, $\mathbb{E}[X] = n\mu_p$ while:
+
+:::{.hide}
+$$
+\text{Var}(X) = n\mu_p(1-\mu_p)\left(1 + \frac{n-1}{\alpha + \beta + 1}\right)
+$$
+:::
+
+- Standard Binomial assumes $\text{Var}(X) = n\mu_p(1-\mu_p)$ (factor $= 1$).
+- Ignoring overdispersion leads to **underestimated SEs** and inflated false positives!
+:::
+
+:::
+
+## Illustration: Binomial vs. Beta-Binomial Overdispersion {.smaller}
+
+```{python}
+#| echo: false
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import binom, betabinom
+
+n = 20
+k = np.arange(0, n + 1)
+p_binom = binom.pmf(k, n, 0.5)
+p_bb_mild = betabinom.pmf(k, n, 10, 10)   # mean 0.5, moderate overdispersion
+p_bb_high = betabinom.pmf(k, n, 2, 2)     # mean 0.5, strong overdispersion
+
+plt.figure(figsize=(9, 4))
+w = 0.27
+plt.bar(k - w, p_binom, width=w, label='Binomial(20, 0.5) [SD = 2.24]')
+plt.bar(k, p_bb_mild, width=w, label='Beta-Binomial(20, 10, 10) [SD = 3.09]')
+plt.bar(k + w, p_bb_high, width=w, label='Beta-Binomial(20, 2, 2) [SD = 4.69]')
+plt.xlabel('Successes (k)')
+plt.ylabel('Probability')
+plt.title('Same Mean (10), Very Different Variance (Overdispersion)')
+plt.legend()
+plt.grid(axis='y', alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
 
 ## Overdispersion in Counts: Dirichlet-Multinomial {.smaller}
 

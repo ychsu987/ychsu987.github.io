@@ -13,6 +13,6 @@ format:
 ## Intended learning outcomes {.c}
 
 - Recognize and apply Bernoulli, binomial, geometric, negative binomial, and hypergeometric distributions in statistical models
-- Derive sums of independent binomials via MGFs and explain Beta-Binomial overdispersion
+- Derive sums of independent binomials via moment generating functions (MGFs)
 
 {{< include /_content/stats/binomial-family.qmd >}}

@@ -109,60 +109,6 @@ plt.show()
 
 :::
 
-## Beta distribution {.smaller}
-
-A continuous distribution defined on $[0, 1]$ — ideal for modeling **probabilities, proportions, or allele frequencies**.
-
-:::{.columns}
-
-:::{.column}
-**Properties ($X \sim \text{Beta}(\alpha, \beta)$)**
-
-- Support: $x \in [0, 1]$; shape parameters $\alpha > 0, \beta > 0$
-- pdf:
-
-:::{.hide}
-$$
-f(x \mid \alpha, \beta) = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha)\Gamma(\beta)} x^{\alpha - 1}(1 - x)^{\beta - 1}
-$$
-:::
-
-- Expectation: $\mathbb{E}[X] = \frac{\alpha}{\alpha + \beta}$
-- **Conjugate prior for Binomial / Bernoulli:**
-
-:::{.hide}
-$$
-p \sim \text{Beta}(\alpha, \beta), \; k \mid p \sim \text{Bin}(n, p) \implies p \mid k \sim \text{Beta}(\alpha + k, \beta + n - k)
-$$
-:::
-
-- **Connection to Lecture 4:** The Dirichlet distribution is simply the **multivariate generalization** of the Beta distribution ($K=2$ Dirichlet $\equiv$ Beta)!
-:::
-
-:::{.column}
-```{python}
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy.stats import beta as beta_dist
-
-x = np.linspace(0.001, 0.999, 400)
-plt.figure(figsize=(6, 4))
-params = [(1, 1, 'Uniform'), (2, 2, 'Symmetric'), (5, 2, 'Right-skewed'), (0.5, 0.5, 'U-shaped')]
-for a, b, desc in params:
-    plt.plot(x, beta_dist.pdf(x, a, b), lw=2, label=f'Beta({a}, {b}) — {desc}')
-plt.title('Beta Distribution Shapes')
-plt.xlabel('p')
-plt.ylabel('Density')
-plt.ylim(0, 3.2)
-plt.legend(fontsize=9)
-plt.grid(alpha=0.3)
-plt.tight_layout()
-plt.show()
-```
-:::
-
-:::
-
 ## Prior on mean{.smaller}
 
 

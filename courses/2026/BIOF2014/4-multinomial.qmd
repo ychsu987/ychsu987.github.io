@@ -12,7 +12,7 @@ format:
 
 ## Intended learning outcomes 
 
-- Define the properties of Categorical, Multinomial, and Dirichlet distributions and model overdispersion with Dirichlet-Multinomial.
+- Define the properties of Beta, Categorical, Multinomial, and Dirichlet distributions and model overdispersion with Beta-Binomial and Dirichlet-Multinomial.
 - Apply conjugate priors (pseudo-counts) and contrast Bayesian credible intervals and Bayes factors with frequentist inference.
 
 {{< include /_content/stats/multinomial-family.qmd >}}

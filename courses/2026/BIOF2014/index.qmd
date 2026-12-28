@@ -11,9 +11,9 @@ Lecture and tutorial materials for BIOF2014 (10-lecture curriculum). Use **Blank
 |---|---|---|---|
 | Housekeeping | [Blank](0-housekeeping.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/0-Housekeeping-sketch.pdf) | — |
 | 1 — Uniform & Empirical Distributions | [Blank](1-distribution.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/1-distribution-sketch.pdf) | [Full](1-distribution-full.qmd) |
-| 2 — Discrete Distribution Family (Binomial & Beta-Binomial) | [Blank](2-binomial.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/2-Discrete distribution family-sketch.pdf) | [Full](2-binomial-full.qmd) |
+| 2 — Discrete Distribution Family (Binomial Family) | [Blank](2-binomial.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/2-Discrete distribution family-sketch.pdf) | [Full](2-binomial-full.qmd) |
 | 3 — Multivariate Statistics & Bayesian Updating | [Blank](3-multivariate.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/3-multivariate-sketch.pdf) | [Full](3-multivariate-full.qmd) |
-| 4 — Multinomial, Dirichlet & Bayesian Inference | [Blank](4-multinomial.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/4-Discrete distribution family-2-sketch.pdf) | [Full](4-multinomial-full.qmd) |
+| 4 — Beta, Multinomial, Dirichlet & Bayesian Inference | [Blank](4-multinomial.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/4-Discrete distribution family-2-sketch.pdf) | [Full](4-multinomial-full.qmd) |
 | 5 — Measuring in Intervals (Poisson, Exponential & Gamma) | [Blank](5-poisson.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/5-Discrete distribution family-3-sketch.pdf) | [Full](5-poisson-full.qmd) |
 | 6 — Continuous Distributions, Limit Theorems & Bayes Estimators | [Blank](6-continuous.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/6-Continuous distribution family-sketch.pdf) | [Full](6-continuous-full.qmd) |
 | 7 — Parametric Estimation, Hypothesis Testing & FDR | [Blank](7-model-fitting.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/7-Model fitting-sketch.pdf) | [Full](7-model-fitting-full.qmd) |

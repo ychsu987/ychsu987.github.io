@@ -51,7 +51,7 @@ Reusable slide bodies and tutorial sections included via `{{< include /_content/
 | `ode.qmd` | ODE modeling & numerical integration | BIOF3001 (`adt-model.qmd`, `-full.qmd`) |
 | `network.qmd` | Network science fundamentals | `courses/talks/Network-science/network.qmd` |
 | `uniform-distribution.qmd` | Uniform & empirical distributions, expectation | BIOF2014 (`1-distribution.qmd`, `-full.qmd`) |
-| `binomial-family.qmd` | Bernoulli, binomial, geometric, negative binomial, hypergeometric | BIOF2014 (`2-binomial.qmd`, `-full.qmd`) |
+| `binomial-family.qmd` | Bernoulli, binomial, geometric, negative binomial, hypergeometric, MGF | BIOF2014 (`2-binomial.qmd`, `-full.qmd`) |
 | `multivariate-stats.qmd` | Joint, marginal, conditional distributions, Simpson's paradox | BIOF2014 (`3-multivariate.qmd`, `-full.qmd`) |
 | `multinomial-family.qmd` | Categorical, multinomial, Dirichlet distributions | BIOF2014 (`4-multinomial.qmd`, `-full.qmd`) |
 | `poisson-family.qmd` | Poisson, exponential, Gamma distributions | BIOF2014 (`5-poisson.qmd`, `-full.qmd`) |
