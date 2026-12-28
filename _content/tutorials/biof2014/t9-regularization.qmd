@@ -1,0 +1,125 @@
+## Question 1: Ridge ($L_2$) vs. Lasso ($L_1$) as Bayesian MAP {.smaller}
+
+Consider a linear regression model $y_i = \sum_{j=1}^p x_{ij}\beta_j + \varepsilon_i$ with $\varepsilon_i \stackrel{\text{iid}}{\sim} N(0, \sigma^2)$.
+
+1. **Ridge as MAP:** Suppose we place independent Gaussian priors $\beta_j \stackrel{\text{iid}}{\sim} N(0, \tau^2)$. Write the negative log-posterior $-\log p(\beta \mid y, X)$ (up to additive constants) and express the Ridge penalty parameter $\lambda$ in terms of $\sigma^2$ and $\tau^2$.
+
+:::{.hide}
+- Log-likelihood: $\ell(\beta) = -\frac{1}{2\sigma^2}\sum_{i=1}^n (y_i - X_i\beta)^2 + \text{const}$
+- Log-prior: $\log p(\beta) = -\frac{1}{2\tau^2}\sum_{j=1}^p \beta_j^2 + \text{const}$
+- Minimizing $-\log p(\beta \mid y, X)$ is equivalent to minimizing:
+  $$\frac{1}{2}\sum_{i=1}^n (y_i - X_i\beta)^2 + \frac{\lambda}{2}\sum_{j=1}^p \beta_j^2 \quad \text{with } \lambda = \frac{\sigma^2}{\tau^2}$$
+:::
+
+***
+
+2. **Lasso as MAP:** Suppose instead we place independent Laplace priors $p(\beta_j) = \frac{1}{2b}\exp(-|\beta_j|/b)$. Express the Lasso penalty $\lambda$ in terms of $\sigma^2$ and $b$, and explain why a smaller prior scale $b$ produces a **sparser** model.
+
+:::{.hide}
+- Minimizing $-\log p(\beta \mid y, X)$ corresponds to:
+  $$\frac{1}{2}\sum_{i=1}^n (y_i - X_i\beta)^2 + \lambda \sum_{j=1}^p |\beta_j| \quad \text{with } \lambda = \frac{\sigma^2}{b}$$
+- Smaller $b$ concentrates prior probability tightly around $0$ (larger $\lambda$), so weak signals cannot overcome the cusp penalty at $\beta_j = 0$ and are set to exact zero.
+:::
+
+## Question 2: Closed-Form 1D Soft-Thresholding (Lasso vs. Ridge) {.smaller}
+
+Consider a single standardized predictor $x$ with $\sum_{i=1}^n x_i^2 = n$ and ordinary least squares estimate $\hat{\beta}_{\text{OLS}} = \frac{1}{n}\sum_{i=1}^n x_i y_i$. Show what the 1D regularized objective yields for Ridge and Lasso:
+
+1. **Ridge:** Minimize $f(\beta) = \frac{1}{2n}(y - x\beta)^T(y - x\beta) + \frac{\lambda}{2}\beta^2$. Solve for $\hat{\beta}_{\text{Ridge}}$ in terms of $\hat{\beta}_{\text{OLS}}$ and $\lambda$.
+
+:::{.hide}
+Taking the derivative with respect to $\beta$:
+$$
+f'(\beta) = -\frac{1}{n}\sum x_i y_i + \beta + \lambda \beta = -\hat{\beta}_{\text{OLS}} + (1 + \lambda)\beta = 0 \implies \hat{\beta}_{\text{Ridge}} = \frac{\hat{\beta}_{\text{OLS}}}{1 + \lambda}
+$$
+Notice Ridge scales $\hat{\beta}_{\text{OLS}}$ proportionally by $\frac{1}{1+\lambda}$ — never exact zero unless $\hat{\beta}_{\text{OLS}} = 0$.
+:::
+
+***
+
+2. **Lasso (Soft-Thresholding):** Minimize $g(\beta) = \frac{1}{2n}(y - x\beta)^T(y - x\beta) + \lambda |\beta|$. Evaluate $\hat{\beta}_{\text{Lasso}}$ when $\hat{\beta}_{\text{OLS}} = 0.25$ and $\lambda = 0.30$, vs. when $\hat{\beta}_{\text{OLS}} = 0.80$ and $\lambda = 0.30$.
+
+:::{.hide}
+The exact 1D Lasso solution is the **soft-thresholding** operator $S(\hat{\beta}_{\text{OLS}}, \lambda) = \text{sign}(\hat{\beta}_{\text{OLS}})\max(|\hat{\beta}_{\text{OLS}}| - \lambda,\; 0)$:
+- If $\hat{\beta}_{\text{OLS}} = 0.25, \lambda = 0.30$: since $|0.25| \le 0.30$, $\hat{\beta}_{\text{Lasso}} = \mathbf{0}$ (eliminated!).
+- If $\hat{\beta}_{\text{OLS}} = 0.80, \lambda = 0.30$: $\hat{\beta}_{\text{Lasso}} = 0.80 - 0.30 = \mathbf{0.50}$.
+:::
+
+## Question 3: Empirical Bayes Posterior Shrinkage {.smaller}
+
+In a differential expression screen, two genes both show an observed log fold-change $\hat{\beta}_g = 1.0$, but with very different measurement uncertainties:
+- **Gene A (high count):** $\text{SE}_A = 0.1$ ($\sigma_A^2 = 0.01$)
+- **Gene B (low count):** $\text{SE}_B = 1.0$ ($\sigma_B^2 = 1.00$)
+
+Assume an Empirical Bayes prior across the genome estimates $\beta_g \sim N(0, \tau^2 = 0.25)$.
+
+1. Compute the shrunk posterior mean $\hat{\beta}_g^{\text{EB}}$ for both **Gene A** and **Gene B** using $\hat{\beta}_g^{\text{EB}} = \hat{\beta}_g \cdot \frac{\tau^2}{\tau^2 + \sigma_g^2}$.
+
+:::{.hide}
+- **Gene A:** $\hat{\beta}_A^{\text{EB}} = 1.0 \times \frac{0.25}{0.25 + 0.01} = \frac{0.25}{0.26} \approx \mathbf{0.962}$ (barely shrunk!)
+- **Gene B:** $\hat{\beta}_B^{\text{EB}} = 1.0 \times \frac{0.25}{0.25 + 1.00} = \frac{0.25}{1.25} = \mathbf{0.200}$ (shrunk by 80%!)
+:::
+
+***
+
+2. Why is this behavior desirable when ranking top candidate genes for wet-lab validation?
+
+:::{.hide}
+Lowly expressed genes often produce extreme raw fold-changes purely by chance due to high sampling variance. Empirical Bayes protects us from chasing noisy artifacts while preserving genuine high-confidence effects!
+:::
+
+## Question 4: Interactive WebR Lab — Ridge vs. Lasso in $p > n$ Data {.smaller}
+
+Simulate a high-dimensional genomics dataset ($n = 40$ patients, $p = 60$ genes, where only the first 4 genes are truly active) and compare Ridge vs. Lasso coordinate descent!
+
+```{webr}
+set.seed(2026)
+n <- 40; p <- 60
+X <- scale(matrix(rnorm(n * p), nrow = n, ncol = p))
+true_beta <- c(2.0, -1.5, 1.2, -1.0, rep(0, p - 4))
+y <- as.numeric(X %*% true_beta + rnorm(n, sd = 1.0))
+y <- y - mean(y)
+
+## Your code starts here: solve Ridge and Lasso for lambda = 12 and inspect active genes
+
+```
+
+:::{.hide}
+**Answer Key**
+
+```{webr}
+set.seed(2026)
+n <- 40; p <- 60
+X <- scale(matrix(rnorm(n * p), nrow = n, ncol = p))
+true_beta <- c(2.0, -1.5, 1.2, -1.0, rep(0, p - 4))
+y <- as.numeric(X %*% true_beta + rnorm(n, sd = 1.0))
+y <- y - mean(y)
+
+# Ridge closed form
+solve_ridge <- function(X, y, lam) {
+  as.numeric(solve(crossprod(X) + diag(lam, ncol(X)), crossprod(X, y)))
+}
+
+# Lasso via coordinate descent
+solve_lasso <- function(X, y, lam, n_iter = 200) {
+  beta <- numeric(ncol(X))
+  norms <- colSums(X^2)
+  for (it in 1:n_iter) {
+    for (j in 1:ncol(X)) {
+      r_j <- y - X %*% beta + X[, j] * beta[j]
+      rho <- sum(X[, j] * r_j)
+      beta[j] <- sign(rho) * max(abs(rho) - lam, 0) / norms[j]
+    }
+  }
+  beta
+}
+
+b_ridge <- solve_ridge(X, y, lam = 12)
+b_lasso <- solve_lasso(X, y, lam = 12)
+
+cat("Non-zero coefficients in Ridge:", sum(abs(b_ridge) > 1e-6), "out of", p, "\n")
+cat("Non-zero coefficients in Lasso:", sum(abs(b_lasso) > 1e-6), "out of", p, "\n")
+cat("First 8 true vs Ridge vs Lasso:\n")
+print(round(rbind(True = true_beta[1:8], Ridge = b_ridge[1:8], Lasso = b_lasso[1:8]), 3))
+```
+:::

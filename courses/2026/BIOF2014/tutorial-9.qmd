@@ -1,5 +1,5 @@
 ---
-title: "Tutorial 9: Expectation-Maximization (EM) Algorithm"
+title: "Tutorial 9: Regularization & Bayesian Shrinkage"
 format:
   live-html:
     toc: true
@@ -11,4 +11,4 @@ engine: knitr
 eval: false
 ---
 
-{{< include /_content/tutorials/biof2014/t9-em.qmd >}}
+{{< include /_content/tutorials/biof2014/t9-regularization.qmd >}}

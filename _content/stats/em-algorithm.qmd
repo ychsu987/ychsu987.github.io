@@ -516,6 +516,34 @@ How does **Gaussian Mixture Model (GMM) EM** relate to **K-means clustering**?
 
 :::
 
+## Bayesian Regularized EM (MAP-EM) {.smaller}
+
+How do we prevent **variance collapse** ($\sigma_k \to 0$) and **zero-count traps** (like in MEME motif PWMs) inside EM? Replace the MLE M-step with a **MAP M-step** (connecting **Lecture 9**)!
+
+:::{.columns}
+
+:::{.column}
+**Modify the M-Step Objective**
+
+$$
+\theta^{(t+1)} = \arg\max_{\theta} \Big\{ Q(\theta \mid \theta^{(t)}) + \log p(\theta) \Big\}
+$$
+
+- **E-step** stays completely unchanged!
+- Only the **M-step** adds conjugate prior pseudo-counts!
+:::
+
+:::{.column}
+**Concrete Examples**
+
+1. **GMM Mixing Weights ($\text{Dirichlet}(\alpha)$):**
+   $$\pi_k^{(t+1)} = \frac{N_k + (\alpha - 1)}{n + K(\alpha - 1)}$$
+2. **GMM Variance (Inverse-Gamma prior):** adds a small prior sum-of-squares $s_0^2$ to the numerator, guaranteeing $\hat{\sigma}_k^2 > 0$!
+3. **Motif PWM:** Dirichlet pseudo-counts prevent $\log(0)$ traps (see **Tutorial 10**).
+:::
+
+:::
+
 ## Discussion-Assumption of EM {.smaller}
 
 - We assumes that the data is generated from a mixture of distributions, 

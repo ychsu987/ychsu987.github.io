@@ -13,24 +13,12 @@ website:
         text: Home
       - text: Courses
         menu:
-        - text: Invited talks
-          href: talks.qmd       
-        - text: Hybrid PBL Lectures
-          href: hybridPBL.qmd
-        - text: Quantitative analysis
-          href: quant.qmd       
-        - text: Course overview (Current Term + Archive)
+        - text: By Course & Term
           href: courses.qmd
-        - text: Scientific computing
-          href: programming.qmd
-      - text: Teaching
-        menu:
-        - text: HK Bio-Command Simulator (Interactive)
-          href: teaching/plague-sim-v2.qmd
-        - text: Classroom Briefing (RevealJS)
-          href: teaching/plague-briefing.qmd
-        - text: Legacy Simulator (Shinylive)
-          href: teaching/plague-sim.qmd
+        - text: By Topic
+          href: topics.qmd
+      - href: talks.qmd
+        text: Talks
    
 include-in-header:
   - assets/html/header-chalkboard.html

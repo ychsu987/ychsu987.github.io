@@ -1,0 +1,80 @@
+---
+title: "Browse by Topic"
+subtitle: "Self-paced entry point organized by subject area — including slides, tutorials, and interactive simulators"
+page-layout: full
+toc: true
+toc-depth: 2
+---
+
+This page organizes the latest teaching materials by **subject area** so readers and self-learners can jump straight to a topic of interest. If you are an HKU student looking for your specific class schedule and annotated notes, see [Courses by Term](courses.qmd).
+
+## Epidemiology, Public Health & Global Health
+
+::: {.callout-tip}
+## Interactive Module: Hong Kong 18-District Epidemic & Surveillance Simulator
+Explore spatial SIR transmission, reporting blind spots, and public health policy trade-offs directly in your browser.
+
+[Launch HK Bio-Command Simulator (Interactive)](teaching/plague-sim-v2.qmd){.btn .btn-primary .btn-sm}
+[Classroom Briefing Slides](teaching/plague-briefing.qmd){.btn .btn-outline-secondary .btn-sm}
+[Legacy Simulator (Shinylive)](teaching/plague-sim.qmd){.btn .btn-outline-secondary .btn-sm}
+:::
+
+| Topic | Type | Source | Link |
+|---|---|---|---|
+| Introduction to Epidemiology | Lecture | BBMS1021 | [Slides](courses/2026/BBMS1021/intro-to-epi.qmd) · [Full](courses/2026/BBMS1021/intro-to-epi-full.qmd) |
+| Epidemiology Workshop | Workshop | BBMS1021 | [Slides](courses/2026/BBMS1021/epi-workshop.qmd) |
+| Global Health Data Sources & Visualization | Handout | BIOF4002 | [Handout](courses/2026/BIOF4002/workshop-1.qmd) |
+| Interrupted Time Series (ITS) | Methods | BIOF4002 | [Slides](courses/2026/BIOF4002/its.qmd) |
+| Mixed-Effects Models | Methods | BIOF4002 | [Slides](courses/2026/BIOF4002/mixed.qmd) |
+| Mediation Analysis | Methods | BIOF4002 | [Slides](courses/2026/BIOF4002/mediation.qmd) |
+| mHealth & Telemedicine in Global Health | Lecture | BIOF4002 | [Slides](courses/2025/BIOF4002/mHealth and telemedicine.qmd) |
+| Media Reporting & Suicide (NLP Monitoring) | Lecture | BIOF3001 | [Slides](courses/2025/BIOF3001/suicide-media-slides.qmd) |
+
+## Biostatistics & Statistical Modelling
+
+| Topic | Type | Source | Link |
+|---|---|---|---|
+| Statistical Modelling in Bioinformatics (10-Lecture Series + WebR Tutorials) | Full Series | BIOF2014 | [View all 10 lectures & tutorials](courses/2026/BIOF2014/index.qmd) |
+| Linear Regression | Lecture | BBMS2013 | [Slides](courses/2026/BBMS2013/Linear regression.qmd) · [Full](courses/2026/BBMS2013/Linear regression-full.qmd) |
+| EHR Data & Linear Regression | Lecture | SBMS7402 | [Slides](courses/2026/SBMS7402/lr.qmd) |
+| Categorical Data Analysis: Binary & Count Outcomes | Lecture | SBMS7402 | [Slides](courses/2026/SBMS7402/categorical.qmd) |
+
+## Scientific Computing & Data Visualization
+
+### R & Tidyverse
+
+| Topic | Type | Source | Link |
+|---|---|---|---|
+| Introduction to R | Lecture | SBMS7202 | [Slides](courses/2026/SBMS7202/introR.qmd) |
+| Tidyverse (`dplyr` & `ggplot2`) | Lecture | SBMS7202 | [Slides](courses/2026/SBMS7202/tidyverse.qmd) |
+| Introduction to `ggplot2` | Lecture | BBMS1021 | [Slides](courses/2026/BBMS1021/ggplot2.qmd) |
+| Introduction to `dplyr` | Lecture | BBMS1021 | [Slides](courses/2026/BBMS1021/dplyr.qmd) |
+| Real-World Data Processing & EDA with R | Lecture | BBMS1021 | [Slides](courses/2026/BBMS1021/real-example.qmd) |
+| Interactive R Tutorials (WebR) | Tutorials | BBMS1021 | [Tutorial 1](courses/2026/BBMS1021/tutorial_1.qmd) · [Tutorial 2](courses/2026/BBMS1021/tutorial_2.qmd) · [Tutorial 3](courses/2026/BBMS1021/tutorial_3.qmd) |
+
+### Python & Dashboards
+
+| Topic | Type | Source | Link |
+|---|---|---|---|
+| Fundamental Python | Lecture | BIOC3605 | [Slides](courses/2026/BIOC3605/fundamental python.qmd) |
+| Python Data Structures | Lecture | BIOC3605 | [Slides](courses/2026/BIOC3605/data-structures.qmd) |
+| Data Manipulation with `pandas` | Lecture | BIOC3605 | [Slides](courses/2026/BIOC3605/pandas.qmd) |
+| Data Visualization with `matplotlib` | Lecture | BIOC3605 | [Slides](courses/2026/BIOC3605/matplotlib.qmd) |
+| Creating Health Informatics Dashboards | Workshop | SBMS7105 | [Handout](courses/2026/SBMS7105/workshop.qmd) |
+
+## Bioinformatics, Genomics & Systems Biology
+
+| Topic | Type | Source | Link |
+|---|---|---|---|
+| Functional Genomics | Lecture | BBMS3009 | [Slides](courses/2026/BBMS3009/functional-genomics.qmd) · [Full](courses/2026/BBMS3009/functional-genomics-full.qmd) |
+| Cancer Cell Population Monitoring (Adaptive Therapy) | Lecture | BIOF3001 | [Slides](courses/2026/BIOF3001/adt-model.qmd) · [Full](courses/2026/BIOF3001/adt-model-full.qmd) |
+| Systems Biology | Lecture | BBMS3009 | [Slides](courses/2025/BBMS3009/System biology.qmd) |
+
+## AI & Healthy Aging
+
+| Topic | Type | Source | Link |
+|---|---|---|---|
+| Aging Clocks | Lecture | CCAI9007 | [Slides](courses/2025/CCAI9007/CCAI-aging clock.qmd) |
+| Older Adults Health Monitoring | Lecture | CCAI9007 | [Slides](courses/2025/CCAI9007/CCAI-health monitoring.qmd) |
+| Physical Activity & Health Prompt Bot | Workshop | CCAI9007 | [Worksheet](courses/2025/CCAI9007/CCAI-workshop.qmd) |
+| AI Vibing Tips & Coding Workflows | Guide | BBMS1021 | [Slides](courses/2026/BBMS1021/ai-guide.qmd) |

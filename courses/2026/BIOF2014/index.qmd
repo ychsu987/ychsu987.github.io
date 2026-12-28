@@ -3,22 +3,23 @@ title: "BIOF2014 Statistical Modelling in Bioinformatics"
 subtitle: "Course index — slides, tutorials, and solutions"
 ---
 
-Lecture and tutorial materials for BIOF2014. Use **Blank** for student-facing slides/problem sets, **✍️ Annotated** for in-class sketch notes, and **Full** for complete solutions.
+Lecture and tutorial materials for BIOF2014 (10-lecture curriculum). Use **Blank** for student-facing slides/problem sets, **✍️ Annotated** for in-class sketch notes, and **Full** for complete solutions.
 
 ## Lectures
 
 | Topic | Slides | Annotated slides | Solution slides |
 |---|---|---|---|
 | Housekeeping | [Blank](0-housekeeping.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/0-Housekeeping-sketch.pdf) | — |
-| 1 — Uniform Distribution | [Blank](1-distribution.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/1-distribution-sketch.pdf) | [Full](1-distribution-full.qmd) |
-| 2 — Discrete Distribution Family (Binomial) | [Blank](2-binomial.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/2-Discrete distribution family-sketch.pdf) | [Full](2-binomial-full.qmd) |
-| 3 — Multivariate Statistics | [Blank](3-multivariate.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/3-multivariate-sketch.pdf) | [Full](3-multivariate-full.qmd) |
-| 4 — Discrete Distribution Family (Multivariate Discrete) | [Blank](4-multinomial.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/4-Discrete distribution family-2-sketch.pdf) | [Full](4-multinomial-full.qmd) |
-| 5 — Measuring in Intervals (Poisson and Related) | [Blank](5-poisson.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/5-Discrete distribution family-3-sketch.pdf) | [Full](5-poisson-full.qmd) |
-| 6 — Continuous Distribution Family | [Blank](6-continuous.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/6-Continuous distribution family-sketch.pdf) | [Full](6-continuous-full.qmd) |
-| 7 — Parametric Estimation (MLE and Hypothesis Testing) | [Blank](7-model-fitting.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/7-Model fitting-sketch.pdf) | [Full](7-model-fitting-full.qmd) |
-| 8 — Generalized Linear Models (Logistic, Multinomial & Ordinal) | [Blank](8-glm.qmd) | — | [Full](8-glm-full.qmd) |
-| 9 — Parametric Estimation (EM Algorithm) | [Blank](9-em.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/8-EM-sketch.pdf) | [Full](9-em-full.qmd) |
+| 1 — Uniform & Empirical Distributions | [Blank](1-distribution.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/1-distribution-sketch.pdf) | [Full](1-distribution-full.qmd) |
+| 2 — Discrete Distribution Family (Binomial & Beta-Binomial) | [Blank](2-binomial.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/2-Discrete distribution family-sketch.pdf) | [Full](2-binomial-full.qmd) |
+| 3 — Multivariate Statistics & Bayesian Updating | [Blank](3-multivariate.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/3-multivariate-sketch.pdf) | [Full](3-multivariate-full.qmd) |
+| 4 — Multinomial, Dirichlet & Bayesian Inference | [Blank](4-multinomial.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/4-Discrete distribution family-2-sketch.pdf) | [Full](4-multinomial-full.qmd) |
+| 5 — Measuring in Intervals (Poisson, Exponential & Gamma) | [Blank](5-poisson.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/5-Discrete distribution family-3-sketch.pdf) | [Full](5-poisson-full.qmd) |
+| 6 — Continuous Distributions, Limit Theorems & Bayes Estimators | [Blank](6-continuous.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/6-Continuous distribution family-sketch.pdf) | [Full](6-continuous-full.qmd) |
+| 7 — Parametric Estimation, Hypothesis Testing & FDR | [Blank](7-model-fitting.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/7-Model fitting-sketch.pdf) | [Full](7-model-fitting-full.qmd) |
+| 8 — Generalized Linear Models (Logistic, Poisson & Negative Binomial) | [Blank](8-glm.qmd) | — | [Full](8-glm-full.qmd) |
+| 9 — Regularization & Bayesian Shrinkage ($p \gg n$) | [Blank](9-regularization.qmd) | — | [Full](9-regularization-full.qmd) |
+| 10 — Latent Variables & EM Algorithm (GMM & MAP-EM) | [Blank](10-em.qmd) | [✍️ Annotated PDF](../../2025/BIOF2014/sketches/8-EM-sketch.pdf) | [Full](10-em-full.qmd) |
 
 ## Tutorials
 
@@ -31,4 +32,6 @@ Lecture and tutorial materials for BIOF2014. Use **Blank** for student-facing sl
 | 5 — Poisson and Related Distributions | [Open](tutorial-5.qmd) | [Slides](tutorial-5-slides.qmd) | [Full](tutorial-5-full.qmd) | — |
 | 6 — Continuous Distribution Family | [Open](tutorial-6.qmd) | [Slides](tutorial-6-slides.qmd) | [Full](tutorial-6-full.qmd) | — |
 | 7 — Parametric Estimation and Model Fitting | [Open](tutorial-7.qmd) | [Slides](tutorial-7-slides.qmd) | [Full](tutorial-7-full.qmd) | — |
-| 9 — Expectation-Maximization Algorithm (WebR) | [Open](tutorial-9.qmd) | [Slides](tutorial-9-slides.qmd) | [Full](tutorial-9-full.qmd) | — |
+| 8 — Generalized Linear Models & Overdispersion (WebR) | [Open](tutorial-8.qmd) | [Slides](tutorial-8-slides.qmd) | [Full](tutorial-8-full.qmd) | — |
+| 9 — Regularization & Bayesian Shrinkage (WebR) | [Open](tutorial-9.qmd) | [Slides](tutorial-9-slides.qmd) | [Full](tutorial-9-full.qmd) | — |
+| 10 — Expectation-Maximization Algorithm (WebR) | [Open](tutorial-10.qmd) | [Slides](tutorial-10-slides.qmd) | [Full](tutorial-10-full.qmd) | — |

@@ -1,6 +1,6 @@
 ---
 title: "Generalized Linear Models"
-subtitle: "Logistic, Multinomial, and Ordinal Regression"
+subtitle: "Logistic, Poisson, and Negative Binomial Regression in Bioinformatics"
 title-slide-attributes:
     data-background-image: /assets/images/biof2014/triangle.jpg
     data-background-size: 35% 100%
@@ -12,8 +12,8 @@ format:
 
 ## Intended learning outcomes {.smaller}
 
-- Explain the three components of a Generalized Linear Model (random component, systematic component, and link function).
-- Formulate binary, multinomial, and ordinal logistic regression models and interpret regression coefficients ($\beta$) as log-odds ratios.
-- Connect logistic regression to contingency table analysis and confounding (e.g., Simpson's paradox).
+- Explain the three components of a Generalized Linear Model (random component, systematic component, and link function) and how GLMs are fit via IRLS and Deviance.
+- Formulate binary, multinomial, ordinal, Poisson, and Negative Binomial regression models (including sequencing-depth offsets).
+- Diagnose overdispersion in biological count data and resolve complete separation using Bayesian priors.
 
 {{< include /_content/stats/glm-logistic.qmd >}}

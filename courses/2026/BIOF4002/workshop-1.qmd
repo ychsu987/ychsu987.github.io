@@ -1,0 +1,297 @@
+---
+title: "Project Workshop 1: Accessing Global Health Data Sources and Data Visualization"
+subtitle: "BIOF4002 Informatics Applications in Global Health"
+format: 
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    self-contained: true
+    lightbox: true
+author: "Dr. Yu Cheng Hsu"
+---
+
+# Learning Goals
+
+By the end of this 2-hour workshop, you will be able to:
+
+-   Identify major open global health data repositories and choose appropriate data access methods (direct download vs. API)
+-   Retrieve and link live surveillance indicators from the WHO Global Health Observatory (GHO) in Tableau
+-   Apply perceptual visualization principles (Mackinlay's Ranking and inclusive color design) to public health data
+-   Build and publish an interactive global health dashboard and critically evaluate surveillance data limitations (missingness and epidemiological pitfalls)
+
+```{=html}
+<div class='tableauPlaceholder' id='viz1795141800062' style='position: relative'><noscript><a href='#'><img alt='Story 1 ' src='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;BI&#47;BIOF4002example&#47;Story1&#47;1_rss.png' style='border: none' /></a></noscript><object class='tableauViz'  style='display:none;'><param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> <param name='embed_code_version' value='3' /> <param name='site_root' value='' /><param name='name' value='BIOF4002example&#47;Story1' /><param name='tabs' value='no' /><param name='toolbar' value='yes' /><param name='static_image' value='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;BI&#47;BIOF4002example&#47;Story1&#47;1.png' /> <param name='animate_transition' value='yes' /><param name='display_static_image' value='yes' /><param name='display_spinner' value='yes' /><param name='display_overlay' value='yes' /><param name='display_count' value='yes' /><param name='language' value='zh-TW' /></object></div>                <script type='text/javascript'>                    var divElement = document.getElementById('viz1795141800062');                    var vizElement = divElement.getElementsByTagName('object')[0];                    vizElement.style.width='900px';vizElement.style.height='627px';                    var scriptElement = document.createElement('script');                    scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';                    vizElement.parentNode.insertBefore(scriptElement, vizElement);                </script>
+```
+
+# Accessing Global Health Data Sources
+
+Global health projects rarely rely on a single dataset. Depending on your research question—disease burden, health financing, maternal and child health, or socioeconomic determinants—you will often combine indicators across international repositories.
+
+## Major Open Global Health Repositories
+
+| Repository | Host | Primary Focus | Typical Access Method |
+|----|----|----|----|
+| **[Global Health Observatory (GHO)](https://www.who.int/data/gho)** | WHO | Mortality, infectious diseases, NCDs, immunization, health systems, SDGs | Web portal CSV/Excel download & OData API |
+| **[Global Burden of Disease (GBD)](https://vizhub.healthdata.org/gbd-results/)** | IHME | Disease burden (DALYs, YLLs, YLDs), risk factors, Socio-Demographic Index (SDI) | GBD Results Tool (customized CSV export) |
+| **[Global Health Expenditure Database (GHED)](https://apps.who.int/nha/database)** | WHO | Health spending by source (government, out-of-pocket, donors) & financing | Web explorer & Excel/CSV export |
+| **[MICS](https://mics.unicef.org/) / [DHS](https://dhsprogram.com/)** | UNICEF / USAID | Household surveys on women's & children's health, nutrition, literacy in LMICs | Microdata download (free registration) |
+| **[World Bank Open Data](https://data.worldbank.org/) / [OWID](https://ourworldindata.org/)** | World Bank / OWID | GDP, demographics, development covariates, curated global health series | Direct CSV download & REST API |
+
+## Focus Platform: WHO Global Health Observatory (GHO)
+
+The Global Health Observatory (GHO) is the World Health Organization's (WHO) dedicated data hub enabling users to explore a vast array of health-related indicators across countries and years. Key features include an extensive catalog of [health indicators](https://www.who.int/data/gho/data/indicators) and detailed [country profiles](https://data.who.int/countries) covering mortality, child and maternal health, HIV/AIDS, tuberculosis, malaria, non-communicable diseases, environmental health, and health systems.
+
+![GHO website](../../../assets/images/tableau/GHO.webp)
+
+::: callout-note
+# Exercise (5 mins)
+
+1.  Browse the [WHO GHO Indicators](https://www.who.int/data/gho/data/indicators) page and identify 2–3 indicators relevant to a global health topic that interests you.
+2.  Check which years and countries are available—do you notice any missing regions or irregular reporting intervals?
+:::
+
+## Direct Download vs. API Access
+
+There are two main ways to retrieve GHO data for analysis and visualization:
+
+| Approach | How it Works | Best For | Trade-off |
+|----|----|----|----|
+| **Direct Download (CSV / Excel)** | Manually export indicator files from the web portal and import locally. | Quick exploratory work or static snapshots for a fixed report. | Must manually re-download and re-clean whenever WHO updates or backfills data. |
+| **API Connection (OData)** | Connect directly to the WHO server URL (`https://ghoapi.azureedge.net/api`) from Tableau, R, or Python. | Live dashboards, reproducible pipelines, and combining multiple indicators cleanly. | Requires internet access and is sensitive if the upstream provider renames columns. |
+
+In this workshop, we will connect directly to the **WHO GHO OData API** inside Tableau.
+
+# Connecting WHO GHO Data in Tableau
+
+Tableau is one of the most widely used visualization platforms for designing interactive dashboards (alongside tools such as Power BI, Looker Studio, and R Shiny). Below we will build a clean, two-view interactive HIV surveillance dashboard from scratch.
+
+![First page of Tableau](../../../assets/images/tableau/first%20page.webp)
+
+## Prerequisites
+
+-   Tableau Public installed.
+-   An active internet connection to query the WHO GHO OData API.
+
+## Import Data via OData API
+
+Tableau supports three broad data connection paths: direct file import (CSV/Excel), database servers, and web APIs.
+
+![Importing data](../../../assets/images/tableau/get_data.webp)
+
+1.  Under **Connect → To a Server**, select `OData`.
+2.  Enter the WHO GHO API endpoint: `https://ghoapi.azureedge.net/api`
+    -   *(Tip: You can look up official indicator codes at `https://ghoapi.azureedge.net/api/Indicator`.)*
+3.  For our live dashboard, we will import **3 core tables**:
+    -   `RegionCountry` — Official country names, short names, and region codes
+    -   `HIV_0000000001` — Estimated number of people (all ages) living with HIV
+    -   `HIV_0000000026` — Estimated number of newly infected HIV cases
+
+## Link Up the Tables
+
+WHO GHO stores country names in `RegionCountry` and each health indicator in its own table, using standardized country codes (`Spatial Dim`) and years (`Time Dim`). To analyze them together in Tableau, we tell Tableau how the tables match:
+
+1.  Drag `RegionCountry` onto the canvas first.
+2.  Drag `HIV_0000000001` onto the canvas and set the relationship:
+    -   `Country Code = Spatial Dim`
+3.  Drag `HIV_0000000026` onto the canvas and set **two** relationship conditions linking it to `HIV_0000000001`:
+    -   `Spatial Dim = Spatial Dim`
+    -   `Time Dim = Time Dim`
+
+![Building relationship of data](../../../assets/images/tableau/relationship.webp)
+
+::: callout-tip
+## Why does WHO GHO split country names and indicators into separate tables?
+
+Instead of repeating long country names across millions of rows in one giant Excel file, GHO keeps country metadata in one lookup table (`RegionCountry`) and stores only compact 3-letter country codes (`Spatial Dim`) and years (`Time Dim`) in each indicator table.
+
+For example, when Swaziland officially changed its name to **Eswatini** in 2018, the WHO only needed to update **one row** in `RegionCountry`—its ISO code (`SWZ`) stayed the same, so every historical HIV or TB record remained intact without breaking longitudinal trends.
+:::
+
+# Principles of Effective Data Visualization
+
+Before building charts, it helps to ground our design choices in visual perception theory so our dashboards communicate public health findings accurately and inclusively.
+
+## Mackinlay’s Ranking of Visual Encodings
+
+In 1986, Jock Mackinlay extended Jacques Bertin’s semiology of graphics into a systematic framework for evaluating visual encodings using two criteria:
+
+1.  **Expressiveness**: A visualization is expressive if and only if it communicates all of the intended facts in the data, and none of the false or unintended information.
+2.  **Effectiveness**: A visualization is effective if it leverages the human visual system to decode data with **maximum accuracy, minimal cognitive effort**, and the lowest error rate.
+
+| Ranking | Quantitative (Q) | Ordinal (O) | Nominal (N) |
+|----|----|----|----|
+| 1 | Position on common scale | Position on common scale | Position on common scale |
+| 2 | Position on unaligned scale | Position on unaligned scale | Position on unaligned scale |
+| 3 | Length | Length | Hue / Color (Categorical) |
+| 4 | Angle / Slope | Angle / Slope | Texture |
+| 5 | Area | Color Saturation | Connection |
+| 6 | Depth (3D Position) | Color Luminance (Lightness) | Containment |
+| 7 | Color Luminance / Value | Shape | Shape |
+| 8 | Color Saturation | Area | Length |
+| 9 | Curvature | Depth | Angle |
+| 10 | Shape | Curvature | Area |
+
+: Mackinlay’s Ranking of Perceptual Effectiveness (Top = Most Accurate │ Bottom = Least Accurate)
+
+## Rules of Thumb & Inclusive Design
+
+1.  **Use Position for your primary quantitative question**: Scatter plots, bar charts, and line charts beat pie charts and area bubbles for precision comparisons.
+2.  **Match color to data type**: Reserve **Color Hue** for nominal categories (e.g., Total vs. New HIV) and **Color Saturation / Luminance** for ordered intensity (e.g., disease incidence on a map).
+3.  **Design for accessibility and cultural context**:
+    -   **Color-blindness friendly**: Roughly 8% of males have red–green color vision deficiency. Prefer colorblind-safe palettes (such as Okabe–Ito or Viridis) over default red–green schemes.
+    -   **Cultural associations**: Colors carry different meanings across contexts (e.g., red vs. green in East Asian vs. Western financial markets; blue vs. pink/red gender stereotypes; red signaling severity/danger).
+
+![Wong, B. (2011). Points of view: Color blindness.](../../../assets/images/tableau/cb2.png)
+
+# Building the Dashboard (Hands-On)
+
+With our data connected and visual principles in mind, we will build **2 complementary views**—a global geographic overview and a country-level temporal trend—and combine them into one interactive dashboard.
+
+## View 1: Global Map of Newly Infected HIV Cases
+
+Our landing view provides a macro spatial overview of newly acquired HIV infections worldwide across time.
+
+::: callout-note
+# Quick Check
+
+Which table and columns do we need to plot global new HIV cases by year?
+:::
+
+1.  Create a new worksheet and name it `new_HIV_map`.
+2.  Drag `Country Name` (from `RegionCountry`) to the center of the canvas, then select **Filled Map** in the `Show Me` panel.
+3.  Rename `Numeric Value` in `HIV_0000000026` to `New HIV cases`.
+4.  Rename `Time Dim` in `HIV_0000000026` to `Year` (select the field with the `#` icon indicating a numeric/continuous value).
+5.  Drag `Year` to **Filters**, change it to discrete values, and click **Show Filter**.
+6.  Drag `New HIV cases` to **Color** on the Marks card and ensure the aggregation is set to `SUM`.
+7.  Filter out missing values on `New HIV cases` (click the dropdown on the pill → Filter → Special → **Non-null values**). *(Remember this step—we will critically examine its epidemiological implications in the final section!)*
+8.  On the right-hand filter card for `Year`, click the dropdown triangle and switch it to **Single Value (Slider)**.
+9.  Click **Edit Colors** on the color legend to choose a clear sequential gradient, and rename the legend title to `New HIV cases per year`.
+10. Set the sheet title to `Global New HIV Infection in <Year>`.
+
+![Maps for newly infected HIV cases](../../../assets/images/tableau/Maps.webp)
+
+## View 2: Country Temporal Trend (Total vs. New HIV)
+
+Next, we create a precision view to inspect how **total people living with HIV** (prevalence) and **newly infected cases** (incidence) evolve over time within a single country.
+
+1.  Create a new worksheet and name it `country_HIV_trend`.
+2.  Rename `Numeric Value` in `HIV_0000000001` to `Total HIV cases`.
+3.  Drag `Year` (from `HIV_0000000026`) to **Columns** (X-axis) and set it as a **Dimension**.
+4.  Drag both `Total HIV cases` (`HIV_0000000001`) and `New HIV cases` (`HIV_0000000026`) to **Rows** (Y-axis), both aggregated as `SUM`.
+5.  Click the dropdown on the second measure pill on Rows and select **Dual Axis** so both series share the same timeline.
+6.  Drag `Country Name` to **Filters**, click **Show Filter**, and change the filter card to **Single Value (Dropdown)**.
+7.  Rename the title to `Temporal Change of HIV Cases in <Country Name>` and optionally add trend lines (right-click the chart area → **Trend Lines → Show Trend Lines**).
+
+![HIV trend for each country](../../../assets/images/tableau/trend.png)
+
+## Applying Mackinlay's Principles to Our Views
+
+Notice how our two views complement each other perceptually:
+
+| Dashboard View | Primary Visual Channels | Mackinlay Ranking & Assessment | Design Implication |
+|----|----|----|----|
+| **Temporal Dual-Axis Trend** (Total vs. New HIV) | **Position / Slope** + **Color Hue** | Rank 1 (Position) for quantitative values; Rank 3 (Hue) for separating the two metrics. | High precision for reading rates of change and turning points over time. Keep axis labels clear when using dual axes so slopes are not misread. |
+| **Global Choropleth Map** (New HIV Cases) | **Color Saturation / Luminance** on **Geographic Area** | Rank 7/8 (Color) and Rank 5/10 (Area): lower perceptual accuracy than position, and large landmasses visually dominate regardless of disease burden. | Effective for macro geographic orientation and spotting regional hotspots, but should be paired with a position-based chart for exact comparisons. |
+
+## Assemble & Publish the Interactive Dashboard
+
+1.  Click the **New Dashboard** icon (square with a `+` sign at the bottom bar).
+2.  Drag `new_HIV_map` and `country_HIV_trend` onto the dashboard canvas (e.g., side by side or stacked).
+3.  Make the map drive the country view: select the map pane on the dashboard and click the small **Use as Filter** (funnel) icon in its top-right corner—clicking any country on the map will now dynamically filter the temporal trend chart!
+    -   Alternatively, keep the `Country Name` dropdown filter visible for quick text search.
+4.  **Publish to Tableau Public**:
+    -   Sign in to your Tableau Public account and click **File → Save to Tableau Public**.
+    -   By default, Tableau Public displays whichever sheet or dashboard tab is currently active when you save. Make sure your **Dashboard** tab is selected before publishing.
+
+![Publish dashboard](../../../assets/images/tableau/publish.png)
+
+## Principles of Designing a Dashboard
+
+When planning your BIOF4002 project dashboard, follow a structured four-step workflow:
+
+1.  **Identify your target audience**: Policy makers, clinicians, researchers, or the general public need different levels of detail and framing.
+2.  **Prepare your data**: Retrieve authoritative indicators, verify units/denominators, and link tables consistently.
+3.  **Build the dashboard**: Match chart types to data types (Mackinlay's Ranking), build focused views, and connect them with intuitive filters.
+4.  **Test and refine**: Check edge cases (missing countries, extreme outliers, mobile/browser rendering).
+    -   **Formatting**: Right-click any element and select `Format` to clean up gridlines, fonts, and axis labels.
+    -   **Captions & Annotations**: Always add concise captions stating the data source, indicator definition, and key takeaway so viewers do not misinterpret the chart.
+
+# Health Data Governance, Ethics & Surveillance Pitfalls
+
+In View 1, we clicked a single checkbox to **filter out `NULL` values**. In technical BI pipelines, dropping missing values is routine. In global public health epidemiology, however, omitting missing data without understanding *why* it is missing can introduce profound systematic bias.
+
+## Missing Data Mechanisms in Global Surveillance
+
+### Missing Completely at Random (MCAR)
+-   **Definition**: The probability of an observation being missing is entirely independent of both observed variables and unobserved health status.
+-   **Example**: A rural clinic's physical logbooks or local server records are destroyed by an unforeseen flood. The missing reports bear no relationship to actual local HIV rates.
+-   **Analytical Impact**: Statistical power is reduced, but dropping these records generally does not systematically bias estimates.
+
+### Missing at Random (MAR)
+-   **Definition**: Missingness depends systematically on observed covariates (e.g., national income, healthcare infrastructure) rather than on the unobserved health value itself.
+-   **Example**: Lower-Middle-Income Countries (LMICs) with constrained survey budgets report HIV incidence or biomarker surveys every 3–5 years rather than annually.
+-   **Analytical Impact**: Naive deletion induces reporting bias unless accounted for via weighting, imputation, or stratifying by development index.
+
+### Missing Not at Random (MNAR) — The Informative Null
+-   **Definition**: Missingness directly relates to the unobserved value itself, or to latent factors such as political censorship and social stigma.
+-   **Example**: A jurisdiction halts reporting on new HIV transmissions during an uncontrolled surge to avoid political embarrassment or economic repercussions; alternatively, criminalization and stigma prevent marginalized populations from accessing testing altogether.
+-   **Analytical Impact**: Filtering out `NULL` values creates an artificial illusion of public health success—the missing countries or sub-populations are systematically worse off than the reported ones.
+
+## Surveillance Pitfalls & Misinterpretations
+
+-   **The "Rising Prevalence Paradox"** *(Observe this directly in your View 2 Line Chart!)*: When Antiretroviral Therapy (ART) coverage expands within a country, the **total number of people living with HIV (`HIV_0000000001`) often increases** even as **newly infected cases (`HIV_0000000026`) decline**. An untrained viewer might misread a rising prevalence curve as program failure. In reality, effective ART prevents premature mortality, transforming HIV into a chronic manageable condition so patients survive longer within the cohort.
+-   **Clinical Enrollment Truncation**: In regions with limited diagnostic capacity, individuals with severe, rapid disease progression (such as untreated opportunistic infections or drug-resistant TB) often die before reaching a clinic. As a result, routine clinical cohorts disproportionately capture patients with slower-progressing disease or better baseline healthcare access.
+-   **The Ecological Fallacy in Macro Visualizations**: Inferring individual-level clinical causality from country-level aggregated data is a classic surveillance pitfall. For instance, observing a positive correlation between national HIV prevalence and national TB incidence across countries does not prove that the same individuals carry both infections—the two epidemics could be concentrated in entirely different sub-populations (e.g., urban transport hubs vs. rural mining communities). Biological comorbidity must be validated with individual-level clinical studies, not assumed solely from macro dashboard correlations.
+
+# Optional Self-Practice (Extension)
+
+Want to expand your dashboard further for your BIOF4002 project? Try adding **two more WHO GHO indicators**—TB comorbidity and ART treatment coverage—and combining multiple country views into a multi-page **Tableau Story**.
+
+::: {.callout-note collapse="true"}
+## Step 1: Add Two Additional WHO GHO Tables
+
+Return to the **Data Source** tab in Tableau and drag two more tables from the WHO GHO OData feed onto the canvas, linking each by `Spatial Dim = Spatial Dim` and `Time Dim = Time Dim`:
+
+-   `TB_e_inc_tbhiv_100k` — Incidence of tuberculosis (per 100 000 population) (HIV-positive cases)
+-   `HIV_ARTCOVERAGE` — Antiretroviral therapy (ART) coverage among people living with HIV (%)
+:::
+
+::: {.callout-note collapse="true"}
+## Step 2: Comorbidity Scatter Plot (HIV vs. TB)
+
+A scatter plot uses **Position on a Common Scale** (Mackinlay Rank 1 for Quantitative data) on both axes, making it ideal for exploring correlations and regression slopes.
+
+1.  Create a new worksheet and drag `Total HIV cases` (`HIV_0000000001`) to **Columns** (X-axis), setting it as a **Dimension**.
+2.  Rename `Numeric Value` in `TB_e_inc_tbhiv_100k` to `Incidence of tuberculosis (per 100 000 population) (HIV-positive cases)`, drag it to **Rows** (Y-axis), and set it as a **Dimension**.
+3.  Add a `Country Name` filter.
+4.  Drag `Year` to the **Label** mark so each point shows its year.
+5.  Right-click inside the plot and select **Trend Lines → Show Trend Lines**.
+
+![Comorbidity between HIV and TB for each country](../../../assets/images/tableau/comorbid.png)
+:::
+
+::: {.callout-note collapse="true"}
+## Step 3: KPI Text Card (ART Coverage Rate)
+
+1.  Create a new worksheet and drag `Numeric Value` from `HIV_ARTCOVERAGE` to **Text** on the Marks card.
+2.  Add a `Year` filter and fix it to `2024` (keep the filter hidden).
+3.  Add a `Country Name` filter.
+4.  Click the **Text** button → `...` and format the display text as:
+    `ART coverage rate: <SUM(NumericValue (HIV ARTCOVERAGE))> %`
+
+![Coverage of ART](../../../assets/images/tableau/text.png)
+:::
+
+::: {.callout-note collapse="true"}
+## Step 4: Multi-Panel Country Dashboard & Tableau Story
+
+1.  Create a new **Dashboard** and drag your Country Trend, Comorbidity Scatter Plot, and ART Coverage KPI sheets onto the canvas.
+2.  From the Country Trend sheet, show the `Country Name` filter as a dropdown, then click its dropdown menu → **Apply to Worksheets → Selected Worksheets** and apply it to the comorbidity and KPI sheets so all three synchronize.
+
+![Dashboard of HIV cases in each country](../../../assets/images/tableau/dashboard.png)
+
+3.  Create a new **Story** (`New Story` icon at the bottom bar):
+    -   Drag `new_HIV_map` to the first story point and label the tab `Global HIV cases`.
+    -   Add a blank story point, drag your Country Dashboard onto it, and label the tab `Country summary`.
+:::

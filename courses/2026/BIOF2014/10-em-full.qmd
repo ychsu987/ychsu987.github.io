@@ -1,0 +1,21 @@
+---
+title: "Parametric Estimation"
+subtitle: "Expectation-Maximization Algorithm"
+title-slide-attributes:
+    data-background-image: /assets/images/biof2014/cover-normal.jpg
+    data-background-size: 35% 100%
+    data-background-position: right
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css]
+    code-line-numbers: true
+engine: knitr
+---
+
+## Intended learning outcomes {.smaller}
+
+- Explain the conceptual framework of latent variables, ELBO/monotonic convergence, and the EM algorithm.
+- Compare soft EM (GMM) with hard EM (K-means) and prevent singularities via Bayesian MAP-EM priors.
+- Implement a 1D Gaussian Mixture Model EM loop in Python/R.
+
+{{< include /_content/stats/em-algorithm.qmd >}}

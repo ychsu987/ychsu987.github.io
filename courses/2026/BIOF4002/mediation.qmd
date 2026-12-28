@@ -1,0 +1,22 @@
+---
+title: "Mediation Analysis"
+subtitle: "with SPSS and R example"
+title-slide-attributes:
+    data-background: /assets/images/its/background-1.jpg
+    data-background-size:  40% 100%
+    data-background-position: right
+    data-background-opacity: "0.8"
+format: 
+    revealjs:
+        theme: [default, ../../../assets/css/general_style.css]
+---
+
+## Learning objectives
+
+- Distinguish **mediators** from confounders and moderators in causal diagrams
+- Decompose a **total effect** ($c$) into **direct** ($c'$) and **indirect** ($a \times b$) pathways
+- Perform simple mediation analysis in **SPSS** (Hayes PROCESS Model 4) and **R**
+- Evaluate indirect effects using **Sobel tests** and **non-parametric bootstrapping**
+- Critically appraise **causal assumptions** and ecological limitations in global health data
+
+{{< include /_content/stats/mediation.qmd >}}

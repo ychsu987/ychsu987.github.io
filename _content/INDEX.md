@@ -57,8 +57,9 @@ Reusable slide bodies and tutorial sections included via `{{< include /_content/
 | `poisson-family.qmd` | Poisson, exponential, Gamma distributions | BIOF2014 (`5-poisson.qmd`, `-full.qmd`) |
 | `continuous-family.qmd` | Normal, $\chi^2$, conjugate priors, LLN, CLT | BIOF2014 (`6-continuous.qmd`, `-full.qmd`) |
 | `mle-hypothesis-testing.qmd` | Likelihood, MLE, MAP, Fisher Info, hypothesis testing, AIC/BIC, FDR | BIOF2014 (`7-model-fitting.qmd`, `-full.qmd`) |
-| `glm-logistic.qmd` | Generalized linear models, logistic, multinomial & ordinal regression | BIOF2014 (`8-glm.qmd`, `-full.qmd`) |
-| `em-algorithm.qmd` | Latent variables, EM algorithm, ELBO, GMM, K-means comparison | BIOF2014 (`9-em.qmd`, `-full.qmd`) |
+| `glm-logistic.qmd` | Generalized linear models, logistic, Poisson, NB & Bayesian GLM | BIOF2014 (`8-glm.qmd`, `-full.qmd`) |
+| `regularization-shrinkage.qmd` | Ridge, Lasso, Elastic Net, MAP priors, Empirical Bayes shrinkage | BIOF2014 (`9-regularization.qmd`, `-full.qmd`) |
+| `em-algorithm.qmd` | Latent variables, EM algorithm, ELBO, GMM, K-means, MAP-EM | BIOF2014 (`10-em.qmd`, `-full.qmd`) |
 
 ## Bioinformatics & Clinical Applications (`_content/bioinformatics/`)
 
@@ -82,6 +83,6 @@ Reusable slide bodies and tutorial sections included via `{{< include /_content/
 | `tutorials/bbms1021/t1.qmd`, `t1-1.qmd`, `t2.qmd`, `t3.qmd` | 2026 BBMS1021 live-html `{webr}` tutorials | `courses/2026/BBMS1021/tutorial_*.qmd` |
 | `tutorials/bbms1021/legacy-2025/t2.qmd`, `t3.qmd` | 2025 BBMS1021 tutorial bodies | `courses/2025/BBMS1021/tutorial/tutorial_*.qmd` |
 | `tutorials/sbms7202/r-basic.qmd`, `ggplot.qmd` | SBMS7202 practice exercises | `courses/2026/SBMS7202/practice-question-*.qmd` |
-| `tutorials/biof2014/t1-discrete.qmd` … `t7-model-fitting.qmd`, `t9-em.qmd` | 2026 BIOF2014 tutorial question sets (t1 & t9 use `{webr}`) | `courses/2026/BIOF2014/tutorial-*.qmd` (HTML, `-full`, `-slides`) |
+| `tutorials/biof2014/t1-discrete.qmd` … `t10-em.qmd` | 2026 BIOF2014 tutorial question sets (t1, t8–t10 use `{webr}`) | `courses/2026/BIOF2014/tutorial-*.qmd` (HTML, `-full`, `-slides`) |
 | `revisions/bbms1021-exam.qmd` | BBMS1021 exam revision slides | `courses/2026/BBMS1021/revision.qmd` |
 | `talks/ai-watermark.qmd` | AI watermarking talk | `courses/talks/AI-watermark/ai-watermark.qmd` |

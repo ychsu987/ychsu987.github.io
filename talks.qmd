@@ -5,7 +5,7 @@ title: "Invited talk slides"
 Paper reading club
 
 
-| Topic | Slides | 
+| Topic | Slides |
 |---|---|
-| LLM watermark (Kirchenbauer et al. 2023) | [Slides](courses/talks/AI-watermark/ai-watermark.qmd) | — |— |
-| Network Sciences for Social sciences| [Slides](courses/talks/Network-science/network.qmd) | — |— |
+| LLM watermark (Kirchenbauer et al. 2023) | [Slides](courses/talks/AI-watermark/ai-watermark.qmd) |
+| Network Sciences for Social Sciences | [Slides](courses/talks/Network-science/network.qmd) |

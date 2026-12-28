@@ -1,22 +1,26 @@
 ---
-title: "Courses & Teaching Resources"
+title: "Courses by Term"
 subtitle: "Lecture slides, interactive hand-outs, and computational notes"
 page-layout: full
+toc: true
 ---
 
-# Course materials
+Below is a list of teaching materials organized by **academic term and course code**. Looking for a specific subject instead? Browse [By Topic](topics.qmd).
 
-Below is a curated list of teaching materials. Feel free to use and modify the contents (with acknowledgment). They are still prone to mistakes.
+Feel free to use and modify the contents (with acknowledgment). They are still prone to mistakes.
 
 ## Current Term (2026)
+
+### Undergraduate
 
 ::: {.grid}
 
 ::: {.g-col-12 .g-col-md-6}
 ::: {.card .h-100 .shadow-sm}
 ::: {.card-body}
-### BBMS1021 Introduction to AI and Biomedical Data Science
+#### BBMS1021 Introduction to AI and Biomedical Data Science
 
+R programming (ggplot2, dplyr), exploratory data analysis, epidemiology, and WebR tutorials.
 
 [Course index](courses/2026/BBMS1021/index.qmd){.btn .btn-primary .btn-sm}
 :::
@@ -26,30 +30,9 @@ Below is a curated list of teaching materials. Feel free to use and modify the c
 ::: {.g-col-12 .g-col-md-6}
 ::: {.card .h-100 .shadow-sm}
 ::: {.card-body}
-### SBMS7105 Effective Science Communication and Data Visualization
+#### BBMS2013 Biomedical Statistics
 
-
-[Course index](courses/2026/SBMS7105/index.qmd){.btn .btn-primary .btn-sm}
-:::
-:::
-:::
-
-::: {.g-col-12 .g-col-md-6}
-::: {.card .h-100 .shadow-sm}
-::: {.card-body}
-### SBMS7202 Foundations in Biomedical Data Science
-
-
-[Course index](courses/2026/SBMS7202/index.qmd){.btn .btn-primary .btn-sm}
-:::
-:::
-:::
-
-::: {.g-col-12 .g-col-md-6}
-::: {.card .h-100 .shadow-sm}
-::: {.card-body}
-### BBMS2013 Biomedical Statistics
-
+Linear regression and applied biomedical statistics.
 
 [Course index](courses/2026/BBMS2013/index.qmd){.btn .btn-primary .btn-sm}
 :::
@@ -59,8 +42,9 @@ Below is a curated list of teaching materials. Feel free to use and modify the c
 ::: {.g-col-12 .g-col-md-6}
 ::: {.card .h-100 .shadow-sm}
 ::: {.card-body}
-### BIOF2014 Statistical Modelling in Bioinformatics
+#### BIOF2014 Statistical Modelling in Bioinformatics
 
+10-lecture curriculum covering probability distributions, Bayesian updating, MLE/FDR, GLMs, regularization, and EM.
 
 [Course index](courses/2026/BIOF2014/index.qmd){.btn .btn-primary .btn-sm}
 :::
@@ -70,19 +54,9 @@ Below is a curated list of teaching materials. Feel free to use and modify the c
 ::: {.g-col-12 .g-col-md-6}
 ::: {.card .h-100 .shadow-sm}
 ::: {.card-body}
-### BIOF3001 Big Data Biomedical Informatics
+#### BBMS3009 Genome Science
 
-
-[Course index](courses/2026/BIOF3001/index.qmd){.btn .btn-primary .btn-sm}
-:::
-:::
-:::
-
-::: {.g-col-12 .g-col-md-6}
-::: {.card .h-100 .shadow-sm}
-::: {.card-body}
-### BBMS3009 Genome Science
-
+Functional genomics and systems biology.
 
 [Course index](courses/2026/BBMS3009/index.qmd){.btn .btn-primary .btn-sm}
 :::
@@ -92,10 +66,11 @@ Below is a curated list of teaching materials. Feel free to use and modify the c
 ::: {.g-col-12 .g-col-md-6}
 ::: {.card .h-100 .shadow-sm}
 ::: {.card-body}
-### BIOF4002 Informatics Applications in Global Health
+#### BIOF3001 Big Data Biomedical Informatics
 
+Adaptive therapy cancer modelling and NLP evaluation in media & suicide monitoring.
 
-[Course index](courses/2026/BIOF4002/index.qmd){.btn .btn-primary .btn-sm}
+[Course index](courses/2026/BIOF3001/index.qmd){.btn .btn-primary .btn-sm}
 :::
 :::
 :::
@@ -103,12 +78,86 @@ Below is a curated list of teaching materials. Feel free to use and modify the c
 ::: {.g-col-12 .g-col-md-6}
 ::: {.card .h-100 .shadow-sm}
 ::: {.card-body}
-### CCAI9007 Hacking Aging: Partnering Human and Artificial Intelligence
+#### BIOF4002 Informatics Applications in Global Health
 
+Global health data sources, interrupted time series, mixed-effects models, and mediation analysis.
+
+[Course index](courses/2026/BIOF4002/index.qmd){.btn .btn-primary .btn-sm}
+:::
+:::
+:::
+
+:::
+
+### Postgraduate
+
+::: {.grid}
+
+::: {.g-col-12 .g-col-md-6}
+::: {.card .h-100 .shadow-sm}
+::: {.card-body}
+#### SBMS7105 Effective Science Communication and Data Visualization
+
+Health informatics dashboards and public health data visualization.
+
+[Course index](courses/2026/SBMS7105/index.qmd){.btn .btn-primary .btn-sm}
+:::
+:::
+:::
+
+::: {.g-col-12 .g-col-md-6}
+::: {.card .h-100 .shadow-sm}
+::: {.card-body}
+#### SBMS7202 Foundations in Biomedical Data Science
+
+Introduction to R, Tidyverse (dplyr & ggplot2), and exploratory data analysis.
+
+[Course index](courses/2026/SBMS7202/index.qmd){.btn .btn-primary .btn-sm}
+:::
+:::
+:::
+
+::: {.g-col-12 .g-col-md-6}
+::: {.card .h-100 .shadow-sm}
+::: {.card-body}
+#### SBMS7402 Big Data Analysis in Healthcare
+
+EHR data, linear regression, and categorical data analysis for healthcare data.
+
+[Course index](courses/2026/SBMS7402/index.qmd){.btn .btn-primary .btn-sm}
+:::
+:::
+:::
+
+:::
+
+### Common Core
+
+::: {.grid}
+
+::: {.g-col-12 .g-col-md-6}
+::: {.card .h-100 .shadow-sm}
+::: {.card-body}
+#### CCAI9007 Hacking Aging: Partnering Human and Artificial Intelligence
+
+Aging clocks, older adults health monitoring, and AI prompt-bot workshop.
 
 [Course index](courses/2026/CCAI9007/index.qmd){.btn .btn-primary .btn-sm}
 :::
 :::
 :::
 
+:::
+
+## Archive (2025)
+
+::: {.callout-note collapse="true"}
+## Previous Term Pages (2025)
+
+Legacy topic hub pages from the 2025 academic year are preserved below for reference:
+
+- [Quantitative analysis (2025 BIOF2014 & BBMS3009)](quant.qmd)
+- [Scientific computing (2025 BBMS1021)](programming.qmd)
+- [Hybrid PBL Lectures (2025 BIOF3001 & BIOF4002)](hybridPBL.qmd)
+- [Common Core Courses (2025 CCAI9007)](cc.qmd)
 :::

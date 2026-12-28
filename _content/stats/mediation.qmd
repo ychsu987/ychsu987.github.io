@@ -1,0 +1,441 @@
+## Overview and Intuition
+
+**Why Mediation Analysis?**
+
+- Standard regression asks: *"Does exposure $X$ predict outcome $Y$?"*
+- **Mediation analysis** asks: *"**How** (through which intermediate mechanism $M$) does $X$ affect $Y$?"*
+
+```{r}
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.6
+
+par(mar = c(0.2, 0.2, 1.2, 0.2), family = "sans")
+plot.new()
+plot.window(xlim = c(0, 10), ylim = c(0, 4.2))
+title("Simple Mediation Model: Total vs. Indirect & Direct Pathways", font.main = 2, cex.main = 1.25)
+
+# Helper to draw rounded-feel boxes
+draw_box <- function(x, y, w, h, label, fill, border = "gray25", txt_col = "white") {
+  rect(x - w/2, y - h/2, x + w/2, y + h/2, col = fill, border = border, lwd = 1.8)
+  text(x, y, label, col = txt_col, font = 2, cex = 1.05)
+}
+
+# Left panel: Total Effect
+text(2.1, 3.7, "A. Total Effect Model", font = 2, cex = 1.05, col = "gray25")
+draw_box(0.95, 1.6, 1.5, 0.9, "Exposure\n(X)", "#1B9E77")
+draw_box(3.25, 1.6, 1.5, 0.9, "Outcome\n(Y)", "#7570B3")
+arrows(1.75, 1.6, 2.45, 1.6, lwd = 2.5, length = 0.12, col = "gray20")
+text(2.1, 1.95, "Total effect (c)", font = 2, cex = 0.95, col = "gray20")
+
+# Divider
+segments(4.45, 0.3, 4.45, 3.85, lty = 2, col = "gray70", lwd = 1.2)
+
+# Right panel: Mediation Model
+text(7.25, 3.7, "B. Mediation Model (Decomposed)", font = 2, cex = 1.05, col = "gray25")
+draw_box(5.45, 1.1, 1.5, 0.9, "Exposure\n(X)", "#1B9E77")
+draw_box(7.25, 2.85, 1.7, 0.9, "Mediator\n(M)", "#D95F02")
+draw_box(9.05, 1.1, 1.5, 0.9, "Outcome\n(Y)", "#7570B3")
+
+# Path a
+arrows(5.85, 1.6, 6.65, 2.35, lwd = 2.5, length = 0.12, col = "#D95F02")
+text(5.85, 2.25, "Path a", font = 2, cex = 0.95, col = "#D95F02")
+
+# Path b
+arrows(7.85, 2.35, 8.65, 1.6, lwd = 2.5, length = 0.12, col = "#D95F02")
+text(8.65, 2.25, "Path b", font = 2, cex = 0.95, col = "#D95F02")
+
+# Path c'
+arrows(6.25, 1.1, 8.25, 1.1, lwd = 2.5, length = 0.12, col = "#E7298A")
+text(7.25, 0.72, "Direct effect (c')", font = 2, cex = 0.95, col = "#E7298A")
+
+# Indirect summary label
+text(7.25, 1.75, "Indirect effect = a \u00D7 b", font = 3, cex = 0.92, col = "#D95F02")
+```
+
+## Causal Effect vs. Confounder vs. Mediator
+
+In epidemiology and global health, **adjusting for a third variable can either recover a causal effect or block it**:
+
+| Concept | Causal Structure | Question Answered | Should You Adjust for $Z$ / $M$? |
+| :-- | :-- | :-- | :---- |
+| **Causal Effect** | $X \rightarrow Y$ | *Does* $X$ cause $Y$? | *(Baseline target effect we want to estimate)* |
+| **Confounder** | $X \leftarrow Z \rightarrow Y$ | Is $X \to Y$ *spurious*? | **Yes**: removes bias to recover the causal effect. |
+| **Mediator** | $X \rightarrow M \rightarrow Y$ | *How* does $X$ cause $Y$? | **Only for $c'$**: adjusting blocks the indirect effect ($a \times b$). |
+
+## Key Rule
+
+> Statistics alone cannot distinguish a **confounder** from a **mediator**—both shrink the $X \to Y$ coefficient when added to a regression. Only **causal theory and temporal ordering** tell them apart.
+
+**Practical 2-Step Checklist Before Adjusting for $Z$:**
+
+1. **Temporal Ordering:** Does $Z$ occur **before** $X$ (likely a *confounder*) or **after** $X$ (likely a *mediator*)?
+2. **Causal Mechanism:** Would intervening on $X$ plausibly change $Z$?
+   - **No** $\rightarrow$ $Z$ is a **confounder** (adjust to remove bias).
+   - **Yes** $\rightarrow$ $Z$ is on the causal pathway (**mediator**; do *not* adjust if estimating the total effect).
+
+
+## Mediation v.s. Moderation
+
+| Feature | **Mediator ($M$)** | **Moderator ($Z$)** *(Effect Modifier)* |
+| :-- | :----- | :----- |
+| **Causal Role** | Lies **on** the pathway ($X \rightarrow M \rightarrow Y$) | Alters the **strength/direction** of $X \rightarrow Y$ |
+| **Question** | ***How / why*** does $X$ affect $Y$? | ***For whom / when*** is $X \to Y$ stronger? |
+| **Statistical Model** | Fit $M \sim X$ and $Y \sim X + M$ | Add an **interaction term** ($Y \sim X + Z + X \times Z$) |
+| **Global Health Example** | UHC lowers child mortality **through** skilled birth attendance | UHC lowers child mortality **more strongly** in low-income regions than high-income regions |
+
+# The Statistical Model
+
+## Path Decomposition Equations
+
+::: {.columns}
+
+::: {.column width="50%"}
+
+For continuous $M$ and $Y$, simple mediation fits **three linear regression equations**:
+
+**Total Effect Model ($X \to Y$):**
+$$
+\small
+Y_i = i_1 + c X_i + \varepsilon_{1i}
+$$
+
+**Mediator Model ($X \to M$, Path $a$):**
+$$
+\small
+M_i = i_2 + a X_i + \varepsilon_{2i}
+$$
+
+**Outcome Model ($X, M \to Y$, Direct $c'$ & Path $b$):**
+$$
+\small
+Y_i = i_3 + c' X_i + b M_i + \varepsilon_{3i}
+$$
+
+
+:::
+
+::: {.column width="50%"}
+
+```{r}
+#| echo: false
+#| fig-width: 6
+#| fig-height: 3
+
+par(mar = c(0.2, 0.2, 1.4, 0.2), family = "sans")
+plot.new()
+plot.window(xlim = c(0, 5.2), ylim = c(0, 5.0))
+title("Mediation Path Diagram", font.main = 2, cex.main = 1.2)
+
+draw_box <- function(x, y, w, h, label, fill, border = "gray25", txt_col = "white") {
+  rect(x - w/2, y - h/2, x + w/2, y + h/2, col = fill, border = border, lwd = 1.8)
+  text(x, y, label, col = txt_col, font = 2, cex = 1.05)
+}
+
+# Boxes (matching Panel B of Overview)
+draw_box(1.05, 1.35, 1.55, 0.95, "Exposure\n(X)", "#1B9E77")
+draw_box(2.60, 3.65, 1.75, 0.95, "Mediator\n(M)", "#D95F02")
+draw_box(4.15, 1.35, 1.55, 0.95, "Outcome\n(Y)", "#7570B3")
+
+# Path a
+arrows(1.45, 1.88, 2.08, 3.12, lwd = 2.6, length = 0.12, col = "#D95F02")
+text(1.22, 2.75, "Path a\n(Eq. 2)", font = 2, cex = 0.95, col = "#D95F02")
+
+# Path b
+arrows(3.12, 3.12, 3.75, 1.88, lwd = 2.6, length = 0.12, col = "#D95F02")
+text(3.98, 2.75, "Path b\n(Eq. 3)", font = 2, cex = 0.95, col = "#D95F02")
+
+# Direct path c'
+arrows(1.88, 1.35, 3.32, 1.35, lwd = 2.6, length = 0.12, col = "#E7298A")
+text(2.60, 0.85, "Direct effect (c')\n(Eq. 3)", font = 2, cex = 0.95, col = "#E7298A")
+
+# Indirect summary
+text(2.60, 2.20, "Indirect = a \u00D7 b", font = 3, cex = 0.98, col = "#D95F02")
+```
+
+**Exact Algebraic Identity:**
+
+$$
+\small
+\underbrace{c}_{\text{Total}} = \underbrace{c'}_{\text{Direct}} + \underbrace{a \cdot b}_{\text{Indirect}}
+$$
+
+**Proportion Mediated ($\text{PM}$)**
+
+$$
+\small
+\text{PM} = \frac{a \cdot b}{c} \times 100\%
+$$
+:::
+
+:::
+
+
+
+## Interpreting Mediation Patterns
+
+| Pattern | Direct ($c'$) | Indirect ($a \times b$) | Interpretation |
+| :-- | :--: | :--: | :----- |
+| **Full (Complete) Mediation** | Not significant ($\approx 0$) | Significant | Entire effect of $X$ on $Y$ operates through $M$. |
+| **Partial Mediation** | Significant (same sign as $c$, $|c'| < |c|$) | Significant (same sign as $c$) | $M$ explains **part** of the $X \to Y$ effect; other pathways also exist. |
+| **No Mediation** | Significant ($\approx c$) | Not significant | $X$ affects $Y$ directly (or via other unmeasured mediators). |
+| **Inconsistent Mediation** *(Suppression)* | Significant | Significant (**opposite sign** to $c'$) | Direct and indirect pathways pull $Y$ in opposing directions; total $c$ may look small or null. |
+
+
+## Testing the Indirect Effect ($a \times b$)
+
+How do we test whether $H_0: a \cdot b = 0$ can be rejected?
+
+::: {.columns}
+
+::: {.column width="50%"}
+
+**1. Baron & Kenny (1986) Causal Steps**
+
+- Requires: (1) $c$ sig., (2) $a$ sig., (3) $b$ sig., and (4) $|c'| < |c|$.
+- **Limitation:** Does not directly test $a \cdot b$, has low statistical power, and misses inconsistent mediation.
+
+**2. Sobel Test (Delta Method)**
+
+$$
+\small
+\text{SE}_{\text{Sobel}} = \sqrt{b^2 s_a^2 + a^2 s_b^2}, \quad Z = \frac{a \cdot b}{\text{SE}_{\text{Sobel}}}
+$$
+
+- **Limitation:** Assumes $a \cdot b$ is normally distributed (often skewed in finite samples).
+
+:::
+
+::: {.column width="50%"}
+
+**3. Non-Parametric Bootstrapping**
+
+1. Draw a random sample of size $N$ **with replacement** from the dataset.
+2. Re-estimate $a^*$ and $b^*$; store $(a \cdot b)^*$.
+3. Repeat $B = 5{,}000$ times to build an empirical sampling distribution.
+4. Compute the **95% Bootstrap Confidence Interval** (2.5th and 97.5th percentiles).
+
+- **Decision Rule:** If the 95% CI **does not include 0**, the indirect effect is statistically significant ($p < .05$).
+
+:::
+
+:::
+
+# Case Study: Universal Health Coverage & Under-Five Mortality
+
+## Universal Health Coverage
+
+::: {.columns}
+
+::: {.column width="50%"}
+
+**The Global Health Question**
+
+- Countries with stronger **Universal Health Coverage (UHC)** consistently achieve much lower **Under-Five Mortality Rates (U5MR)**.
+- **Mechanistic Hypothesis:** How much of UHC's child-survival benefit is mediated specifically through **Skilled Birth Attendance (SBA)**, ensuring trained doctors, nurses, or midwives manage childbirth?
+
+:::
+
+::: {.column width="50%"}
+
+**Skilled Birth Attendance ($M$)?**
+
+- Nearly half of under-five deaths occur in the **neonatal period** (first 28 days), driven by intrapartum hypoxia, preterm complications, and sepsis.
+- **Direct pathway ($c'$):** UHC also saves children *after* birth via immunization, nutrition, malaria control, and pediatric care.
+
+:::
+
+:::
+
+```{r}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 2
+
+df <- read.csv("../../../assets/data/BIOF4002/gho_mediation_mch_2023.csv")
+
+par(mfrow = c(1, 3), mar = c(4, 4.2, 2.5, 1), cex.main = 1.05, cex.lab = 0.95)
+
+# Panel 1: X -> Y (Total)
+plot(df$uhc_idx, df$u5mr, pch = 19, col = adjustcolor("#7570B3", 0.55),
+     xlab = "UHC Service Coverage Index (X)", ylab = "Under-5 Mortality (per 1,000)",
+     main = "Total Path (c): X -> Y")
+abline(lm(u5mr ~ uhc_idx, data = df), col = "#7570B3", lwd = 2.2)
+
+# Panel 2: X -> M (Path a)
+plot(df$uhc_idx, df$sba_pct, pch = 19, col = adjustcolor("#1B9E77", 0.55),
+     xlab = "UHC Service Coverage Index (X)", ylab = "Skilled Birth Attendance (%)",
+     main = "Path a: X -> M")
+abline(lm(sba_pct ~ uhc_idx, data = df), col = "#1B9E77", lwd = 2.2)
+
+# Panel 3: M -> Y (Bivariate view)
+plot(df$sba_pct, df$u5mr, pch = 19, col = adjustcolor("#D95F02", 0.55),
+     xlab = "Skilled Birth Attendance (%)", ylab = "Under-5 Mortality (per 1,000)",
+     main = "Path b (raw): M -> Y")
+abline(lm(u5mr ~ sba_pct, data = df), col = "#D95F02", lwd = 2.2)
+```
+
+## Dataset Specifications
+
+- **Source:** WHO Global Health Observatory (GHO) OData API (2023 cross-section)
+- **File:** `gho_mediation_mch_2023.csv` ($N = 176$ countries, $0$ missing values in core variables)
+
+| Role | Variable | WHO GHO Code | Definition & Scale |
+| :-- | :-- | :-- | :------ |
+| **Exposure ($X$)** | `uhc_idx` | `UHC_INDEX_REPORTED` | UHC Service Coverage Index ($0\text{--}100$, mean $= 68.1$) |
+| **Mediator ($M$)** | `sba_pct` | `MDG_0000000025` | Births attended by skilled health personnel (mean $= 91.1\%$) |
+| **Outcome ($Y$)** | `u5mr` | `MDG_0000000007` | Under-five mortality rate (Deaths per 1,000 live births, mean $= 26.1$) |
+
+*(Bonus columns: `region`, `imr`, `san_pct`, `dtp3_pct`.)*
+
+## Installing Macro in SPSS
+
+SPSS does not include bootstrap mediation by default—we use Andrew F. Hayes's free **PROCESS** custom dialog:
+
+1. Download the latest ZIP from [processmacro.org](https://www.processmacro.org/download.html) and **unzip** it.
+2. Open **IBM SPSS Statistics**
+3. Go to **Extensions > Utilities > Install Custom Dialog (Compatibility Mode)...**
+4. Browse into the unzipped `PROCESS v4.x for SPSS/PROCESS v4.x custom dialog builder file/` folder and select **`process.spd`** $\rightarrow$ **Open**.
+5. **Restart SPSS** and confirm **Analyze > Regression > PROCESS v4.x by Andrew F. Hayes** appears.
+
+## Running Mediation in SPSS: PROCESS (Model 4)
+
+1. Import the dataset: **File > Import Data > CSV Data...** $\rightarrow$ select `gho_mediation_mch_2023.csv`.
+2. Navigate to **Analyze > Regression > PROCESS v4.x by Andrew F. Hayes**.
+3. Assign variables:
+   - **Y variable (Outcome):** `u5mr`
+   - **X variable (Independent):** `uhc_idx`
+   - **Mediator(s) M:** `sba_pct`
+4. Set **Model number** to **`4`** *(Simple Mediation)*.
+5. Set **Confidence intervals** to **`95`** and **Number of bootstrap samples** to **`5000`**.
+6. Click **Options...** $\rightarrow$ check **Show total effect model** and **Standardized effects** $\rightarrow$ **Continue** $\rightarrow$ **OK**.
+
+## Interpreting SPSS Output: Path Coefficients
+
+Summary across the three models ($N = 176$ countries, WHO GHO 2023):
+
+| Path | Regression Model | Estimate | Std. Error | $t$ | $p$ | 95% CI | Model $R^2$ |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Total ($c$)** | `u5mr ~ uhc_idx` | **-1.489** | 0.079 | -18.73 | $< .001$ | [-1.646, -1.332] | 0.669 |
+| **Path $a$** | `sba_pct ~ uhc_idx` | **+0.772** | 0.045 | 17.24 | $< .001$ | [0.683, 0.860] | 0.631 |
+| **Path $b$** | `u5mr ~ uhc_idx + sba_pct` | **-0.727** | 0.123 | -5.90 | $< .001$ | [-0.970, -0.483] | 0.724 |
+| **Direct ($c'$)** | `u5mr ~ uhc_idx + sba_pct` | **-0.928** | 0.120 | -7.76 | $< .001$ | [-1.165, -0.692] | 0.724 |
+
+- **Collinearity Check:** $r(X, M) = 0.794 \implies \text{VIF} = 2.71 < 5$ *(acceptable; both $X$ and $M$ retain strong independent precision)*.
+- **Decomposition Check:** $c' + (a \times b) = -0.928 + (0.772 \times -0.727) = -0.928 - 0.561 = \mathbf{-1.489} = c$.
+
+## Indirect Effect & Bootstrap Inference
+
+```{r}
+#| echo: false
+#| fig-width: 10.5
+#| fig-height: 3.7
+
+df <- read.csv("../../../assets/data/BIOF4002/gho_mediation_mch_2023.csv")
+
+set.seed(4002)
+B <- 5000
+n <- nrow(df)
+ab_boot <- numeric(B)
+for (i in seq_len(B)) {
+  idx <- sample.int(n, n, replace = TRUE)
+  db <- df[idx, ]
+  a_i <- coef(lm(sba_pct ~ uhc_idx, data = db))["uhc_idx"]
+  b_i <- coef(lm(u5mr ~ uhc_idx + sba_pct, data = db))["sba_pct"]
+  ab_boot[i] <- a_i * b_i
+}
+ab_obs <- coef(lm(sba_pct ~ uhc_idx, data = df))["uhc_idx"] *
+          coef(lm(u5mr ~ uhc_idx + sba_pct, data = df))["sba_pct"]
+ci <- quantile(ab_boot, c(0.025, 0.975))
+
+par(mar = c(4.2, 4.2, 2.8, 1.5), family = "sans")
+hist(ab_boot, breaks = 45, col = adjustcolor("#D95F02", 0.45), border = "white",
+     xlim = c(min(ab_boot) - 0.05, 0.12),
+     main = "Bootstrap Sampling Distribution of Indirect Effect (a \u00D7 b, B = 5,000)",
+     xlab = "Indirect Effect: Change in U5MR per +1 UHC Point via Skilled Birth Attendance",
+     ylab = "Bootstrap Frequency")
+abline(v = 0, lty = 2, lwd = 2, col = "gray35")
+abline(v = ab_obs, lwd = 2.5, col = "#D95F02")
+abline(v = ci, lty = 3, lwd = 2.2, col = "#E7298A")
+
+text(0.015, par("usr")[4] * 0.88, "Null (0)", adj = 0, font = 2, col = "gray35", cex = 0.95)
+text(ab_obs, par("usr")[4] * 0.92, sprintf("Observed a*b = %.3f", ab_obs),
+     pos = 2, font = 2, col = "#D95F02", cex = 0.95)
+text(ci[1], par("usr")[4] * 0.62, sprintf("2.5%%: %.3f", ci[1]),
+     pos = 2, font = 2, col = "#E7298A", cex = 0.9)
+text(ci[2], par("usr")[4] * 0.62, sprintf("97.5%%: %.3f", ci[2]),
+     pos = 4, font = 2, col = "#E7298A", cex = 0.9)
+```
+
+| Test | Indirect Effect ($a \times b$) | Std. Error | Statistic / 95% CI | Conclusion |
+| :--- | :---: | :---: | :---: | :--- |
+| **Sobel Test** | `-0.561` | `0.101` | $Z = -5.58, \ p < .001$ | Significant |
+| **Bootstrap ($B = 5{,}000$)** | `-0.561` | `0.172` | 95% CI: `[-0.901, -0.234]` | **Significant** ($0 \notin \text{CI}$) |
+
+## Epidemiological Translation
+
+1. **Total Effect ($c = -1.489, p < .001$):**
+   Every **+10-point increase** in a country's UHC Service Coverage Index is associated with **14.9 fewer under-five deaths per 1,000 live births**.
+2. **Indirect Effect via Skilled Birth Attendance ($a \times b = -0.561$, 95% Boot CI $[-0.901, -0.234]$):**
+   Higher UHC substantially expands skilled birth attendance ($a = +0.77$ percentage points per UHC point), which in turn lowers under-five mortality ($b = -0.73$ deaths per 1,000 per $+1\%$ SBA).
+3. **Proportion Mediated ($\text{PM} = \frac{-0.561}{-1.489} = \mathbf{37.7\%}$):**
+   Nearly **38%** of UHC's protective association with under-five survival is statistically explained by expanding skilled birth attendance (**partial mediation**).
+4. **Direct Effect ($c' = -0.928, p < .001$ — 62.3%):**
+   UHC retains a large direct protective effect beyond childbirth care—reflecting immunization, IMCI (pneumonia/diarrhoea), malaria control, and nutrition programs.
+
+# Causal Assumptions & Pitfalls
+
+## Critical Assumptions for Causal Mediation
+
+Running three regressions is mechanically easy—**interpreting them causally requires strict assumptions** (Imai et al., 2010; VanderWeele, 2015):
+
+1. **Correct Temporal Ordering ($X \to M \to Y$):**
+   - In cross-sectional data (2023 country snapshot), reverse causality cannot be ruled out by the model alone. Longitudinal lagged designs ($X_{t-2} \to M_{t-1} \to Y_t$) strengthen causal claims.
+2. **No Unmeasured Confounding (Sequential Ignorability):**
+   - No unmeasured confounders of $X \to Y$, $X \to M$, or crucially **$M \to Y$** (e.g., national GDP per capita, maternal education, sanitation infrastructure).
+   - No **exposure-induced mediator–outcome confounder** ($X \to L \to M$ and $L \to Y$).
+3. **Ecological Fallacy:**
+   - Country-level associations ($N = 176$ nations) reflect health-system differences, **not** individual-level clinical risk for a single mother-infant pair.
+4. **Linearity & No $X \times M$ Interaction:**
+   - Standard OLS mediation assumes constant slopes and no interaction between $X$ and $M$ (if $X \times M$ exists, use **causal mediation / counterfactual frameworks**).
+
+# Optional Material: R Implementation & Extensions
+
+## Running Mediation Analysis in R
+
+Both manual regression + bootstrap and the `mediation` package reproduce the exact SPSS results:
+
+```r
+# Load WHO GHO dataset
+df <- read.csv("gho_mediation_mch_2023.csv")
+
+# 1. Fit Path a (M ~ X) and Outcome Model (Y ~ X + M)
+fit_m <- lm(sba_pct ~ uhc_idx, data = df)
+fit_y <- lm(u5mr ~ uhc_idx + sba_pct, data = df)
+
+# 2. Causal Mediation Analysis with 5,000 Non-Parametric Bootstraps
+library(mediation)
+set.seed(4002)
+med_out <- mediate(
+  model.m  = fit_m,
+  model.y  = fit_y,
+  treat    = "uhc_idx",
+  mediator = "sba_pct",
+  boot     = TRUE,
+  sims     = 5000
+)
+
+summary(med_out)   # ACME (Indirect), ADE (Direct), Total, Prop. Mediated
+plot(med_out)      # Visual comparison of ACME, ADE, and Total Effect
+```
+
+## Extensions to Explore with This Dataset
+
+Using the extra variables already included in `gho_mediation_mch_2023.csv`, you can extend this workshop to:
+
+1. **Covariate-Adjusted Mediation (Controlling for Confounders):**
+   - Add `region` (dummy-coded) to both the $M$ and $Y$ models to test whether the SBA pathway persists *within* WHO regions.
+2. **Parallel Multiple Mediation:**
+   - Compare **Skilled Birth Attendance** (`sba_pct`), **Basic Sanitation** (`san_pct`), and **DTP3 Immunization** (`dtp3_pct`) simultaneously as competing mediators of `uhc_idx` $\to$ `u5mr` (PROCESS Model 4 with multiple $M$ variables, or `lavaan` SEM in R).
+3. **Alternative Outcome Sensitivity Check:**
+   - Replace `u5mr` with **Infant Mortality Rate** (`imr`) — does the proportion mediated by Skilled Birth Attendance stay similar?

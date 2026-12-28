@@ -12,7 +12,7 @@ format:
 
 ## Intended learning outcomes 
 
-- Define the properties of Categorical, Multinomial, and Dirichlet distributions.
-- Explain the use of the Dirichlet distribution as a conjugate prior and the concept of pseudo-counts.
+- Define the properties of Categorical, Multinomial, and Dirichlet distributions and model overdispersion with Dirichlet-Multinomial.
+- Apply conjugate priors (pseudo-counts) and contrast Bayesian credible intervals and Bayes factors with frequentist inference.
 
 {{< include /_content/stats/multinomial-family.qmd >}}

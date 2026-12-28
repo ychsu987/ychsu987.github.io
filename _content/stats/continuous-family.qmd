@@ -602,10 +602,82 @@ Suppose a **single-cell RNA-seq** dataset measures a gene across $n = 50{,}000$ 
 - Standard error: $\text{SE} = \frac{\sigma}{\sqrt{n}} = \frac{1.0}{\sqrt{50{,}000}} \approx 0.0045$
 - Test statistic: $Z = \frac{0.02}{0.0045} \approx 4.47 \implies p < 10^{-5}$ (**statistically significant!**)
 
-**Takeaway**
+- **Takeaway**
 
 :::{.hide}
 - With huge $n$, **even biologically meaningless differences become statistically significant** because $\text{SE} \propto 1/\sqrt{n} \to 0$.
 - Always report **effect size** (e.g., $\log_2$ fold-change, odds ratio, confidence interval) alongside $p$-values — *statistical significance $\neq$ biological significance*.
 :::
+
+## Transformations & the Log-Normal Distribution {.smaller}
+
+From Casella & Berger (Ch. 2.1), if $Y = g(X)$ is strictly monotone, its pdf transforms via the **Jacobian**:
+$$f_Y(y) = f_X\big(g^{-1}(y)\big) \left|\frac{d}{dy}g^{-1}(y)\right|$$
+
+:::{.columns}
+
+:::{.column}
+**Application: Log-Normal ($Y = e^X$, $X \sim N(\mu, \sigma^2)$)**
+
+:::{.hide}
+$$
+f_Y(y) = \frac{1}{y\sqrt{2\pi}\sigma} \exp\!\left(-\frac{(\ln y - \mu)^2}{2\sigma^2}\right), \quad y > 0
+$$
+:::
+:::
+
+:::{.column}
+**Why so common in bioinformatics?**
+
+- Products of many independent multiplicative factors (cell growth, fluorescence intensity, RNA-seq TPM/FPKM) become **Normal on the log scale** by CLT!
+- That is why bioinformatics pipelines routinely analyze $\log_2(\text{expression} + 1)$.
+:::
+
+:::
+
+## Bayes Estimators Under Different Loss Functions {.smaller}
+
+Suppose we have a posterior $p(\theta \mid x)$. Which **single point estimate** $\hat{\theta}(x)$ should we report? From Casella & Berger (Ch. 7.2–7.3), it depends on the **loss function** $L(\theta, a)$:
+
+| Loss Function $L(\theta, a)$ | Bayes Risk Minimizer ($\arg\min_a \mathbb{E}[L(\theta, a) \mid x]$) | Property |
+|---|---|---|
+| **Squared Error:** $(\theta - a)^2$ | **Posterior Mean** $\mathbb{E}[\theta \mid x]$ | Standard Bayesian estimator |
+| **Absolute Error:** $|\theta - a|$ | **Posterior Median** | Robust to skewed posteriors |
+| **0–1 Loss (as $\epsilon \to 0$):** $I(|\theta - a| > \epsilon)$ | **Posterior Mode (MAP)** | Bridges Bayes to penalized MLE |
+
+:::{.hide}
+- For symmetric posteriors (like Normal-Normal), Mean $=$ Median $=$ Mode. For skewed posteriors (like Gamma or Beta), they differ!
+:::
+
+## Prior Sensitivity & Posterior Consistency {.smaller}
+
+What happens when two researchers start with **different priors** as the sample size $n$ grows?
+
+```{python}
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import beta as beta_dist
+
+x = np.linspace(0.001, 0.999, 400)
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.6), sharey=True)
+
+# True p = 0.6; compare small n=5 (k=3) vs large n=200 (k=120)
+cases = [(5, 3, 'Small Sample (n=5, k=3)'), (200, 120, 'Large Sample (n=200, k=120)')]
+priors = [(2, 8, 'Skeptical Beta(2,8)', '#d62728'), (8, 2, 'Optimistic Beta(8,2)', '#1f77b4')]
+
+for ax, (n, k, title) in zip(axes, cases):
+    for a0, b0, label, col in priors:
+        ax.plot(x, beta_dist.pdf(x, a0 + k, b0 + n - k), color=col, lw=2, label=label)
+    ax.axvline(0.6, color='k', ls='--', label='True p = 0.6')
+    ax.set_title(title)
+    ax.set_xlabel('p')
+    ax.legend(fontsize=8)
+    ax.grid(alpha=0.3)
+
+axes[0].set_ylabel('Posterior Density')
+plt.suptitle('Data Overwhelms the Prior as n Increases (Posterior Consistency)')
+plt.tight_layout()
+plt.show()
+```
+
 

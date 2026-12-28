@@ -1,0 +1,13 @@
+---
+title: "Tutorial 8: Generalized Linear Models & Overdispersion (Solutions)"
+format:
+  live-html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    self-contained: true
+engine: knitr
+eval: false
+---
+
+{{< include /_content/tutorials/biof2014/t8-glm.qmd >}}

@@ -11,7 +11,7 @@ format:
 
 ## Intended learning outcomes {.c}
 
-- Apply definitions and theorems regarding joint, conditional, and marginal distributions.
-- Recognize and explain Simpson's paradox.
+- Apply definitions and theorems regarding joint, conditional, and marginal distributions (including the Law of Total Expectation/Variance).
+- Formulate Bayesian updating via conditional probability and explain Simpson's paradox and confounding.
 
 {{< include /_content/stats/multivariate-stats.qmd >}}

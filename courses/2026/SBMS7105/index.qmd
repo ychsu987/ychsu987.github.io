@@ -1,0 +1,11 @@
+---
+title: "SBMS7105 Effective Science Communication and Data Visualization"
+subtitle: "Course index — workshop and assignment"
+---
+
+Course materials for SBMS7105.
+
+| Topic | Materials |
+|---|---|
+| Workshop: Creating Health Informatics Dashboard | [Handout](workshop.qmd) |
+| Assignment: Exploratory Health Informatics Dashboard | [Instructions](assignment.qmd) |

@@ -12,7 +12,7 @@ format:
 
 ## Intended learning outcomes {.c}
 
-- Recognize and apply Bernoulli and binomial distributions in statistical models
-- Derive the binomial and negative binomial distributions
+- Recognize and apply Bernoulli, binomial, geometric, negative binomial, and hypergeometric distributions in statistical models
+- Derive sums of independent binomials via MGFs and explain Beta-Binomial overdispersion
 
 {{< include /_content/stats/binomial-family.qmd >}}

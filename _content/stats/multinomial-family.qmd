@@ -526,5 +526,134 @@ plt.tight_layout(rect=[0.03, 0, 1, 0.95])
 
 :::
 
+## Overdispersion in Counts: Dirichlet-Multinomial {.smaller}
+
+Just like Binomial underestimates variance when $p$ varies across samples, **Multinomial** underestimates variance in **metagenomics / microbiome** relative abundance data!
+
+:::{.columns}
+
+:::{.column}
+**Generative Model**
+
+1. Sample-specific composition vector:
+   $$\mathbf{p}_i \sim \text{Dirichlet}(\boldsymbol{\alpha}), \quad \alpha_0 = \sum_{k=1}^K \alpha_k$$
+2. Sequencing read counts ($N$ total reads):
+   $$\mathbf{X}_i \mid \mathbf{p}_i \sim \text{Multinomial}(N, \mathbf{p}_i)$$
+:::
+
+:::{.column}
+**Marginal Mean & Variance**
+
+Let $\mu_k = \frac{\alpha_k}{\alpha_0}$. Then $\mathbb{E}[X_{ik}] = N\mu_k$, and:
+
+:::{.hide}
+$$
+\text{Var}(X_{ik}) = N\mu_k(1-\mu_k)\left(1 + \frac{N - 1}{\alpha_0 + 1}\right)
+$$
+:::
+
+- Larger $\alpha_0$ (stronger concentration) $\implies$ less biological heterogeneity across samples.
+- As $\alpha_0 \to \infty$, Dirichlet-Multinomial converges back to standard Multinomial!
+:::
+
+:::
+
+## Illustration: Multinomial vs. Dirichlet-Multinomial {.smaller}
+
+```{python}
+import numpy as np
+import matplotlib.pyplot as plt
+
+np.random.seed(42)
+N, n_samples = 100, 1500
+# True mean proportions = [0.2, 0.5, 0.3]
+mult_counts = np.random.multinomial(N, [0.2, 0.5, 0.3], size=n_samples)[:, 0]
+
+# Dirichlet-Multinomial with alpha = [2, 5, 3] (alpha_0 = 10, same mean 0.2 for Cat 1)
+p_samples = np.random.dirichlet([2.0, 5.0, 3.0], size=n_samples)
+dm_counts = np.array([np.random.multinomial(N, p)[0] for p in p_samples])
+
+plt.figure(figsize=(9, 4))
+bins = np.arange(0, 65, 2)
+plt.hist(mult_counts, bins=bins, density=True, alpha=0.6, label=f'Multinomial (SD={mult_counts.std():.2f})')
+plt.hist(dm_counts, bins=bins, density=True, alpha=0.5, label=f'Dirichlet-Multinomial (SD={dm_counts.std():.2f})')
+plt.axvline(20, color='k', ls='--', label='Mean count = 20')
+plt.xlabel('Observed count of Taxon 1 (out of N=100 reads)')
+plt.ylabel('Density')
+plt.title('Compositional Overdispersion in Metagenomics Counts')
+plt.legend()
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+## Bayesian Credible Intervals vs. Confidence Intervals {.smaller}
+
+From Casella & Berger (Ch. 9), how we interpret an interval estimate depends fundamentally on our statistical paradigm:
+
+| Dimension | Frequentist 95% Confidence Interval | Bayesian 95% Credible Interval |
+|---|---|---|
+| Status of $\theta$ | Fixed, unknown constant | Random variable with a posterior distribution |
+| Status of interval $[L, U]$ | Random across repeated experiments | Computed conditionally on the **observed** data $x$ |
+| Interpretation | "95% of intervals constructed this way across repeated samples cover $\theta$." | "Given the observed data and prior, $P(\theta \in [L, U] \mid x) = 0.95$." |
+| Small-sample handling | Relies on asymptotic normality or exact inversion | Exact directly from posterior $p(\theta \mid x)$ |
+
+:::{.hide}
+- **Takeaway:** A Bayesian credible interval directly answers the question most biologists naturally think an interval answers!
+:::
+
+## Example: Credible Interval for Variant Frequency {.smaller}
+
+Suppose targeted sequencing observes $k = 3$ mutant reads out of $n = 10$ reads at a locus, and we place a conjugate $\text{Beta}(1, 1)$ (or symmetric $\text{Dirichlet}(1,1)$) prior on the variant allele frequency $p$.
+
+1. What is the posterior distribution of $p$?
+
+:::{.hide}
+$$
+p \mid k=3 \sim \text{Beta}(1 + 3,\; 1 + 7) = \text{Beta}(4, 8)
+$$
+Posterior mean: $\mathbb{E}[p \mid k] = \frac{4}{4+8} = \frac{1}{3} \approx 0.333$.
+:::
+
+2. How do we compute an **equal-tailed 95% Credible Interval** vs. **HPD (Highest Posterior Density)** interval?
+
+:::{.hide}
+- **Equal-tailed 95% CI:** $[q_{0.025},\; q_{0.975}]$ of $\text{Beta}(4, 8) \approx [0.109,\; 0.610]$.
+- **HPD interval:** Narrowest interval containing 95% posterior mass (useful when the posterior is skewed!).
+:::
+
+## Bayesian Hypothesis Testing: Bayes Factors {.smaller}
+
+Instead of $p$-values against a single null $H_0$, Bayesian testing compares the **marginal likelihood** (evidence) of two competing models $M_1$ and $M_0$:
+
+$$
+\underbrace{\frac{P(M_1 \mid D)}{P(M_0 \mid D)}}_{\text{Posterior Odds}} = \underbrace{\frac{P(D \mid M_1)}{P(D \mid M_0)}}_{\text{Bayes Factor } (BF_{10})} \times \underbrace{\frac{P(M_1)}{P(M_0)}}_{\text{Prior Odds}}
+$$
+
+- Marginal likelihood integrates over all parameter values weighted by the prior:
+  $$P(D \mid M_k) = \int P(D \mid \theta_k, M_k)\,p(\theta_k \mid M_k)\,d\theta_k$$
+
+:::{.hide}
+- **Automatic Occam's Razor:** A more complex model spreads prior mass over a wider parameter space, so it is naturally penalized unless the data strongly justify the extra flexibility.
+- **Jeffreys' Scale:** $BF_{10} > 3$ (moderate evidence), $BF_{10} > 10$ (strong evidence), $BF_{10} > 100$ (decisive evidence).
+:::
+
+## Choosing Priors in Practice {.smaller}
+
+When using $\text{Dirichlet}(\alpha_1, \dots, \alpha_K)$, what does $\alpha_0 = \sum_{k=1}^K \alpha_k$ mean?
+
+- **Uninformative / Flat:** $\alpha = (1, \dots, 1)$ (uniform on the simplex; $K=2 \implies \text{Beta}(1,1)$).
+- **Jeffreys Prior:** $\alpha = (0.5, \dots, 0.5)$ (invariant to reparameterization).
+- **Weakly Informative / Pseudo-counts:** small $\alpha_k > 0$ (e.g., $\alpha_k = 0.5$ or $1$) prevents **zero-probability collapse** for rare taxa or motifs when sample size $N$ is small.
+- **Informative Prior:** derived from historical experiments or reference databases (effective prior sample size = $\alpha_0$).
+
+## Summary: The Conjugate Family Map {.smaller}
+
+| Likelihood (Data Model) | Parameter | Conjugate Prior | Posterior Update | Bioinformatics Example |
+|---|---|---|---|---|
+| Bernoulli / Binomial | $p$ | $\text{Beta}(\alpha, \beta)$ | $\text{Beta}(\alpha + k,\; \beta + n - k)$ | Variant allele frequency (VAF) |
+| Categorical / Multinomial | $\mathbf{p}$ | $\text{Dirichlet}(\boldsymbol{\alpha})$ | $\text{Dirichlet}(\boldsymbol{\alpha} + \mathbf{x})$ | DNA motifs, gut microbiome taxa |
+| Poisson | $\lambda$ | $\text{Gamma}(\alpha, \beta)$ | $\text{Gamma}(\alpha + \sum x_i,\; \beta + n)$ | Somatic mutation rate |
+| Normal (known $\sigma^2$) | $\mu$ | $\text{Normal}(\mu_0, \sigma_0^2)$ | Precision-weighted Normal | Gene expression level |
 
 ## Bibliography

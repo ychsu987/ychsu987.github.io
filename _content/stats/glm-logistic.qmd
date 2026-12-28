@@ -325,4 +325,225 @@ plt.show()
 1. Finding cut-offs for different ordinal outcomes
 2. If we extend to really continuous case, then we do not need that cut-offs to specific class
 
+# Fitting GLMs & Count Regression
+
+## Fitting GLMs: IRLS & Deviance {.smaller}
+
+Unlike ordinary linear regression, GLMs (Logistic, Poisson, Negative Binomial) generally have **no closed-form MLE** $\hat{\beta} = (X^T X)^{-1} X^T y$.
+
+:::{.columns}
+
+:::{.column}
+**Iteratively Reweighted Least Squares (IRLS)**
+
+- Solves $\nabla \ell(\beta) = 0$ via **Newton–Raphson** (using Fisher Information from Lecture 7).
+- Updates $\beta^{(t+1)}$ by solving a sequence of **weighted linear regressions** until convergence.
+:::
+
+:::{.column}
+**Deviance (Goodness-of-Fit)**
+
+$$
+D = 2\big[\ell(\text{saturated model}) - \ell(\hat{\beta})\big]
+$$
+
+- Generalizes Residual Sum of Squares (RSS) to GLMs.
+- Comparing two nested GLMs via $\Delta D = D_{\text{reduced}} - D_{\text{full}} \sim \chi^2_{\Delta df}$ is **literally the Likelihood Ratio Test (LRT)** from Lecture 7!
+:::
+
+:::
+
+## Count Data in Bioinformatics: Poisson Regression {.smaller}
+
+Suppose $Y_i \in \{0, 1, 2, \dots\}$ is a **count** (e.g., somatic mutations per Mb, sequencing read counts, hospital visits). Linear regression can predict negative counts and assumes constant variance.
+
+:::{.columns}
+
+:::{.column}
+**Poisson GLM Formulation**
+
+1. **Random component:** $Y_i \sim \text{Poisson}(\mu_i)$
+2. **Systematic component:** $\eta_i = \beta_0 + \beta_1 x_i$
+3. **Log link:** $\log(\mu_i) = \eta_i \implies \mu_i = e^{\beta_0 + \beta_1 x_i}$
+:::
+
+:::{.column}
+**Interpreting $\beta_1$**
+
+For a 1-unit increase in $x_i$:
+
+:::{.hide}
+$$
+\frac{\mathbb{E}[Y \mid x+1]}{\mathbb{E}[Y \mid x]} = \frac{e^{\beta_0 + \beta_1(x+1)}}{e^{\beta_0 + \beta_1 x}} = e^{\beta_1}
+$$
+:::
+
+- $e^{\beta_1}$ is the **Incidence Rate Ratio (IRR)** or **Fold Change**!
+- E.g., $\beta_1 = 0.693 \implies e^{\beta_1} = 2.0$ (**2-fold expression increase**).
+:::
+
+:::
+
+## Sequencing Depth Normalization via Offset {.smaller}
+
+In RNA-seq, sample A might be sequenced to $40\text{M}$ total reads while sample B only gets $20\text{M}$ reads. How do we compare gene counts fairly without dividing away integer count properties?
+
+**Include $\log(\text{library size } s_i)$ as an Offset!**
+
+$$
+\log(\mu_i) = \log(s_i) + \beta_0 + \beta_1 x_i \iff \log\!\left(\frac{\mu_i}{s_i}\right) = \beta_0 + \beta_1 x_i
+$$
+
+:::{.hide}
+- An **offset** is a covariate whose regression coefficient is **fixed to 1** (not estimated from data).
+- It models the **rate** (counts per million reads, or mutations per megabase) while keeping raw integer counts $Y_i$ as the likelihood response!
+:::
+
+## Overdispersion in Biological Count Data {.smaller}
+
+Poisson regression assumes **equidispersion**: $\text{Var}(Y_i) = \mathbb{E}[Y_i] = \mu_i$.
+
+In real biological replicates (mice, patients, single cells), we almost always observe **Overdispersion**:
+
+$$
+\text{Var}(Y_i) \gg \mathbb{E}[Y_i]
+$$
+
+**Why does this happen?**
+
+- Technical sequencing noise alone is roughly Poisson.
+- **Biological variability** across subjects (genetics, microenvironment, cell state) adds extra variance on top of technical noise.
+- **Danger:** Fitting a Poisson GLM to overdispersed data **underestimates standard errors**, producing massively inflated false positives!
+
+## Negative Binomial Regression (Gamma-Poisson Mixture) {.smaller}
+
+How do we build biological variability directly into the count model? Combine **Lecture 3 (Law of Total Variance)** and **Lecture 5 (Poisson + Gamma)**!
+
+:::{.columns}
+
+:::{.column}
+**Hierarchical Generative Model**
+
+1. Sample-specific true rate varies across replicates:
+   $$\lambda_i \sim \text{Gamma}\!\left(\text{shape}=\frac{1}{\alpha},\; \text{rate}=\frac{1}{\alpha\mu_i}\right)$$
+   so $\mathbb{E}[\lambda_i] = \mu_i$ and $\text{Var}(\lambda_i) = \alpha\mu_i^2$.
+2. Sequencing count given $\lambda_i$:
+   $$Y_i \mid \lambda_i \sim \text{Poisson}(\lambda_i)$$
+:::
+
+:::{.column}
+**Marginal Mean & Variance**
+
+Integrating out $\lambda_i$ yields $Y_i \sim \text{Negative Binomial}(\mu_i, \alpha)$:
+
+:::{.hide}
+$$
+\mathbb{E}[Y_i] = \mu_i
+$$
+$$
+\begin{aligned}
+\text{Var}(Y_i) &= \mathbb{E}[\text{Var}(Y_i \mid \lambda_i)] + \text{Var}(\mathbb{E}[Y_i \mid \lambda_i]) \\
+&= \mathbb{E}[\lambda_i] + \text{Var}(\lambda_i) \\
+&= \mu_i + \alpha\mu_i^2
+\end{aligned}
+$$
+:::
+- $\alpha \ge 0$ is the **dispersion parameter** ($\alpha \to 0$ recovers Poisson!).
+:::
+
+:::
+
+## Illustration: Poisson vs. Negative Binomial Variance {.smaller}
+
+```{python}
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import nbinom, poisson
+
+mu = 50
+k = np.arange(0, 140)
+p_pois = poisson.pmf(k, mu)
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
+
+# Left: PMF comparison
+for alpha, col, lbl in [(0.05, '#ff7f0e', 'NB ($\\alpha=0.05$, SD=13.2)'),
+                        (0.25, '#d62728', 'NB ($\\alpha=0.25$, SD=26.0)')]:
+    r = 1.0 / alpha
+    p = r / (r + mu)
+    axes[0].plot(k, nbinom.pmf(k, r, p), lw=2, color=col, label=lbl)
+axes[0].plot(k, p_pois, 'k--', lw=2, label='Poisson ($\\alpha=0$, SD=7.07)')
+axes[0].set_title('Count Distributions at Mean $\\mu = 50$')
+axes[0].set_xlabel('Read Count (k)')
+axes[0].set_ylabel('Probability')
+axes[0].legend(fontsize=8)
+axes[0].grid(alpha=0.3)
+
+# Right: Mean-Variance relationship
+means = np.linspace(1, 500, 200)
+axes[1].plot(means, means, 'k--', lw=2, label='Poisson: $\\mathrm{Var} = \\mu$')
+axes[1].plot(means, means + 0.05 * means**2, '#ff7f0e', lw=2, label='NB ($\\alpha=0.05$): $\\mu + 0.05\\mu^2$')
+axes[1].plot(means, means + 0.25 * means**2, '#d62728', lw=2, label='NB ($\\alpha=0.25$): $\\mu + 0.25\\mu^2$')
+axes[1].set_title('Mean-Variance Scaling')
+axes[1].set_xlabel('Mean Expression ($\\mu$)')
+axes[1].set_ylabel('Variance')
+axes[1].set_yscale('log')
+axes[1].set_xscale('log')
+axes[1].legend(fontsize=8)
+axes[1].grid(alpha=0.3)
+
+plt.tight_layout()
+plt.show()
+```
+
+## Case Study: RNA-seq Differential Expression (`DESeq2` / `edgeR`) {.smaller}
+
+Now you can read the entire statistical engine behind `DESeq2` (@love2014moderated) without treating it as a black box:
+
+1. **Count Model:** Gene $g$ in sample $i$ follows $K_{gi} \sim \text{NB}(\mu_{gi} = s_i q_{gi},\; \alpha_g)$ with normalization factor (offset) $s_i$.
+2. **GLM Design:** $\log(q_{gi}) = \beta_{g0} + \beta_{g1} x_i$ (where $\beta_{g1}$ is $\log_2$ fold-change, up to $\ln 2$).
+3. **Bayesian / Empirical Bayes Shrinkage:** With only $n=3$ replicates per group, $\hat{\alpha}_g$ is noisy $\implies$ shrink $\hat{\alpha}_g$ toward a gene-wide prior trend (preview of **Lecture 9**!).
+4. **Inference & Correction:** Test $H_0: \beta_{g1} = 0$ via **Wald test** or **LRT** (Lecture 7), then apply **Benjamini–Hochberg FDR** across 20,000 genes.
+
+## Logistic Regression Pitfall: Complete Separation {.smaller}
+
+Suppose a rare somatic mutation $x \in \{0, 1\}$ occurs in **10/10 cancer patients** and **0/10 healthy controls**:
+
+| | Cancer ($Y=1$) | Healthy ($Y=0$) |
+|---|---|---|
+| Mutation ($x=1$) | 10 | 0 |
+| Wild-type ($x=0$) | 0 | 10 |
+
+- What happens to the MLE of $\beta_1$ in $\log\frac{p(x)}{1-p(x)} = \beta_0 + \beta_1 x$?
+
+:::{.hide}
+- To push $p(1) \to 1$ and $p(0) \to 0$, the log-likelihood increases monotonically as $\beta_1 \to +\infty$!
+- **No finite MLE exists** (**complete separation**), and $\text{SE}(\hat{\beta}_1)$ explodes.
+:::
+
+## Bayesian GLM: Solving Separation with Priors {.smaller}
+
+How does a **Bayesian** fix complete separation (and small-sample instability) in GLMs?
+
+Place a **weakly informative prior** on the regression coefficients (e.g., $\beta_j \sim N(0, \tau^2)$ or Gelman's $\text{Cauchy}(0, 2.5)$):
+
+$$
+\ell_{\text{MAP}}(\beta) = \ell(\beta) - \frac{1}{2\tau^2} \sum_{j=1}^p \beta_j^2
+$$
+
+:::{.hide}
+- The prior adds a quadratic penalty that pulls $\hat{\beta}_{\text{MAP}}$ away from $\pm\infty$, guaranteeing a **unique finite estimate** and realistic uncertainty intervals!
+- Wait a second... subtracting $\lambda \sum \beta_j^2$ from the log-likelihood — **isn't that Ridge Regularization?!** (See **Lecture 9**!)
+:::
+
+## Summary: Choosing the Right GLM {.smaller}
+
+| Response Data Type | Random Component | Canonical / Standard Link | Coefficient Interpretation | Bioinformatics Example |
+|---|---|---|---|---|
+| Continuous (symmetric) | Normal | Identity: $\mu = \eta$ | Additive mean change $\beta$ | Microarray / log-TPM expression |
+| Binary ($0/1$) | Bernoulli / Binomial | Logit: $\log\frac{p}{1-p} = \eta$ | Odds ratio $e^\beta$ | Disease vs. control GWAS / variant effect |
+| Unordered categories | Multinomial | Softmax / Baseline logit | Relative risk ratio $e^{\beta_k}$ | Cell-type classification |
+| Count (equidispersed) | Poisson | Log: $\log\mu = \log s + \eta$ | Rate ratio / Fold change $e^\beta$ | Rare mutation rates (with offset) |
+| Count (overdispersed) | Negative Binomial | Log: $\log\mu = \log s + \eta$ | Fold change $e^\beta$ | Bulk & single-cell RNA-seq (`DESeq2`) |
+
 ## Bibliography

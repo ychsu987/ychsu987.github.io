@@ -1,0 +1,418 @@
+# High-Dimensional Bioinformatics & Regularization
+
+## The $p \gg n$ Problem in Bioinformatics {.smaller}
+
+In classical statistics, we have many samples and few predictors ($n \gg p$). In genomics, the opposite is true: **$p \gg n$** (e.g., $p = 20{,}000$ genes measured in $n = 50$ patients).
+
+:::{.columns}
+
+:::{.column}
+**What breaks in standard MLE / OLS?**
+
+- Ordinary least squares requires $(X^T X)^{-1}$, which **does not exist** when $p > n$ ($\text{rank}(X) \le n < p$).
+- Infinitely many $\hat{\beta}$ fit the training data with **zero error** (severe **overfitting**).
+- Highly correlated co-expressed genes cause **collinearity**, making $\text{Var}(\hat{\beta}_j)$ explode.
+:::
+
+:::{.column}
+**Why do we need Regularization?**
+
+- Restrict or "shrink" parameter magnitudes $\beta_j$ so the model cannot chase random noise.
+- Perform automatic **feature selection** (finding the handful of true driver genes / SNPs out of $20{,}000$).
+:::
+
+:::
+
+## Bias–Variance Trade-off {.smaller}
+
+For any estimator $\hat{f}(x)$ of true signal $f(x)$ with irreducible noise $\sigma^2$, expected prediction error decomposes as:
+
+$$
+\text{MSE}(x) = \mathbb{E}\big[(Y - \hat{f}(x))^2\big] = \underbrace{\big(\text{Bias}[\hat{f}(x)]\big)^2}_{\text{Underfitting error}} + \underbrace{\text{Var}\big(\hat{f}(x)\big)}_{\text{Instability across samples}} + \sigma^2
+$$
+
+:::{.hide}
+- Unregularized MLE is **unbiased** (for $n > p$), yet its **variance** explodes when $p$ is large or predictors are correlated.
+- **Regularization** intentionally introduces a **small bias** (pulling $\hat{\beta}$ toward 0) in exchange for a **massive drop in variance**, reducing total MSE!
+:::
+
+## Illustration: Bias–Variance Trade-off {.smaller}
+
+```{python}
+import numpy as np
+import matplotlib.pyplot as plt
+
+lam = np.linspace(0.01, 5, 300)
+# Stylised decomposition as shrinkage increases (left = complex/overfit, right = heavily shrunk/underfit)
+complexity = 1 / lam
+bias2 = 0.04 * lam**2
+variance = 1.2 / (lam + 0.35)**1.5
+total_mse = bias2 + variance + 0.15
+
+opt_idx = np.argmin(total_mse)
+
+plt.figure(figsize=(8.5, 3.8))
+plt.plot(lam, bias2, lw=2, label='Squared Bias')
+plt.plot(lam, variance, lw=2, label='Variance')
+plt.plot(lam, total_mse, 'k-', lw=2.5, label='Total Test MSE')
+plt.axvline(lam[opt_idx], color='crimson', ls='--', label=f'Optimal Penalty $\\lambda^*$')
+plt.xlabel('Regularization Strength $\\lambda$ (More Shrinkage $\\rightarrow$)')
+plt.ylabel('Error')
+plt.title('Regularization Controls the Bias–Variance Trade-off')
+plt.legend()
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+## Ridge Regression ($L_2$ Regularization) {.smaller}
+
+**Ridge** adds a penalty proportional to the sum of **squared** coefficients ($\|\beta\|_2^2 = \sum_{j=1}^p \beta_j^2$):
+
+$$
+\hat{\beta}_{\text{Ridge}} = \arg\min_{\beta} \left\{ -\ell(\beta) + \frac{\lambda}{2} \sum_{j=1}^p \beta_j^2 \right\}
+$$
+
+:::{.columns}
+
+:::{.column}
+**Linear Regression Closed-Form Solution**
+
+:::{.hide}
+$$
+\hat{\beta}_{\text{Ridge}} = (X^T X + \lambda I)^{-1} X^T y
+$$
+:::
+
+- Adding $\lambda I$ to the diagonal makes $(X^T X + \lambda I)$ **always invertible**, even when $p \gg n$!
+:::
+
+:::{.column}
+**Behavior**
+
+- Shrinks all coefficients smoothly toward $0$, with stronger shrinkage on noisy/correlated directions.
+- **Does NOT set coefficients to exact zero** (keeps all $p$ genes in the model).
+:::
+
+:::
+
+## Lasso Regression ($L_1$ Regularization) {.smaller}
+
+**Lasso** (*Least Absolute Shrinkage and Selection Operator*) replaces the squared penalty with the **$L_1$ norm** ($\|\beta\|_1 = \sum_{j=1}^p |\beta_j|$):
+
+$$
+\hat{\beta}_{\text{Lasso}} = \arg\min_{\beta} \left\{ -\ell(\beta) + \lambda \sum_{j=1}^p |\beta_j| \right\}
+$$
+
+:::{.columns}
+
+:::{.column}
+**Why is Lasso huge in genomics?**
+
+- Automatically forces many small coefficients to **exact zero** ($\hat{\beta}_j = 0$).
+- Produces a **sparse model**: e.g., selecting 15 candidate biomarkers out of 20,000 genes.
+:::
+
+:::{.column}
+**Trade-off**
+
+- No closed-form solution (solved via coordinate descent).
+- If two genes in the same pathway are highly correlated, Lasso tends to pick one arbitrarily and drop the other.
+:::
+
+:::
+
+## Geometric Intuition: Why $L_1$ Produces Zeros {.smaller}
+
+Penalized optimization is equivalent to minimizing $-\ell(\beta)$ subject to a **budget constraint** ($\sum \beta_j^2 \le t$ for Ridge, $\sum |\beta_j| \le t$ for Lasso):
+
+```{python}
+import numpy as np
+import matplotlib.pyplot as plt
+
+fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.8))
+theta = np.linspace(0, 2*np.pi, 300)
+
+# Contours centered at OLS (beta1=1.4, beta2=0.35)
+b1 = np.linspace(-1.5, 2.2, 200)
+b2 = np.linspace(-1.5, 2.2, 200)
+B1, B2 = np.meshgrid(b1, b2)
+Z = 0.6 * (B1 - 1.4)**2 + 1.8 * (B2 - 0.35)**2 + 0.5 * (B1 - 1.4) * (B2 - 0.35)
+
+for ax, title, kind in [(axes[0], 'Ridge ($L_2$ Disk): Non-zero $\\hat{\\beta}_2$', 'l2'),
+                        (axes[1], 'Lasso ($L_1$ Diamond): Hits Corner ($\\hat{\\beta}_2 = 0$)', 'l1')]:
+    ax.contour(B1, B2, Z, levels=[0.15, 0.45, 0.9, 1.45], colors='steelblue', linewidths=1.5)
+    ax.plot(1.4, 0.35, 'ko', label='Unpenalized MLE')
+    if kind == 'l2':
+        ax.fill(0.95 * np.cos(theta), 0.95 * np.sin(theta), color='orange', alpha=0.3, edgecolor='darkorange', lw=2)
+        ax.plot(0.92, 0.23, 'ro', ms=7, label='Ridge Solution')
+    else:
+        diamond_x = [1.0, 0, -1.0, 0, 1.0]
+        diamond_y = [0, 1.0, 0, -1.0, 0]
+        ax.fill(diamond_x, diamond_y, color='orange', alpha=0.3, edgecolor='darkorange', lw=2)
+        ax.plot(1.0, 0.0, 'ro', ms=7, label='Lasso Solution ($\\hat{\\beta}_2=0$)')
+    ax.axhline(0, color='gray', lw=0.8); ax.axvline(0, color='gray', lw=0.8)
+    ax.set_xlim(-1.3, 1.9); ax.set_ylim(-1.3, 1.5)
+    ax.set_aspect('equal')
+    ax.set_xlabel('$\\beta_1$'); ax.set_ylabel('$\\beta_2$')
+    ax.set_title(title, fontsize=10)
+    ax.legend(loc='upper left', fontsize=8)
+
+plt.tight_layout()
+plt.show()
+```
+
+## Elastic Net: Correlated Genes in Pathways {.smaller}
+
+Biological pathways contain **groups of co-expressed, highly correlated genes**. Elastic Net combines $L_1$ and $L_2$ penalties:
+
+$$
+\hat{\beta}_{\text{EN}} = \arg\min_{\beta} \left\{ -\ell(\beta) + \lambda \left[ (1 - \alpha)\frac{1}{2}\sum_{j=1}^p \beta_j^2 + \alpha \sum_{j=1}^p |\beta_j| \right] \right\}
+$$
+
+- $\alpha = 0 \implies$ pure **Ridge**; $\alpha = 1 \implies$ pure **Lasso**.
+- **Grouping effect:** $L_2$ encourages correlated genes to share weights, while $L_1$ still drops irrelevant pathways to zero (widely used in **Polygenic Risk Scores** and **epigenetic clocks**).
+
+## Illustration: Regularization Paths (Ridge vs. Lasso) {.smaller}
+
+```{python}
+import numpy as np
+import matplotlib.pyplot as plt
+
+np.random.seed(7)
+n, p = 60, 12
+X = np.random.randn(n, p)
+X = (X - X.mean(axis=0)) / X.std(axis=0)
+true_beta = np.array([2.5, -1.8, 1.2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+y = X @ true_beta + np.random.randn(n) * 1.2
+y = y - y.mean()
+
+def solve_ridge(X, y, lam):
+    return np.linalg.solve(X.T @ X + lam * np.eye(X.shape[1]), X.T @ y)
+
+def solve_lasso(X, y, lam, n_iter=200):
+    beta = np.zeros(X.shape[1])
+    norms = np.sum(X**2, axis=0)
+    for _ in range(n_iter):
+        for j in range(X.shape[1]):
+            r_j = y - X @ beta + X[:, j] * beta[j]
+            rho = X[:, j] @ r_j
+            beta[j] = np.sign(rho) * max(abs(rho) - lam, 0.0) / norms[j]
+    return beta
+
+alphas = np.logspace(-1, 2.5, 60)
+ridge_coefs = np.array([solve_ridge(X, y, a) for a in alphas])
+lasso_coefs = np.array([solve_lasso(X, y, a) for a in alphas])
+
+fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.6))
+axes[0].plot(np.log10(alphas), ridge_coefs, lw=1.8)
+axes[0].set_title('Ridge Path: Smooth Shrinkage (No Exact Zeros)')
+axes[0].set_xlabel('$\\log_{10}(\\lambda)$'); axes[0].set_ylabel('Coefficient $\\hat{\\beta}_j$')
+axes[0].grid(alpha=0.3)
+
+axes[1].plot(np.log10(alphas), lasso_coefs, lw=1.8)
+axes[1].set_title('Lasso Path: Sparse Feature Selection')
+axes[1].set_xlabel('$\\log_{10}(\\lambda)$'); axes[1].set_ylabel('Coefficient $\\hat{\\beta}_j$')
+axes[1].grid(alpha=0.3)
+
+plt.tight_layout()
+plt.show()
+```
+
+# The Bayesian Connection
+
+## Regularization IS Bayesian MAP Estimation! {.smaller}
+
+Recall from **Lecture 7** that **Maximum A Posteriori (MAP)** estimation maximizes the log-posterior:
+
+$$
+\hat{\beta}_{\text{MAP}} = \arg\max_{\beta} \Big\{ \log p(y \mid X, \beta) + \log p(\beta) \Big\} = \arg\min_{\beta} \Big\{ -\ell(\beta) - \log p(\beta) \Big\}
+$$
+
+- Compare this with penalized likelihood: $\arg\min_\beta \{ -\ell(\beta) + \text{Penalty}(\beta) \}$!
+- **Every regularization penalty corresponds to a Bayesian prior $p(\beta)$** via $\text{Penalty}(\beta) = -\log p(\beta) + \text{const}$!
+
+## Ridge Regression = Gaussian Prior MAP {.smaller}
+
+Suppose $y_i \mid X_i, \beta \sim N(X_i\beta, \sigma^2)$ and we place independent **Gaussian priors** on the coefficients: $\beta_j \stackrel{\text{iid}}{\sim} N(0, \tau^2)$.
+
+Show that $\hat{\beta}_{\text{MAP}}$ is identical to **Ridge Regression**:
+
+:::{.hide}
+$$
+\begin{aligned}
+-\ell(\beta) - \log p(\beta) &= \frac{1}{2\sigma^2}\sum_{i=1}^n (y_i - X_i\beta)^2 + \sum_{j=1}^p \frac{\beta_j^2}{2\tau^2} + \text{const} \\
+&\propto \frac{1}{2}\sum_{i=1}^n (y_i - X_i\beta)^2 + \underbrace{\frac{\sigma^2}{2\tau^2}}_{\lambda / 2} \sum_{j=1}^p \beta_j^2
+\end{aligned}
+$$
+- **Bayesian Meaning:** Strong regularization (large $\lambda$) $\iff$ tight prior variance $\tau^2$ centered at $0$!
+:::
+
+## Lasso Regression = Laplace Prior MAP {.smaller}
+
+Now suppose instead we place independent **Laplace (Double Exponential) priors** on the coefficients:
+
+$$
+p(\beta_j) = \frac{1}{2b} \exp\!\left(-\frac{|\beta_j|}{b}\right)
+$$
+
+Show that $\hat{\beta}_{\text{MAP}}$ is identical to **Lasso Regression**:
+
+:::{.hide}
+$$
+\begin{aligned}
+-\ell(\beta) - \log p(\beta) &= \frac{1}{2\sigma^2}\sum_{i=1}^n (y_i - X_i\beta)^2 + \sum_{j=1}^p \frac{|\beta_j|}{b} + \text{const} \\
+&\propto \frac{1}{2}\sum_{i=1}^n (y_i - X_i\beta)^2 + \underbrace{\frac{\sigma^2}{b}}_{\lambda} \sum_{j=1}^p |\beta_j|
+\end{aligned}
+$$
+- The sharp cusp of the Laplace prior at $\beta_j = 0$ pulls small coefficients all the way to **exact zero**!
+:::
+
+## Visual Comparison: Gaussian vs. Laplace Prior {.smaller}
+
+```{python}
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import norm, laplace
+
+b = np.linspace(-4, 4, 500)
+# Match variance = 2 for both: Gaussian sd = sqrt(2), Laplace scale = 1
+plt.figure(figsize=(8.5, 3.8))
+plt.plot(b, norm.pdf(b, 0, np.sqrt(2)), lw=2.5, label='Gaussian Prior (Ridge $L_2$): Smooth Peak')
+plt.plot(b, laplace.pdf(b, 0, 1), lw=2.5, label='Laplace Prior (Lasso $L_1$): Sharp Spike at 0 & Heavy Tails')
+plt.xlabel('Coefficient Value $\\beta_j$')
+plt.ylabel('Prior Density $p(\\beta_j)$')
+plt.title('Same Prior Variance (= 2), Different Sparsity Geometry')
+plt.legend()
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+## Full Bayesian vs. MAP: Uncertainty Quantification {.smaller}
+
+MAP gives us a bridge from Frequentist penalties to Bayesian priors, **but MAP is still just a point estimate**.
+
+:::{.columns}
+
+:::{.column}
+**Limitation of Standard Lasso / Ridge**
+
+- Standard Lasso does **not** directly output valid $p$-values or confidence intervals for selected genes.
+- Post-selection inference is tricky once the data picked the non-zero features!
+:::
+
+:::{.column}
+**Full Bayesian Regularization**
+
+- Instead of maximizing $p(\beta \mid y)$, sample the entire posterior $p(\beta \mid y)$ (e.g., via MCMC):
+  - **Bayesian Lasso / Horseshoe Prior**
+  - **Spike-and-Slab Prior:** $\beta_j \sim (1-\pi)\delta_0 + \pi N(0, \tau^2)$
+- Yields **Credible Intervals** and **Posterior Inclusion Probabilities (PIP)** — widely used in GWAS fine-mapping (`SuSiE`)!
+:::
+
+:::
+
+## Worked Example: Posterior Shrinkage of One Coefficient {.smaller}
+
+Suppose a single standardized gene has MLE $\hat{\beta}_{\text{MLE}} = 1.2$ with sampling variance $\sigma^2 / n = 0.25$ ($\text{SE} = 0.5$). We place a Ridge/Gaussian prior $\beta \sim N(0, \tau^2 = 0.25)$.
+
+1. Compute the **MAP / Posterior Mean** estimate $\hat{\beta}_{\text{Ridge}}$.
+
+:::{.hide}
+Using the Normal-Normal conjugate formula from Lecture 6 ($\mu_0 = 0$):
+$$
+\hat{\beta}_{\text{Ridge}} = \frac{\frac{\hat{\beta}_{\text{MLE}}}{0.25} + \frac{0}{0.25}}{\frac{1}{0.25} + \frac{1}{0.25}} = \frac{1.2}{2} = \mathbf{0.6}
+$$
+The coefficient is shrunk halfway toward zero!
+:::
+
+2. What if a second gene was measured with much lower precision ($\text{SE} = 1.5$, variance $= 2.25$) and had $\hat{\beta}_{\text{MLE}} = 1.2$?
+
+:::{.hide}
+$$
+\hat{\beta}_{\text{Ridge}} = \frac{\frac{1.2}{2.25}}{\frac{1}{2.25} + \frac{1}{0.25}} = \frac{0.533}{4.444} = \mathbf{0.12}
+$$
+**Noisy estimates are shrunk far more aggressively** than precise estimates!
+:::
+
+# Empirical Bayes & Choosing $\lambda$
+
+## Empirical Bayes Shrinkage in Bioinformatics {.smaller}
+
+Wait: in the example above, how do we choose the prior variance $\tau^2$ without guessing?
+
+- In **Pure Bayes**, you specify $p(\theta)$ *before* seeing data.
+- In **Empirical Bayes**, when you measure **20,000 genes simultaneously**, the distribution across all 20,000 genes tells you what a "typical" effect size or variance looks like!
+
+**Two Classic Bioinformatics Engines**
+
+1. **`limma` (Moderated $t$-test):** Shrinks each gene's noisy sample variance $s_g^2$ toward a pooled empirical prior $s_0^2$, borrowing strength across all genes to boost power at $n=3$.
+2. **`DESeq2` (`apeglm` / `ashr`):** Fits a zero-centered empirical prior to all genes' $\log_2$ fold changes, shrinking noisy low-count genes toward 0 while leaving strong, high-count signals untouched (@love2014moderated).
+
+## Illustration: Shrinkage of Noisy Fold Changes {.smaller}
+
+```{python}
+import numpy as np
+import matplotlib.pyplot as plt
+
+np.random.seed(123)
+n_genes = 400
+mean_counts = 10**np.random.uniform(0.5, 4.0, n_genes)
+# Sampling SE shrinks as counts increase
+se = 1.8 / np.sqrt(mean_counts)
+true_lfc = np.where(np.random.rand(n_genes) < 0.15, np.random.normal(0, 1.5, n_genes), 0.0)
+mle_lfc = true_lfc + np.random.normal(0, se)
+
+# Empirical Bayes Normal shrinkage with prior variance tau^2 = 0.25
+tau2 = 0.25
+shrunk_lfc = mle_lfc * (tau2 / (tau2 + se**2))
+
+fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.6), sharey=True)
+axes[0].scatter(np.log10(mean_counts), mle_lfc, s=12, alpha=0.6, color='gray')
+axes[0].axhline(0, color='crimson', ls='--')
+axes[0].set_title('Unshrunk MLE Fold Changes (Noisy at Low Counts)')
+axes[0].set_xlabel('$\\log_{10}$(Mean Count)'); axes[0].set_ylabel('$\\log_2$ Fold Change')
+axes[0].grid(alpha=0.3)
+
+axes[1].scatter(np.log10(mean_counts), shrunk_lfc, s=12, alpha=0.6, color='steelblue')
+axes[1].axhline(0, color='crimson', ls='--')
+axes[1].set_title('Empirical Bayes Shrunk LFC (Prior $\\tau^2=0.25$)')
+axes[1].set_xlabel('$\\log_{10}$(Mean Count)')
+axes[1].grid(alpha=0.3)
+
+plt.tight_layout()
+plt.show()
+```
+
+## Tuning $\lambda$: Cross-Validation vs. AIC/BIC {.smaller}
+
+How do we select $\lambda$ (or prior width $\tau^2$) in predictive modeling?
+
+:::{.columns}
+
+:::{.column}
+**$K$-Fold Cross-Validation (CV)**
+
+1. Split samples into $K$ folds (e.g., $K = 5$ or $10$).
+2. For each candidate $\lambda$, train on $K-1$ folds and record prediction error on the held-out fold.
+3. Average error across all $K$ folds; pick $\lambda_{\min}$ (lowest CV error) or **$\lambda_{1\text{SE}}$** (most parsimonious model within 1 SE of the minimum).
+:::
+
+:::{.column}
+**Comparison with Lecture 7**
+
+- **AIC / BIC** evaluate in-sample fit minus a parameter-count penalty ($k$); hard to define "effective $k$" when $p \gg n$.
+- **Cross-Validation** directly estimates out-of-sample generalization error and works seamlessly for Ridge, Lasso, and Elastic Net.
+:::
+
+:::
+
+## Summary: From Frequentist Penalty to Bayesian Prior {.smaller}
+
+| Method | Optimization Penalty | Equivalent Bayesian Prior | Feature Selection? | Typical Bioinformatics Application |
+|---|---|---|---|---|
+| **Ridge ($L_2$)** | $\lambda \sum \beta_j^2$ | Gaussian $N(0, \tau^2)$ | No (shrinks smoothly) | Polygenic risk scores, correlated pathways |
+| **Lasso ($L_1$)** | $\lambda \sum |\beta_j|$ | Laplace $\text{Laplace}(0, b)$ | Yes (exact zeros) | Biomarker discovery, sparse gene signatures |
+| **Elastic Net** | $(1-\alpha)L_2 + \alpha L_1$ | Gaussian + Laplace mixture | Yes (grouped) | Epigenetic clocks, co-expressed gene sets |
+| **Empirical Bayes** | Data-driven shrinkage | Estimated from all genes | Soft shrinkage | `limma` / `DESeq2` differential expression |

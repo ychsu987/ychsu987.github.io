@@ -68,29 +68,53 @@ I like mathematical and statistical models and their applications. (I enjoy game
  - Exam questions are simple modifications of tutorial questions.
 
 
-## In-class Quiz {.smaller}
+## Weekly Tutorial Activity & Rotation {.smaller}
+
+To ensure everyone practices explaining math in layman's terms (and avoid mid-week Tue $\to$ Thu deadline crunch), Tue + Thu tutorials are combined into **one weekly cycle**:
 
 :::{.columns}
-:::{.column}
-- You need to **record a video** 
-  - Content: how do you solve **a** tutorial question 
-  - **Deadline**: Monday or Thursday noon 
-  - Submission methods: Class forum
-- Quiz questions
-  - Comments on the forum posts (video) and/or other class exercise wants Ray to eaplain again **at the begining of next class**
+:::{.column width=55%}
+**1. Presenter — Video Walkthrough (50%)**
+
+- Assigned by a **rotation schedule** (each student presents **2–3 times** over the semester).
+- Record a short walkthrough solving **1 assigned tutorial question** and post to the class forum.
+- **Deadline:** **Saturday noon**
+- *Correctness is not an evaluation criterion — focus on clear reasoning.*
 :::
 
+:::{.column width=45%}
+**2. Reviewer — Structured Peer Review (50%)**
 
-:::{.column}
-
-- Complete either submissions (i.e. video or quiz) to get full marks  
-- You will **only** see answers for tutorial questions **with video submission**.
-  
-> **Correctness of the video is not an evaluation criterion**
-
+- **Every student** reviews **1 peer's video** each week using the structured card (next slide).
+- **Deadline:** **Monday noon**
+- Generic / canned comments (*"Great explanation!"*) receive **0 credit**.
+- **Tuesday opener:** Ray reviews selected student questions & releases full solutions (`-full`).
 :::
-![Class logistics](/assets/images/biof2014/logistic.png){height=150}
-
 :::
 
+![Class logistics](/assets/images/biof2014/logistic.png){height=130}
 
+## Structured Peer Review & Question Card {.smaller}
+
+Each weekly forum reply must include **both** parts below (~10 minutes):
+
+:::{.columns}
+:::{.column width=45%}
+**Part 1 — Quick Rating (1–5)**
+
+1. **Clarity:** Easy to follow step-by-step?
+2. **Completeness:** Key assumptions & algebra shown?
+3. **Layman's intuition:** Explained *why*, not just formulas?
+
+*(Add 1 sentence of specific feedback.)*
+:::
+
+:::{.column width=55%}
+**Part 2 — Pick 1 Question Card**
+
+- **Card A — Exam Twist** *(Remember: exam questions are modifications of tutorial questions!)*
+  - Change **one condition or parameter** in the problem to create a potential exam variation, and state which step of the solution would change.
+- **Card B — Step-Level "Why"**
+  - Cite a **timestamp** (e.g., `01:30`) in the video and ask why a specific derivation step holds — or what breaks if an assumption (e.g., independence, HWE) is dropped.
+:::
+:::

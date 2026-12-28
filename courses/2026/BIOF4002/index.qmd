@@ -3,9 +3,17 @@ title: "BIOF4002 Informatics Applications in Global Health"
 subtitle: "Course index — slides and annotated notes"
 ---
 
-Lecture materials for BIOF4002. Use **Blank** for student-facing slides and **✍️ Annotated** when an in-class / sketch version is available.
+Lecture materials for BIOF4002 (2026–27 Sem 2). Use **Slides** / **Handout** for student-facing materials and **✍️ Annotated** when an in-class / sketch version is available.
 
-| Topic | Slides | Annotated slides |
+| Topic | Materials | Annotated slides |
 |---|---|---|
-| Global Health Informatics and Visualization | [Blank](../../2025/BIOF4002/Global health informatics.qmd) | — |
-| Health technologies in the global health context | [Blank](../../2025/BIOF4002/mHealth and telemedicine.qmd) | — |
+| Project workshop 1: Accessing global health data sources and data visualization | [Handout](workshop-1.qmd) | — |
+| Methods workshop 1: Interrupted time series | [Slides](its.qmd) | — |
+| Methods workshop 2: Mixed-effect model | [Slides](mixed.qmd) | — |
+| Methods workshop 3: Mediation analysis | [Slides](mediation.qmd) | — |
+
+## Archive (2025–26)
+
+| Topic | Materials |
+|---|---|
+| Health technologies in the global health context | [Slides](../../2025/BIOF4002/mHealth and telemedicine.qmd) |

@@ -568,3 +568,99 @@ $$
 The best estimation of population size the larget integer less than $\frac{mn}{i}$
 
 :::
+
+## Moment Generating Functions (MGF) {.smaller}
+
+From Casella & Berger (Ch. 2.3), the **Moment Generating Function** of $X$ is $M_X(t) = \mathbb{E}[e^{tX}]$ (if finite near $t=0$).
+
+:::{.columns}
+
+:::{.column}
+**Why is MGF useful?**
+
+1. **Generates moments by differentiation:**
+   $$\mathbb{E}[X^k] = M_X^{(k)}(0)$$
+2. **Uniqueness:** If two distributions have the same MGF near 0, they are the **same distribution**.
+3. **Sums of independent RVs:**
+   $$M_{X+Y}(t) = M_X(t)\,M_Y(t)$$
+:::
+
+:::{.column}
+**Example: Sum of Binomials**
+
+For $X \sim \text{Bin}(n, p)$, $M_X(t) = (1 - p + pe^t)^n$. If $X_1 \sim \text{Bin}(n_1, p)$ and $X_2 \sim \text{Bin}(n_2, p)$ are independent:
+
+:::{.hide}
+$$
+\begin{aligned}
+M_{X_1 + X_2}(t) &= (1 - p + pe^t)^{n_1}(1 - p + pe^t)^{n_2} \\
+&= (1 - p + pe^t)^{n_1 + n_2} \\
+\implies X_1 + X_2 &\sim \text{Bin}(n_1 + n_2, p)
+\end{aligned}
+$$
+:::
+:::
+
+:::
+
+## Overdispersion: Beta-Binomial Model {.smaller}
+
+In real sequencing experiments (e.g., **allele-specific expression** or **DNA methylation** across $n$ reads), samples rarely share the exact same probability $p$.
+
+:::{.columns}
+
+:::{.column}
+**Hierarchical Generative Story**
+
+1. Sample-specific probability varies:
+   $$p_i \sim \text{Beta}(\alpha, \beta)$$
+2. Read count given $p_i$:
+   $$X_i \mid p_i \sim \text{Bin}(n, p_i)$$
+
+Marginalizing out $p_i$ gives the **Beta-Binomial** distribution!
+:::
+
+:::{.column}
+**Mean & Overdispersed Variance**
+
+Let $\mu_p = \frac{\alpha}{\alpha+\beta}$. Then $\mathbb{E}[X] = n\mu_p$, while:
+
+:::{.hide}
+$$
+\text{Var}(X) = n\mu_p(1-\mu_p)\underbrace{\left(1 + \frac{n-1}{\alpha + \beta + 1}\right)}_{\text{Overdispersion factor } > 1}
+$$
+:::
+
+- Standard Binomial assumes $\text{Var}(X) = n\mu_p(1-\mu_p)$.
+- Ignoring overdispersion leads to **underestimated SEs** and inflated false positives!
+:::
+
+:::
+
+## Illustration: Binomial vs. Beta-Binomial Overdispersion {.smaller}
+
+```{python}
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import binom, betabinom
+
+n = 20
+k = np.arange(0, n + 1)
+p_binom = binom.pmf(k, n, 0.5)
+p_bb_mild = betabinom.pmf(k, n, 10, 10)   # mean 0.5, moderate overdispersion
+p_bb_high = betabinom.pmf(k, n, 2, 2)     # mean 0.5, strong overdispersion
+
+plt.figure(figsize=(9, 4))
+w = 0.27
+plt.bar(k - w, p_binom, width=w, label='Binomial(20, 0.5) [SD = 2.24]')
+plt.bar(k, p_bb_mild, width=w, label='Beta-Binomial(20, 10, 10) [SD = 3.09]')
+plt.bar(k + w, p_bb_high, width=w, label='Beta-Binomial(20, 2, 2) [SD = 4.69]')
+plt.xlabel('Successes (k)')
+plt.ylabel('Probability')
+plt.title('Same Mean (10), Very Different Variance (Overdispersion)')
+plt.legend()
+plt.grid(axis='y', alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+

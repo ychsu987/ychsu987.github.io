@@ -441,5 +441,65 @@ But in reality the success or not also depends on the size of stone.
 
 - Statistical dependencies are used to *approximate* causal effects by including possibly all confounders.
 
+## Bayesian Updating via Conditional Probability {.smaller}
+
+Notice that **Bayes' Theorem** is just rearranging conditional probability $P(A \mid B) = \frac{P(A, B)}{P(B)}$ into an engine for **learning from data**:
+
+$$
+p(\theta \mid x) = \frac{p(x \mid \theta)\,p(\theta)}{p(x)} = \frac{p(x \mid \theta)\,p(\theta)}{\int p(x \mid \theta')\,p(\theta')\,d\theta'}
+$$
+
+:::{.columns}
+
+:::{.column}
+- **Prior** $p(\theta)$: belief about parameter $\theta$ before seeing data.
+- **Likelihood** $p(x \mid \theta)$: probability of observed data under $\theta$.
+- **Posterior** $p(\theta \mid x)$: updated belief after observing $x$.
+:::
+
+:::{.column}
+**Key Takeaway**
+
+:::{.hide}
+- The denominator $p(x)$ (**marginal likelihood / evidence**) does not depend on $\theta$ — it only ensures $\int p(\theta \mid x)\,d\theta = 1$.
+- Hence we write $p(\theta \mid x) \propto p(x \mid \theta)\,p(\theta)$.
+:::
+:::
+
+:::
+
+## Law of Total Expectation & Variance {.smaller}
+
+From Casella & Berger (Ch. 4.4), conditioning on another random variable $X$ lets us decompose expectations and variance cleanly (essential for **hierarchical & mixture models**):
+
+:::{.columns}
+
+:::{.column}
+**Law of Total Expectation (Adam's Law)**
+
+:::{.hide}
+$$
+\mathbb{E}[Y] = \mathbb{E}\big[\mathbb{E}(Y \mid X)\big]
+$$
+:::
+
+**Bioinformatics Intuition**
+
+- Overall average gene expression = average of subpopulation means weighted by cell-type proportions.
+:::
+
+:::{.column}
+**Law of Total Variance (Eve's Law)**
+
+:::{.hide}
+$$
+\text{Var}(Y) = \underbrace{\mathbb{E}\big[\text{Var}(Y \mid X)\big]}_{\text{Within-group variance}} + \underbrace{\text{Var}\big(\mathbb{E}(Y \mid X)\big)}_{\text{Between-group variance}}
+$$
+:::
+
+- Explains why **hierarchical models** (e.g., Beta-Binomial, Gamma-Poisson) always have larger variance than fixed-parameter models!
+:::
+
+:::
 
 ## Bibliography Note

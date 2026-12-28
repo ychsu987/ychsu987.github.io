@@ -1,0 +1,19 @@
+---
+title: "Regularization & Bayesian Shrinkage"
+subtitle: "Ridge, Lasso, MAP Priors, and Empirical Bayes in High-Dimensional Genomics"
+title-slide-attributes:
+    data-background-image: /assets/images/biof2014/cover-normal.jpg
+    data-background-size: 35% 100%
+    data-background-position: right
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css, ../../../assets/css/student_view.css]
+---
+
+## Intended learning outcomes {.smaller}
+
+- Explain why classical MLE fails in high-dimensional ($p \gg n$) bioinformatics data and how regularization manages the bias–variance trade-off.
+- Formulate Ridge ($L_2$), Lasso ($L_1$), and Elastic Net regression and derive their exact equivalence to Gaussian and Laplace Bayesian MAP priors.
+- Connect Bayesian shrinkage to Empirical Bayes pipelines (`limma`, `DESeq2`) and tune hyperparameters via $K$-fold cross-validation.
+
+{{< include /_content/stats/regularization-shrinkage.qmd >}}
