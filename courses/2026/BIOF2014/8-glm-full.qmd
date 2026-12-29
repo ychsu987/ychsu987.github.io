@@ -2,7 +2,7 @@
 title: "Generalized Linear Models"
 subtitle: "Logistic, Poisson, and Negative Binomial Regression in Bioinformatics"
 title-slide-attributes:
-    data-background-image: /assets/images/biof2014/triangle.jpg
+    data-background-image: /assets/images/biof2014/lec8-the-kiss.webp
     data-background-size: 35% 100%
     data-background-position: right
 format:

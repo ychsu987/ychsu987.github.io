@@ -2,7 +2,7 @@
 title: "Discrete Distribution Family"
 subtitle: "Multivariate discrete distribution"
 title-slide-attributes:
-    data-background-image: /assets/images/biof2014/triangle.jpg
+    data-background-image: /assets/images/biof2014/lec4-grande-jatte.webp
     data-background-size: 35% 100%
     data-background-position: right
 format:

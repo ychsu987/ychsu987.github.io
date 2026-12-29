@@ -2,7 +2,7 @@
 title: "Measuring in Intervals"
 subtitle: "Poisson and Related Distributions"
 title-slide-attributes:
-    data-background-image: /assets/images/biof2014/cover-poisson.png
+    data-background-image: /assets/images/biof2014/lec5-woman-parasol.webp
     data-background-size: 30% 100%
     data-background-position: right
 format:

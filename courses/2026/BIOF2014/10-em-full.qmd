@@ -2,7 +2,7 @@
 title: "Parametric Estimation"
 subtitle: "Expectation-Maximization Algorithm"
 title-slide-attributes:
-    data-background-image: /assets/images/biof2014/cover-normal.jpg
+    data-background-image: /assets/images/biof2014/lec10-wanderer-fog.webp
     data-background-size: 35% 100%
     data-background-position: right
 format:

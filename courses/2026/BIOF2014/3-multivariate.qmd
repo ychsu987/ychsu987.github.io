@@ -1,7 +1,7 @@
 ---
 title: "Multivariate statistics"
 title-slide-attributes:
-    data-background-image: /assets/images/biof2014/cover-multivariate.jpg
+    data-background-image: /assets/images/biof2014/lec3-starry-night.webp
     data-background-size: 35% 100%
     data-background-position: right
 format:

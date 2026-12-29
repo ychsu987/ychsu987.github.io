@@ -2,7 +2,7 @@
 title: "Parametric Estimation"
 subtitle: "MLE and hypothesis testing"
 title-slide-attributes:
-    data-background-image: /assets/images/biof2014/cover-normal.jpg
+    data-background-image: /assets/images/biof2014/lec7-night-watch.webp
     data-background-size: 35% 100%
     data-background-position: right
 format:

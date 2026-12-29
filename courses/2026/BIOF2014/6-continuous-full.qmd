@@ -1,7 +1,7 @@
 ---
 title: "Continuous distribution family"
 title-slide-attributes:
-    data-background-image: /assets/images/biof2014/cover-normal.jpg
+    data-background-image: /assets/images/biof2014/lec6-the-scream.webp
     data-background-size: 35% 100%
     data-background-position: right
 format:

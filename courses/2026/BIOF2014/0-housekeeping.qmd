@@ -1,7 +1,7 @@
 ---
 title: "Housekeeping"
 title-slide-attributes:
-    data-background-image: /assets/images/biof2014/background.jpg
+    data-background-image: /assets/images/biof2014/lec0-cafe-terrace.webp
     data-background-size: 35% 100%
     data-background-position: right
 format:

@@ -2,7 +2,7 @@
 title: "Regularization & Bayesian Shrinkage"
 subtitle: "Ridge, Lasso, MAP Priors, and Empirical Bayes in High-Dimensional Genomics"
 title-slide-attributes:
-    data-background-image: /assets/images/biof2014/cover-normal.jpg
+    data-background-image: /assets/images/biof2014/lec9-young-bull.webp
     data-background-size: 35% 100%
     data-background-position: right
 format:

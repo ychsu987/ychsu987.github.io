@@ -1,7 +1,7 @@
 ---
 title: "Uniform Distribution"
 title-slide-attributes:
-    data-background-image: /assets/images/biof2014/cover-distribution.jpg
+    data-background-image: /assets/images/biof2014/lec1-vitruvian-man.webp
     data-background-size: 35% 100%
     data-background-position: right
 format:

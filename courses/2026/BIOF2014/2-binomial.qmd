@@ -2,7 +2,7 @@
 title: "Discrete Distribution Family"
 subtitle: "Binomial distribution family"
 title-slide-attributes:
-    data-background-image: /assets/images/biof2014/cover-binomial.jpg
+    data-background-image: /assets/images/biof2014/lec2-card-players.webp
     data-background-size: 35% 100%
     data-background-position: right
 format:
