@@ -151,7 +151,7 @@ Yu Cheng Hsu
 <section id="intended-learning-outcomes" class="slide level2">
 <h2>Intended learning outcomes</h2>
 <ul>
-<li>Identify key properties of Normal, <span class="math inline">\(\chi^2\)</span>, Student’s <span class="math inline">\(t\)</span>, and Beta distributions.</li>
+<li>Identify key properties of Normal, <span class="math inline">\(\chi^2\)</span>, and Student’s <span class="math inline">\(t\)</span> distributions.</li>
 <li>Understand the application of conjugate priors in Bayesian estimation for Normal parameters.</li>
 <li>Apply Markov’s and Chebyshev’s inequalities to bound probabilities.</li>
 <li>Explain the Law of Large Numbers (LLN) and Central Limit Theorem (CLT) and their implications for statistical inference.</li>
@@ -222,50 +222,11 @@ T = \frac{Z}{\sqrt{V / \nu}} \sim t_\nu
 <li><strong>Bioinformatics use:</strong> small-sample differential expression (<span class="math inline">\(t\)</span>-test, <code>limma</code> moderated <span class="math inline">\(t\)</span>-statistic).</li>
 </ul>
 </div><div class="column">
-<div id="94e3b84e" class="cell" data-execution_count="1">
+<div id="0a616bad" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
 <p><a href="6-continuous_files/figure-revealjs/cell-2-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img data-src="6-continuous_files/figure-revealjs/cell-2-output-1.png"></a></p>
-</figure>
-</div>
-</div>
-</div>
-</div></div>
-</section>
-<section id="beta-distribution" class="slide level2 smaller">
-<h2>Beta distribution</h2>
-<p>A continuous distribution defined on <span class="math inline">\([0, 1]\)</span> — ideal for modeling <strong>probabilities, proportions, or allele frequencies</strong>.</p>
-<div class="columns">
-<div class="column">
-<p><strong>Properties (<span class="math inline">\(X \sim \text{Beta}(\alpha, \beta)\)</span>)</strong></p>
-<ul>
-<li>Support: <span class="math inline">\(x \in [0, 1]\)</span>; shape parameters <span class="math inline">\(\alpha &gt; 0, \beta &gt; 0\)</span></li>
-<li>pdf:</li>
-</ul>
-<div class="hide">
-<p><span class="math display">\[
-f(x \mid \alpha, \beta) = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha)\Gamma(\beta)} x^{\alpha - 1}(1 - x)^{\beta - 1}
-\]</span></p>
-</div>
-<ul>
-<li>Expectation: <span class="math inline">\(\mathbb{E}[X] = \frac{\alpha}{\alpha + \beta}\)</span></li>
-<li><strong>Conjugate prior for Binomial / Bernoulli:</strong></li>
-</ul>
-<div class="hide">
-<p><span class="math display">\[
-p \sim \text{Beta}(\alpha, \beta), \; k \mid p \sim \text{Bin}(n, p) \implies p \mid k \sim \text{Beta}(\alpha + k, \beta + n - k)
-\]</span></p>
-</div>
-<ul>
-<li><strong>Connection to Lecture 4:</strong> The Dirichlet distribution is simply the <strong>multivariate generalization</strong> of the Beta distribution (<span class="math inline">\(K=2\)</span> Dirichlet <span class="math inline">\(\equiv\)</span> Beta)!</li>
-</ul>
-</div><div class="column">
-<div id="fa320a07" class="cell" data-execution_count="2">
-<div class="cell-output cell-output-display">
-<div>
-<figure>
-<p><a href="6-continuous_files/figure-revealjs/cell-3-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img data-src="6-continuous_files/figure-revealjs/cell-3-output-1.png"></a></p>
 </figure>
 </div>
 </div>
@@ -283,11 +244,11 @@ p \sim \text{Beta}(\alpha, \beta), \; k \mid p \sim \text{Bin}(n, p) \implies p 
 <li><p><strong>Interpretation:</strong> <span class="hide"> The posterior mean is a weighted average of the prior mean and the sample mean, weighted by their respective precisions. </span></p></li>
 </ul>
 </div><div class="column">
-<div id="5f32cd50" class="cell" data-execution_count="3">
+<div id="66ed0479" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><a href="6-continuous_files/figure-revealjs/cell-4-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img data-src="6-continuous_files/figure-revealjs/cell-4-output-1.png"></a></p>
+<p><a href="6-continuous_files/figure-revealjs/cell-3-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img data-src="6-continuous_files/figure-revealjs/cell-3-output-1.png"></a></p>
 </figure>
 </div>
 </div>
@@ -305,11 +266,11 @@ p \sim \text{Beta}(\alpha, \beta), \; k \mid p \sim \text{Bin}(n, p) \implies p 
 <li><p>The posterior predictive distribution follows a non-standardized Student’s t-distribution.</p></li>
 </ul>
 </div><div class="column">
-<div id="727cff87" class="cell" data-execution_count="4">
+<div id="fd3d7a39" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><a href="6-continuous_files/figure-revealjs/cell-5-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img data-src="6-continuous_files/figure-revealjs/cell-5-output-1.png"></a></p>
+<p><a href="6-continuous_files/figure-revealjs/cell-4-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img data-src="6-continuous_files/figure-revealjs/cell-4-output-1.png"></a></p>
 </figure>
 </div>
 </div>
@@ -513,11 +474,11 @@ Z \leadsto N(0,1) \\
 <li>Does this 0.2 difference from 0 so important?</li>
 </ul>
 </div><div class="column" style="width:55%;">
-<div id="24ad2752" class="cell" data-execution_count="5">
+<div id="c37af30e" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><a href="6-continuous_files/figure-revealjs/cell-6-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5"><img data-src="6-continuous_files/figure-revealjs/cell-6-output-1.png"></a></p>
+<p><a href="6-continuous_files/figure-revealjs/cell-5-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img data-src="6-continuous_files/figure-revealjs/cell-5-output-1.png"></a></p>
 </figure>
 </div>
 </div>
@@ -601,11 +562,11 @@ f_Y(y) = \frac{1}{y\sqrt{2\pi}\sigma} \exp\!\left(-\frac{(\ln y - \mu)^2}{2\sigm
 <section id="prior-sensitivity-posterior-consistency" class="slide level2 smaller">
 <h2>Prior Sensitivity &amp; Posterior Consistency</h2>
 <p>What happens when two researchers start with <strong>different priors</strong> as the sample size <span class="math inline">\(n\)</span> grows?</p>
-<div id="918772ad" class="cell" data-execution_count="6">
+<div id="771a7688" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><a href="6-continuous_files/figure-revealjs/cell-7-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6"><img data-src="6-continuous_files/figure-revealjs/cell-7-output-1.png"></a></p>
+<p><a href="6-continuous_files/figure-revealjs/cell-6-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5"><img data-src="6-continuous_files/figure-revealjs/cell-6-output-1.png"></a></p>
 </figure>
 </div>
 </div>

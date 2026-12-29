@@ -172,7 +172,7 @@ Yu Cheng Hsu
 <section id="intended-learning-outcomes" class="slide level2">
 <h2>Intended learning outcomes</h2>
 <ul>
-<li>Define the properties of Categorical, Multinomial, and Dirichlet distributions and model overdispersion with Dirichlet-Multinomial.</li>
+<li>Define the properties of Beta, Categorical, Multinomial, and Dirichlet distributions and model overdispersion with Beta-Binomial and Dirichlet-Multinomial.</li>
 <li>Apply conjugate priors (pseudo-counts) and contrast Bayesian credible intervals and Bayes factors with frequentist inference.</li>
 </ul>
 </section>
@@ -233,6 +233,42 @@ p(X=i)=p_i
 <p>Summary of categorical data</p>
 </div></div>
 </section>
+<section id="beta-distribution" class="slide level2 smaller">
+<h2>Beta distribution</h2>
+<p>A continuous distribution on <span class="math inline">\([0, 1]\)</span> — ideal for modeling <strong>probabilities, proportions, or allele frequencies</strong> (<span class="math inline">\(K = 2\)</span> case).</p>
+<div class="columns">
+<div class="column">
+<p><strong>Properties (<span class="math inline">\(X \sim \text{Beta}(\alpha, \beta)\)</span>)</strong></p>
+<ul>
+<li>Support: <span class="math inline">\(x \in [0, 1]\)</span>; shape parameters <span class="math inline">\(\alpha &gt; 0, \beta &gt; 0\)</span></li>
+<li>pdf:</li>
+</ul>
+<div class="hide">
+<p><span class="math display">\[
+f(x \mid \alpha, \beta) = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha)\Gamma(\beta)} x^{\alpha - 1}(1 - x)^{\beta - 1}
+\]</span></p>
+</div>
+<ul>
+<li>Expectation: <span class="math inline">\(\mathbb{E}[X] = \frac{\alpha}{\alpha + \beta}\)</span></li>
+<li><strong>Conjugate prior for Binomial / Bernoulli:</strong></li>
+</ul>
+<div class="hide">
+<p><span class="math display">\[
+p \sim \text{Beta}(\alpha, \beta), \; k \mid p \sim \text{Bin}(n, p) \implies p \mid k \sim \text{Beta}(\alpha + k, \beta + n - k)
+\]</span></p>
+</div>
+</div><div class="column">
+<div id="2044bb5f" class="cell" data-execution_count="1">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><a href="4-multinomial-full_files/figure-revealjs/cell-2-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img data-src="4-multinomial-full_files/figure-revealjs/cell-2-output-1.png"></a></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
 <section id="dirichlet-distribution" class="slide level2 smaller">
 <h2>Dirichlet distribution</h2>
 <p>The Dirichlet distribution is the conjugate prior of the Categorical and Multinomial distributions. It describes the belief about the probability vector <span class="math inline">\(p\)</span> in these models.</p>
@@ -249,11 +285,11 @@ p(X=i)=p_i
 <ul>
 <li>You can view the Dirichlet distribution as a multivariate version of the Beta distribution.</li>
 </ul>
-<div id="872a4325" class="cell" data-execution_count="1">
+<div id="343f82e9" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><a href="4-multinomial-full_files/figure-revealjs/cell-2-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img data-src="4-multinomial-full_files/figure-revealjs/cell-2-output-1.png"></a></p>
+<p><a href="4-multinomial-full_files/figure-revealjs/cell-3-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img data-src="4-multinomial-full_files/figure-revealjs/cell-3-output-1.png"></a></p>
 </figure>
 </div>
 </div>
@@ -336,11 +372,11 @@ P(x_{N+1} = j \mid D, \mathbf{\alpha}) = \frac{\alpha_j + c_j}{\sum_{i=1}^K (\al
 <section id="illustration-of-dirichlet-prior" class="slide level2 smaller">
 <h2>Illustration of Dirichlet Prior</h2>
 <p>Dirichlet prior adds a psuedo <span class="math inline">\(\alpha\)</span> observations. (The observed data is [8,2,2])</p>
-<div id="2d33e235" class="cell" data-execution_count="2">
+<div id="00e0610a" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><a href="4-multinomial-full_files/figure-revealjs/cell-3-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img data-src="4-multinomial-full_files/figure-revealjs/cell-3-output-1.png"></a></p>
+<p><a href="4-multinomial-full_files/figure-revealjs/cell-4-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img data-src="4-multinomial-full_files/figure-revealjs/cell-4-output-1.png"></a></p>
 </figure>
 </div>
 </div>
@@ -386,11 +422,11 @@ P(\textbf{p} \mid \mathbf{x}, \mathbf{\alpha}) \propto \left( \prod_{i=1}^K p_i^
 \]</span></p>
 </div>
 <p><strong>Interpretation</strong>: The <span class="math inline">\(\alpha_i\)</span> values act as “imaginary” observations seen before the experiment.</p>
-<div id="850f2285" class="cell" data-execution_count="3">
+<div id="3ed9897e" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><a href="4-multinomial-full_files/figure-revealjs/cell-4-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img data-src="4-multinomial-full_files/figure-revealjs/cell-4-output-1.png"></a></p>
+<p><a href="4-multinomial-full_files/figure-revealjs/cell-5-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img data-src="4-multinomial-full_files/figure-revealjs/cell-5-output-1.png"></a></p>
 </figure>
 </div>
 </div>
@@ -444,7 +480,7 @@ P(\textbf{p} \mid \mathbf{x}, \mathbf{\alpha}) \propto \left( \prod_{i=1}^K p_i^
 <p><strong>Motif discovery</strong></p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/biof2014/motif.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Motif discovery from @d2006does"><img data-src="../../..\assets/images/biof2014/motif.png" style="width:70.0%" alt="Motif discovery from D’haeseleer (2006)"></a></p>
+<p><a href="../../..\assets/images/biof2014/motif.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Motif discovery from @d2006does"><img data-src="../../..\assets/images/biof2014/motif.png" style="width:70.0%" alt="Motif discovery from D’haeseleer (2006)"></a></p>
 <figcaption>Motif discovery from <span class="citation" data-cites="d2006does">D’haeseleer (<a href="#/bibliography" role="doc-biblioref" onclick="">2006</a>)</span></figcaption>
 </figure>
 </div>
@@ -452,11 +488,48 @@ P(\textbf{p} \mid \mathbf{x}, \mathbf{\alpha}) \propto \left( \prod_{i=1}^K p_i^
 <p><strong>Metagenomics</strong></p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../../..\assets/images/biof2014/microbiome.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Gut microbiome composition of different types from @arumugam2011enterotypes"><img data-src="../../..\assets/images/biof2014/microbiome.jpg" style="width:70.0%" alt="Gut microbiome composition of different types from Arumugam et al. (2011)"></a></p>
+<p><a href="../../..\assets/images/biof2014/microbiome.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Gut microbiome composition of different types from @arumugam2011enterotypes"><img data-src="../../..\assets/images/biof2014/microbiome.jpg" style="width:70.0%" alt="Gut microbiome composition of different types from Arumugam et al. (2011)"></a></p>
 <figcaption>Gut microbiome composition of different types from <span class="citation" data-cites="arumugam2011enterotypes">Arumugam et al. (<a href="#/bibliography" role="doc-biblioref" onclick="">2011</a>)</span></figcaption>
 </figure>
 </div>
 </div></div>
+</section>
+<section id="overdispersion-beta-binomial-model" class="slide level2 smaller">
+<h2>Overdispersion: Beta-Binomial Model</h2>
+<p>In real sequencing experiments (e.g., <strong>allele-specific expression</strong> or <strong>DNA methylation</strong> across <span class="math inline">\(n\)</span> reads), samples rarely share the exact same probability <span class="math inline">\(p\)</span>.</p>
+<div class="columns">
+<div class="column">
+<p><strong>Hierarchical Generative Story (<span class="math inline">\(K = 2\)</span>)</strong></p>
+<ol type="1">
+<li>Sample-specific probability varies: <span class="math display">\[p_i \sim \text{Beta}(\alpha, \beta)\]</span></li>
+<li>Read count given <span class="math inline">\(p_i\)</span>: <span class="math display">\[X_i \mid p_i \sim \text{Bin}(n, p_i)\]</span></li>
+</ol>
+<p>Marginalizing out <span class="math inline">\(p_i\)</span> gives the <strong>Beta-Binomial</strong> distribution!</p>
+</div><div class="column">
+<p><strong>Mean &amp; Overdispersed Variance</strong></p>
+<p>Let <span class="math inline">\(\mu_p = \frac{\alpha}{\alpha+\beta}\)</span>. By Law of Total Variance, <span class="math inline">\(\mathbb{E}[X] = n\mu_p\)</span> while:</p>
+<div class="hide">
+<p><span class="math display">\[
+\text{Var}(X) = n\mu_p(1-\mu_p)\left(1 + \frac{n-1}{\alpha + \beta + 1}\right)
+\]</span></p>
+</div>
+<ul>
+<li>Standard Binomial assumes <span class="math inline">\(\text{Var}(X) = n\mu_p(1-\mu_p)\)</span> (factor <span class="math inline">\(= 1\)</span>).</li>
+<li>Ignoring overdispersion leads to <strong>underestimated SEs</strong> and inflated false positives!</li>
+</ul>
+</div></div>
+</section>
+<section id="illustration-binomial-vs.-beta-binomial-overdispersion" class="slide level2 smaller">
+<h2>Illustration: Binomial vs.&nbsp;Beta-Binomial Overdispersion</h2>
+<div id="78eb615d" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><a href="4-multinomial-full_files/figure-revealjs/cell-6-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7"><img data-src="4-multinomial-full_files/figure-revealjs/cell-6-output-1.png"></a></p>
+</figure>
+</div>
+</div>
+</div>
 </section>
 <section id="overdispersion-in-counts-dirichlet-multinomial" class="slide level2 smaller">
 <h2>Overdispersion in Counts: Dirichlet-Multinomial</h2>
@@ -484,11 +557,11 @@ P(\textbf{p} \mid \mathbf{x}, \mathbf{\alpha}) \propto \left( \prod_{i=1}^K p_i^
 </section>
 <section id="illustration-multinomial-vs.-dirichlet-multinomial" class="slide level2 smaller">
 <h2>Illustration: Multinomial vs.&nbsp;Dirichlet-Multinomial</h2>
-<div id="8a8eb615" class="cell" data-execution_count="4">
+<div id="23d9982d" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><a href="4-multinomial-full_files/figure-revealjs/cell-5-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6"><img data-src="4-multinomial-full_files/figure-revealjs/cell-5-output-1.png"></a></p>
+<p><a href="4-multinomial-full_files/figure-revealjs/cell-7-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8"><img data-src="4-multinomial-full_files/figure-revealjs/cell-7-output-1.png"></a></p>
 </figure>
 </div>
 </div>

@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Hacking Aging Budget: 5-Month Biological Age Challenge – Yu Cheng Hsu</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-f9e6e4d29af3f5f6ee06eaf03ed5edd8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script>
+if (/print-pdf|view=print/i.test(window.location.search)) {
+  window.RevealChalkboard = { id: "RevealChalkboard", init: function () {} };
+}
+</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Yu Cheng Hsu</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-courses" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Courses</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-courses">    
+        <li>
+    <a class="dropdown-item" href="../courses.html">
+ <span class="dropdown-text">By Course &amp; Term</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../topics.html">
+ <span class="dropdown-text">By Topic</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../talks.html"> 
+<span class="menu-text">Talks</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Hacking Aging Budget: 5-Month Biological Age Challenge</h1>
+<p class="subtitle lead">Interactive CCAI9007 Lab — Calibrated to Peer-Reviewed Epigenetic Clock Evidence</p>
+</div>
+
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<style>
+  .page-columns {
+    grid-template-columns: [screen-start] 0.6rem [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start] 1fr [body-content-end body-end body-end-outset page-end-inset page-end screen-end-inset] 0.6rem [screen-end] !important;
+  }
+  main.content {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding-top: 0.35rem !important;
+  }
+  #title-block-header {
+    display: none;
+  }
+
+  :root {
+    --bg-dark: #090d16;
+    --panel-bg: #111827;
+    --panel-soft: #161f32;
+    --panel-border: #1f2937;
+    --text-main: #f3f4f6;
+    --text-muted: #9ca3af;
+    --text-soft: #cbd5e1;
+    --accent-teal: #14b8a6;
+    --accent-blue: #3b82f6;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-green: #10b981;
+    --accent-purple: #a855f7;
+  }
+
+  #aging-app {
+    background: var(--bg-dark);
+    color: var(--text-main);
+    border-radius: 14px;
+    border: 1px solid var(--panel-border);
+    padding: 12px 16px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .ag-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  .ag-title-wrap h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    border: none;
+  }
+  .ag-title-wrap p {
+    margin: 2px 0 0 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .ag-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(20, 184, 166, 0.16);
+    color: #5eead4;
+    border: 1px solid rgba(20, 184, 166, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+
+  /* Single Evidence Toggle Button */
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .toggle-ev-btn {
+    background: var(--panel-soft);
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .toggle-ev-btn:hover {
+    border-color: var(--accent-teal);
+    color: #fff;
+  }
+  .toggle-ev-btn.active {
+    background: rgba(20, 184, 166, 0.2);
+    border-color: var(--accent-teal);
+    color: #ccfbf1;
+  }
+
+  .view-panel {
+    display: none;
+  }
+  .view-panel.active {
+    display: block;
+  }
+
+  /* Persona Selector Row with Cartoon Avatars */
+  .persona-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 8px 0;
+    align-items: stretch;
+  }
+  .persona-btn {
+    flex: 1 1 200px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel-bg);
+    color: var(--text-main);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+  }
+  .persona-btn:hover {
+    border-color: var(--accent-teal);
+  }
+  .persona-btn.active {
+    background: rgba(20, 184, 166, 0.14);
+    border-color: var(--accent-teal);
+    color: #ccfbf1;
+  }
+  .persona-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #334155;
+    flex-shrink: 0;
+  }
+  .persona-btn.active .persona-avatar {
+    border-color: var(--accent-teal);
+  }
+  .persona-btn small {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  /* Compact Month Stepper + Event Strip */
+  .status-strip {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 920px) {
+    .status-strip {
+      grid-template-columns: 1fr;
+    }
+  }
+  .stepper {
+    display: flex;
+    gap: 5px;
+  }
+  .step-pill {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .step-pill.current {
+    border-color: var(--accent-amber);
+    background: rgba(245, 158, 11, 0.14);
+    color: #fde68a;
+    font-weight: 700;
+  }
+  .step-pill.done {
+    border-color: rgba(16, 185, 129, 0.5);
+    background: rgba(16, 185, 129, 0.14);
+    color: #6ee7b7;
+  }
+
+  .event-box {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.36);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.8rem;
+    color: #fef3c7;
+  }
+  .event-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--accent-amber);
+    color: #111827;
+    margin-right: 6px;
+    text-transform: uppercase;
+  }
+
+  /* Main 2-Column Compact Workspace */
+  .ag-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.92fr) minmax(340px, 1.18fr);
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    .ag-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .ag-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-bottom: 10px;
+  }
+  .ag-card:last-child {
+    margin-bottom: 0;
+  }
+  .ag-card h3 {
+    margin: 0 0 8px 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: none;
+  }
+
+  /* Resource bars */
+  .resource-row {
+    margin-bottom: 8px;
+  }
+  .resource-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    margin-bottom: 3px;
+  }
+  .bar-track {
+    height: 8px;
+    background: #1f2937;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+  .warn-banner {
+    display: none;
+    margin-top: 6px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fecaca;
+    font-size: 0.76rem;
+  }
+
+  /* Compact Controls Grid */
+  .slider-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  @media (max-width: 560px) {
+    .slider-pair {
+      grid-template-columns: 1fr;
+    }
+  }
+  .ctrl-group {
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .ctrl-group:last-of-type {
+    border-bottom: none;
+    padding-bottom: 4px;
+  }
+  .ctrl-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.81rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .ctrl-meta {
+    font-size: 0.71rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-teal);
+    cursor: pointer;
+    margin: 0;
+  }
+  .seg-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .seg-btn {
+    flex: 1 1 auto;
+    background: var(--panel-soft);
+    color: var(--text-soft);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+  }
+  .seg-btn:hover {
+    border-color: #4b5563;
+  }
+  .seg-btn.active {
+    background: rgba(59, 130, 246, 0.22);
+    border-color: var(--accent-blue);
+    color: #dbeafe;
+    font-weight: 600;
+  }
+  .seg-btn.danger.active {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: var(--accent-red);
+    color: #fecaca;
+  }
+  .seg-btn.purple.active {
+    background: rgba(168, 85, 247, 0.22);
+    border-color: var(--accent-purple);
+    color: #e9d5ff;
+  }
+
+  .primary-action {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    border: none;
+    background: linear-gradient(135deg, #14b8a6, #0d9488);
+    color: #042f2e;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: filter 0.15s ease;
+  }
+  .primary-action:hover {
+    filter: brightness(1.08);
+  }
+  .primary-action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .secondary-action {
+    background: var(--panel-soft);
+    color: var(--text-main);
+    border: 1px solid #374151;
+    border-radius: 7px;
+    padding: 6px 11px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .secondary-action:hover {
+    border-color: var(--accent-teal);
+  }
+
+  /* Month History Log */
+  .log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .log-item {
+    background: var(--panel-soft);
+    border: 1px solid var(--panel-border);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 0.76rem;
+  }
+  .log-item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2px;
+    color: #f3f4f6;
+    font-weight: 600;
+  }
+  .log-item-meta {
+    color: var(--text-soft);
+    font-size: 0.72rem;
+  }
+
+  /* Modal Overlay for Final Epigenetic Clock Report */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(3, 7, 18, 0.82);
+    backdrop-filter: blur(5px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-dialog {
+    background: #0f172a;
+    color: #f3f4f6;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    max-width: 720px;
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 18px 20px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+    margin-bottom: 14px;
+  }
+  .modal-persona {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .modal-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--accent-teal);
+  }
+  .modal-close {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .modal-close:hover {
+    border-color: var(--accent-teal);
+    color: #fff;
+  }
+
+  /* KPI Grid inside Modal */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 560px) {
+    .kpi-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .kpi-box {
+    background: #161f32;
+    border: 1px solid #263248;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .kpi-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+  .kpi-val {
+    font-size: 1.45rem;
+    font-weight: 800;
+    margin: 3px 0 2px 0;
+  }
+  .kpi-sub {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .chart-wrap {
+    background: #161f32;
+    border: 1px solid #263248;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  .chart-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .takeaway-box {
+    background: rgba(20, 184, 166, 0.1);
+    border-left: 3px solid var(--accent-teal);
+    padding: 10px 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: #e2e8f0;
+  }
+
+  /* Dark-mode High-Contrast Evidence Table */
+  .ev-table-wrap {
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid #263248;
+    background: #0f172a;
+  }
+  table.ev-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin: 0 !important;
+    background-color: #0f172a !important;
+    color: #f1f5f9 !important;
+    font-size: 0.84rem !important;
+  }
+  table.ev-table thead,
+  table.ev-table thead tr {
+    background-color: #1e293b !important;
+  }
+  table.ev-table th {
+    background-color: #1e293b !important;
+    color: #e2e8f0 !important;
+    font-weight: 700 !important;
+    font-size: 0.76rem !important;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 11px 12px !important;
+    border-bottom: 1px solid #334155 !important;
+    text-align: left;
+  }
+  table.ev-table tbody tr {
+    background-color: #0f172a !important;
+  }
+  table.ev-table tbody tr:nth-child(even) {
+    background-color: #131d33 !important;
+  }
+  table.ev-table td {
+    background-color: transparent !important;
+    color: #e2e8f0 !important;
+    padding: 11px 12px !important;
+    border-bottom: 1px solid #1e293b !important;
+    vertical-align: top;
+    line-height: 1.45;
+  }
+  table.ev-table td strong {
+    color: #ffffff !important;
+  }
+  table.ev-table .cite-col {
+    color: #cbd5e1 !important;
+  }
+
+  .ev-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .ev-rct { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+  .ev-strong { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
+  .ev-mod { background: rgba(245, 158, 11, 0.22); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
+  .ev-weak { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.4); }
+
+  .disclaimer {
+    margin-top: 12px;
+    font-size: 0.78rem;
+    color: var(--text-soft);
+    line-height: 1.5;
+  }
+</style>
+
+<div id="aging-app">
+  <div class="ag-header">
+    <div class="ag-title-wrap">
+      <h2 class="anchored">Hacking Aging Budget <span class="ag-badge">5-Month Challenge</span></h2>
+      <p>Navigate 5 months of real Hong Kong life events. Epigenetic aging accumulates silently until your Month 5 lab report pops up.</p>
+    </div>
+    <div class="header-actions">
+      <button class="secondary-action" id="btn-restart" type="button">Restart Run</button>
+      <button class="toggle-ev-btn" id="btn-toggle-evidence" type="button">Scientific Evidence &amp; Ledger</button>
+    </div>
+  </div>
+
+  <!-- VIEW 1: 5-MONTH SIMULATION -->
+  <div class="view-panel active" id="view-sim">
+    <div class="persona-bar">
+      <button class="persona-btn active" data-persona="student" type="button">
+        <img class="persona-avatar" src="../assets/images/ccai9007/avatar-alex.jpg" alt="Alex cartoon avatar">
+        <div>
+          <strong>Alex (HKU Final-Year)</strong>
+          <small>Study 9h/d · HK$4,500/mo</small>
+        </div>
+      </button>
+      <button class="persona-btn" data-persona="analyst" type="button">
+        <img class="persona-avatar" src="../assets/images/ccai9007/avatar-mei.jpg" alt="Mei cartoon avatar">
+        <div>
+          <strong>Mei (Central Analyst)</strong>
+          <small>Work 11h/d · HK$12,000/mo</small>
+        </div>
+      </button>
+      <button class="persona-btn" data-persona="shift" type="button">
+        <img class="persona-avatar" src="../assets/images/ccai9007/avatar-chan.jpg" alt="Uncle Chan cartoon avatar">
+        <div>
+          <strong>Uncle Chan (Shift Worker)</strong>
+          <small>Shift 10.5h/d · HK$3,200/mo</small>
+        </div>
+      </button>
+    </div>
+
+    <div class="status-strip">
+      <div class="stepper" id="month-stepper"></div>
+      <div class="event-box" id="event-content"></div>
+    </div>
+
+    <div class="ag-grid">
+      <!-- LEFT COLUMN: CONSTRAINTS + 5-MONTH TIMELINE -->
+      <div>
+        <div class="ag-card">
+          <h3 class="anchored"><span id="left-month-label">Month 1</span>: Immediate Constraints</h3>
+          <div class="resource-row">
+            <div class="resource-head">
+              <span>24-Hour Daily Budget</span>
+              <strong id="time-readout">22.5 / 24.0 h</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="time-bar"></div></div>
+          </div>
+          <div class="resource-row">
+            <div class="resource-head">
+              <span>Monthly Discretionary Budget</span>
+              <strong id="money-readout">HK$3,200 / HK$4,500</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="money-bar"></div></div>
+          </div>
+          <div class="resource-row" style="margin-bottom:0;">
+            <div class="resource-head">
+              <span>Monthly Chronic Stress Load</span>
+              <strong id="stress-readout">Moderate (45/100)</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="stress-bar"></div></div>
+          </div>
+          <div class="warn-banner" id="constraint-warn"></div>
+        </div>
+
+        <div class="ag-card">
+          <h3 class="anchored">5-Month Burden Timeline <span id="timeline-count" style="font-size:0.74rem; color:var(--text-muted); font-weight:500;">0/5 logged</span></h3>
+          <div class="log-list" id="month-log">
+            <div class="log-item" style="color:var(--text-muted);">No months locked in yet. Adjust choices on the right and click <strong>Lock In Month 1</strong>.</div>
+          </div>
+          <button class="primary-action" id="btn-reopen-modal" type="button" style="display:none; margin-top:10px;">Open 5-Month Epigenetic Clock Report</button>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: ALL LIFESTYLE & ENVIRONMENT CONTROLS (ABOVE THE FOLD) -->
+      <div class="ag-card">
+        <h3 class="anchored">Adjust Choices for <span id="ctrl-month-label">Month 1</span></h3>
+
+        <div class="slider-pair">
+          <div>
+            <div class="ctrl-top">
+              <span>Sleep Duration</span>
+              <span id="val-sleep">7.0 h</span>
+            </div>
+            <input type="range" id="in-sleep" min="5" max="9" step="0.5" value="7">
+            <div class="ctrl-meta">Optimal ~7–8h; cutting sleep spikes stress.</div>
+          </div>
+          <div>
+            <div class="ctrl-top">
+              <span>Physical Activity</span>
+              <span id="val-exercise">30 min/d</span>
+            </div>
+            <input type="range" id="in-exercise" min="0" max="90" step="15" value="30">
+            <div class="ctrl-meta">+0.25h prep if ≥30m; +HK$400/mo if ≥45m.</div>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-top"><span>Diet &amp; Caloric Pattern</span></div>
+          <div class="seg-group" id="seg-diet">
+            <button class="seg-btn" data-val="takeout" type="button">Fast Takeout<br><small>0.5h · HK$2,400</small></button>
+            <button class="seg-btn active" data-val="balanced" type="button">Balanced Prep<br><small>1.2h · HK$3,200</small></button>
+            <button class="seg-btn" data-val="calerie" type="button">CALERIE (~12% CR)<br><small>1.5h · HK$3,600</small></button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-top"><span>Housing &amp; Air Quality (PM<sub>2.5</sub> vs. Commute)</span></div>
+          <div class="seg-group" id="seg-housing">
+            <button class="seg-btn active" data-val="urban" type="button">Dense Urban Flat<br><small>0.8h · High PM2.5</small></button>
+            <button class="seg-btn" data-val="suburban" type="button">Greener Suburb<br><small>2.2h · Low PM2.5</small></button>
+            <button class="seg-btn" data-val="premium" type="button">Purified / Mid-Levels<br><small>0.6h · +HK$3,500</small></button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-top"><span>Smoking / Vaping (Short-Term Coping Trap)</span></div>
+          <div class="seg-group" id="seg-smoke">
+            <button class="seg-btn active" data-val="none" type="button">Non-Smoker</button>
+            <button class="seg-btn danger" data-val="social" type="button">Light / Social<br><small>+HK$600/mo</small></button>
+            <button class="seg-btn danger" data-val="daily" type="button">Daily Smoker<br><small>+HK$2,100/mo</small></button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-top"><span>Viral "Anti-Aging Supplement" Stack</span></div>
+          <div class="seg-group" id="seg-supp">
+            <button class="seg-btn active" data-val="off" type="button">Skip (HK$0)</button>
+            <button class="seg-btn purple" data-val="on" type="button">Buy Trendy Stack (+HK$1,800/mo)</button>
+          </div>
+        </div>
+
+        <button class="primary-action" id="btn-commit-month" type="button">Lock In Month 1 → Advance to Month 2</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: STATIC SCIENTIFIC EVIDENCE LEDGER -->
+  <div class="view-panel" id="view-evidence">
+    <div class="ag-card" style="margin-top:12px;">
+      <h3 class="anchored">Scientific Evidence &amp; Effect-Size Ledger <span style="font-size:0.78rem; color:var(--text-soft); font-weight:500;">Model calibration reference</span></h3>
+      <p style="font-size:0.84rem; color:var(--text-soft); margin:0 0 12px 0; line-height:1.5;">
+        Every factor in the 5-Month Challenge is calibrated to the order of magnitude reported in peer-reviewed epigenetic clock research — distinguishing <strong>second-generation cumulative clocks</strong> (<em>GrimAge</em>, measured in years of Age Acceleration) from <strong>third-generation pace-of-aging clocks</strong> (<em>DunedinPACE</em>, measured in biological years accrued per calendar year).
+      </p>
+
+      <div class="ev-table-wrap">
+        
+<table class="ev-table caption-top table" data-quarto-postprocess="true">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th" style="width: 18%">Factor</th>
+<th data-quarto-table-cell-role="th" style="width: 24%">Typical Literature Effect Size</th>
+<th data-quarto-table-cell-role="th" style="width: 18%">Evidence Tier</th>
+<th data-quarto-table-cell-role="th" style="width: 40%">Key Literature &amp; Classroom Note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Smoking / Vaping</strong></td>
+<td>GrimAge: <strong>+2 to +5+ yrs</strong> (heavy pack-years); strong DunedinPACE acceleration</td>
+<td><span class="ev-pill ev-strong">Strong (Cohort + MR)</span></td>
+<td class="cite-col"><strong>Lu et al. (2019)</strong> <em>Aging</em>; CARDIA &amp; Mendelian Randomization studies. Single largest modifiable driver of GrimAge (which embeds a DNAm smoking pack-years surrogate).</td>
+</tr>
+<tr class="even">
+<td><strong>SES &amp; Chronic Stress</strong></td>
+<td>GrimAge: <strong>−1.0 to −1.2 yrs</strong> per major education/SES tier; faster DunedinPACE under chronic deprivation</td>
+<td><span class="ev-pill ev-strong">Strong (Cohort + MR)</span></td>
+<td class="cite-col"><strong>Belsky et al. (2022)</strong> <em>eLife</em>; Health and Retirement Study (HRS). Illustrates <em>Social Determinants of Health</em>: structural workload and income constraints shape aging beyond willpower.</td>
+</tr>
+<tr class="odd">
+<td><strong>Physical Activity</strong></td>
+<td>GrimAge: <strong>−1.0 to −1.3 yrs</strong> (up to 2–3 yrs in discordant twins); DunedinPACE <strong>−0.04 to −0.05</strong></td>
+<td><span class="ev-pill ev-strong">Moderate–Strong</span></td>
+<td class="cite-col"><strong>HRS longitudinal analyses</strong>; <strong>Finnish Twin Cohort</strong>. Consistent protective association across cohorts, though smaller in magnitude than heavy smoking.</td>
+</tr>
+<tr class="even">
+<td><strong>Diet &amp; Caloric Moderation</strong></td>
+<td>DunedinPACE: <strong>−2% to −3%</strong> slower pace (<em>d</em> ≈ 0.2–0.3, <em>p</em> &lt; 0.01); GrimAge/PhenoAge unchanged over 2 yrs</td>
+<td><span class="ev-pill ev-rct">RCT (CALERIE)</span></td>
+<td class="cite-col"><strong>Waziry, Belsky et al. (2023)</strong> <em>Nature Aging</em> (CALERIE Phase 2 RCT). Gold-standard human trial showing dynamic pace clocks detect short-term interventions more sensitively than static clocks.</td>
+</tr>
+<tr class="odd">
+<td><strong>Ambient PM<sub>2.5</sub> Exposure</strong></td>
+<td>GrimAge / PhenoAge: <strong>+0.5 to +1.5 yrs</strong> with sustained urban air pollution exposure</td>
+<td><span class="ev-pill ev-mod">Moderate (Cohorts)</span></td>
+<td class="cite-col"><strong>Normative Aging Study (NAS)</strong>; <strong>MESA</strong>; <strong>KORA</strong> cohorts. Driven by systemic inflammation and oxidative stress; links housing choices and urban inequality to aging.</td>
+</tr>
+<tr class="even">
+<td><strong>Sleep Duration &amp; Quality</strong></td>
+<td>Small-to-moderate independent shift; amplifies metabolic &amp; stress pathways when chronically &lt; 6.5 h</td>
+<td><span class="ev-pill ev-mod">Moderate (Obs.)</span></td>
+<td class="cite-col"><strong>Multi-cohort sleep &amp; DNAm studies</strong>. Independent effect is smaller than smoking, but sleep loss strongly compounds cortisol/stress burden during crunch weeks.</td>
+</tr>
+<tr class="odd">
+<td><strong>Viral Anti-Aging Supplements</strong></td>
+<td><strong>~0% proven</strong> human DunedinPACE / GrimAge reversal in large RCTs</td>
+<td><span class="ev-pill ev-weak">Weak / Preclinical</span></td>
+<td class="cite-col">Mostly mouse models, in-vitro studies, or small uncontrolled trials. Included as a critical-thinking contrast against high-ROI fundamentals (sleep, exercise, non-smoking).</td>
+</tr>
+</tbody>
+</table>
+
+      </div>
+
+      <div class="disclaimer">
+        <strong>Scientific Transparency Note:</strong> Numbers in the simulator represent <em>population-level</em> effect sizes synthesized from observational cohorts, Mendelian Randomization, and the CALERIE Phase 2 RCT. Individual biological aging is also shaped by genetics, early-life exposures, and stochastic noise. This tool is designed for CCAI9007 classroom discussion, not clinical or personal diagnosis.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL POPUP: FINAL EPIGENETIC CLOCK REPORT -->
+<div class="modal-backdrop" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <div class="modal-persona">
+        <img class="modal-avatar" id="modal-avatar" src="../assets/images/ccai9007/avatar-alex.jpg" alt="Persona avatar">
+        <div>
+          <h3 id="modal-title" style="margin:0; font-size:1.1rem; color:#fff; border:none;" class="anchored">5-Month Epigenetic Clock Lab Report</h3>
+          <div id="modal-subtitle" style="font-size:0.8rem; color:var(--text-muted);">Cumulative biological burden assay</div>
+        </div>
+      </div>
+      <button class="modal-close" id="btn-close-modal" type="button" aria-label="Close">×</button>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-label">5-Mo Avg DunedinPACE</div>
+        <div class="kpi-val" id="kpi-pace">1.00×</div>
+        <div class="kpi-sub" id="kpi-pace-ci">Band: 0.97–1.03 bio-yr/yr</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Projected 10-Yr GrimAge</div>
+        <div class="kpi-val" id="kpi-grim">+0.0 yrs</div>
+        <div class="kpi-sub">Cumulative AgeAccelGrim</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Bio-Age at Calendar 60</div>
+        <div class="kpi-val" id="kpi-age60">60.0</div>
+        <div class="kpi-sub" id="kpi-age60-sub">If 5-mo pattern persists</div>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <svg id="aging-chart" viewbox="0 0 540 200" role="img" aria-label="Projected biological age vs calendar age"></svg>
+    </div>
+
+    <div class="takeaway-box" id="takeaway-text"></div>
+
+    <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+      <button class="secondary-action" id="btn-modal-evidence" type="button">Inspect Scientific Evidence Ledger</button>
+      <button class="primary-action" id="btn-modal-replay" type="button" style="width:auto; margin-top:0; padding:8px 16px;">Play Again / Try Another Persona</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const TOTAL_MONTHS = 5;
+
+  const PERSONAS = {
+    student: {
+      name: "Alex (HKU Final-Year)",
+      avatar: "/assets/images/ccai9007/avatar-alex.jpg",
+      workHours: 9.0,
+      budget: 4500,
+      baseStress: 38,
+      sesGrimDelta: -0.4,
+      sesPaceDelta: -0.015,
+      sesNote: "University education buffers long-term SES risk, yet tight cash and exam crunches create recurring trade-offs."
+    },
+    analyst: {
+      name: "Mei (Central Analyst)",
+      avatar: "/assets/images/ccai9007/avatar-mei.jpg",
+      workHours: 11.0,
+      budget: 12000,
+      baseStress: 54,
+      sesGrimDelta: -0.8,
+      sesPaceDelta: -0.025,
+      sesNote: "Higher income unlocks cleaner housing and better food, but 11-hour workdays relentlessly squeeze sleep and exercise."
+    },
+    shift: {
+      name: "Uncle Chan (Shift Worker)",
+      avatar: "/assets/images/ccai9007/avatar-chan.jpg",
+      workHours: 10.5,
+      budget: 3200,
+      baseStress: 52,
+      sesGrimDelta: +1.1,
+      sesPaceDelta: +0.04,
+      sesNote: "Lower SES and long shifts highlight Social Determinants of Health: structural constraints accelerate aging even with strong discipline."
+    }
+  };
+
+  const EVENT_POOL = [
+    {
+      title: "Midterm / Project Sprint",
+      desc: "+2.0 h/day mandatory workload and +12 stress this month.",
+      extraHours: 2.0, extraCost: 0, extraStress: 12, extraPm25: 0
+    },
+    {
+      title: "Regional Haze & High PM2.5 Month",
+      desc: "Air quality deteriorates (+0.45 yrs GrimAge equivalent if in dense urban housing).",
+      extraHours: 0, extraCost: 0, extraStress: 5, extraPm25: 0.45
+    },
+    {
+      title: "Rent & Utility Hike",
+      desc: "Fixed living costs jump by HK$900/mo, squeezing your health budget.",
+      extraHours: 0, extraCost: 900, extraStress: 10, extraPm25: 0
+    },
+    {
+      title: "Overtime & Late-Night Social Dinners",
+      desc: "+1.5 h/day time squeeze and +HK$600/mo extra dining spend.",
+      extraHours: 1.5, extraCost: 600, extraStress: 8, extraPm25: 0
+    },
+    {
+      title: "Final Exam / Q4 Deadline Crunch",
+      desc: "+2.5 h/day workload and +15 stress. Protecting 7h sleep gets brutal!",
+      extraHours: 2.5, extraCost: 0, extraStress: 15, extraPm25: 0
+    },
+    {
+      title: "Flu Wave & Family Caregiving",
+      desc: "+1.5 h/day caregiving duties and +HK$500/mo clinic/pharmacy costs.",
+      extraHours: 1.5, extraCost: 500, extraStress: 10, extraPm25: 0
+    },
+    {
+      title: "Calm Routine Month",
+      desc: "No sudden shocks this month — a rare window to recover sleep and habits.",
+      extraHours: 0, extraCost: 0, extraStress: -4, extraPm25: 0
+    }
+  ];
+
+  function drawFiveEvents() {
+    const copy = EVENT_POOL.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, TOTAL_MONTHS);
+  }
+
+  const state = {
+    view: "sim",
+    persona: "student",
+    monthIdx: 0,
+    events: drawFiveEvents(),
+    history: [],
+    sleep: 7.0,
+    exercise: 30,
+    diet: "balanced",
+    housing: "urban",
+    smoke: "none",
+    supp: "off"
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  // Single toggle button between Simulation and Evidence Ledger
+  function setView(nextView) {
+    state.view = nextView;
+    const isEv = state.view === "evidence";
+    $("view-sim").classList.toggle("active", !isEv);
+    $("view-evidence").classList.toggle("active", isEv);
+    const btn = $("btn-toggle-evidence");
+    btn.classList.toggle("active", isEv);
+    btn.textContent = isEv ? "← Back to Simulation" : "Scientific Evidence & Ledger";
+  }
+
+  $("btn-toggle-evidence").addEventListener("click", () => {
+    setView(state.view === "sim" ? "evidence" : "sim");
+  });
+
+  // Modal controls
+  function openModal() {
+    $("report-modal").classList.add("open");
+  }
+  function closeModal() {
+    $("report-modal").classList.remove("open");
+  }
+
+  $("btn-close-modal").addEventListener("click", closeModal);
+  $("report-modal").addEventListener("click", (e) => {
+    if (e.target === $("report-modal")) closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
+  });
+  $("btn-reopen-modal").addEventListener("click", openModal);
+  $("btn-modal-evidence").addEventListener("click", () => {
+    closeModal();
+    setView("evidence");
+  });
+
+  function resetRun() {
+    closeModal();
+    state.monthIdx = 0;
+    state.events = drawFiveEvents();
+    state.history = [];
+    setView("sim");
+    render();
+  }
+
+  $("btn-restart").addEventListener("click", resetRun);
+  $("btn-modal-replay").addEventListener("click", resetRun);
+
+  document.querySelectorAll(".persona-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.persona = btn.dataset.persona;
+      document.querySelectorAll(".persona-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      resetRun();
+    });
+  });
+
+  function setSegmented(containerId, key) {
+    const el = $(containerId);
+    el.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.monthIdx >= TOTAL_MONTHS) return;
+        state[key] = btn.dataset.val;
+        el.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+  }
+
+  $("in-sleep").addEventListener("input", (e) => {
+    state.sleep = parseFloat(e.target.value);
+    render();
+  });
+  $("in-exercise").addEventListener("input", (e) => {
+    state.exercise = parseInt(e.target.value, 10);
+    render();
+  });
+  setSegmented("seg-diet", "diet");
+  setSegmented("seg-housing", "housing");
+  setSegmented("seg-smoke", "smoke");
+  setSegmented("seg-supp", "supp");
+
+  function evaluateMonth(ev) {
+    const p = PERSONAS[state.persona];
+    const dietHours = state.diet === "takeout" ? 0.5 : state.diet === "balanced" ? 1.2 : 1.5;
+    const commuteHours = state.housing === "urban" ? 0.8 : state.housing === "suburban" ? 2.2 : 0.6;
+    const exerciseHours = state.exercise / 60 + (state.exercise >= 30 ? 0.25 : 0);
+    const personalCare = 1.5;
+    const totalHours = p.workHours + ev.extraHours + state.sleep + exerciseHours + dietHours + commuteHours + personalCare;
+
+    const dietCost = state.diet === "takeout" ? 2400 : state.diet === "balanced" ? 3200 : 3600;
+    const housingExtra = state.housing === "premium" ? 3500 : 0;
+    const exerciseCost = state.exercise >= 45 ? 400 : 0;
+    const smokeCost = state.smoke === "none" ? 0 : state.smoke === "social" ? 600 : 2100;
+    const suppCost = state.supp === "on" ? 1800 : 0;
+    const totalCost = dietCost + housingExtra + exerciseCost + smokeCost + suppCost + ev.extraCost;
+
+    const timeDeficit = Math.max(0, totalHours - 24);
+    const moneyDeficit = Math.max(0, totalCost - p.budget);
+
+    let stress = p.baseStress + ev.extraStress;
+    stress += timeDeficit * 14;
+    stress += (moneyDeficit / 1000) * 10;
+    if (state.sleep < 6.5) stress += (6.5 - state.sleep) * 10;
+    if (state.exercise >= 30) stress -= 8;
+    if (state.smoke !== "none") stress -= 4;
+    stress = Math.max(10, Math.min(100, Math.round(stress)));
+
+    const smokeGrim = state.smoke === "none" ? 0 : state.smoke === "social" ? 1.4 : 4.2;
+    const smokePace = state.smoke === "none" ? 0 : state.smoke === "social" ? 0.045 : 0.11;
+
+    const exRatio = Math.min(1, state.exercise / 45);
+    const exGrim = -1.1 * exRatio;
+    const exPace = -0.045 * exRatio;
+
+    const dietGrim = state.diet === "takeout" ? 0.6 : state.diet === "balanced" ? -0.3 : -0.4;
+    const dietPace = state.diet === "takeout" ? 0.025 : state.diet === "balanced" ? -0.01 : -0.028;
+
+    const sleepPenalty = state.sleep < 7 ? (7 - state.sleep) * 0.45 : state.sleep > 8.5 ? 0.2 : -0.25;
+    const sleepPace = state.sleep < 7 ? (7 - state.sleep) * 0.018 : -0.01;
+
+    const pmBase = state.housing === "urban" ? 0.75 : state.housing === "suburban" ? 0.1 : 0.15;
+    const pmEvent = state.housing === "urban" ? ev.extraPm25 : ev.extraPm25 * 0.35;
+    const pmGrim = pmBase + pmEvent;
+    const pmPace = pmGrim * 0.025;
+
+    const stressExtraGrim = Math.max(0, (stress - 45) / 55) * 1.4;
+    const sesStressGrim = p.sesGrimDelta + stressExtraGrim;
+    const sesStressPace = p.sesPaceDelta + Math.max(0, (stress - 45) / 55) * 0.045;
+
+    const suppGrim = state.supp === "on" ? -0.05 : 0;
+    const suppPace = state.supp === "on" ? -0.002 : 0;
+
+    const totalGrim = smokeGrim + exGrim + dietGrim + sleepPenalty + pmGrim + sesStressGrim + suppGrim;
+    const totalPace = Math.max(0.84, Math.min(1.32, 1.0 + smokePace + exPace + dietPace + sleepPace + pmPace + sesStressPace + suppPace));
+
+    return {
+      month: state.monthIdx + 1,
+      event: ev,
+      totalHours,
+      totalCost,
+      timeDeficit,
+      moneyDeficit,
+      stress,
+      totalGrim,
+      totalPace,
+      sleep: state.sleep,
+      exercise: state.exercise,
+      smoke: state.smoke,
+      supp: state.supp
+    };
+  }
+
+  $("btn-commit-month").addEventListener("click", () => {
+    if (state.monthIdx >= TOTAL_MONTHS) return;
+    const snap = evaluateMonth(state.events[state.monthIdx]);
+    state.history.push(snap);
+    state.monthIdx += 1;
+    render();
+    if (state.monthIdx >= TOTAL_MONTHS) {
+      populateModal();
+      openModal();
+    }
+  });
+
+  function drawChart(pace) {
+    const svg = $("aging-chart");
+    const W = 540, H = 200;
+    const padL = 44, padR = 18, padT = 18, padB = 28;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const minAge = 20, maxAge = 60;
+    const minY = 20, maxY = 74;
+    const xOf = (a) => padL + ((a - minAge) / (maxAge - minAge)) * plotW;
+    const yOf = (y) => padT + plotH - ((y - minY) / (maxY - minY)) * plotH;
+
+    const bioEnd = 20 + 40 * pace;
+    const bioLow = 20 + 40 * Math.max(0.82, pace - 0.03);
+    const bioHigh = 20 + 40 * Math.min(1.36, pace + 0.03);
+    const lineColor = pace <= 0.98 ? "#10b981" : pace <= 1.04 ? "#3b82f6" : pace <= 1.10 ? "#f59e0b" : "#ef4444";
+
+    let grid = "";
+    for (let y = 20; y <= 70; y += 10) {
+      const py = yOf(y);
+      grid += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="#1f2937" stroke-width="1"/>`;
+      grid += `<text x="${padL - 8}" y="${py + 4}" fill="#9ca3af" font-size="10" text-anchor="end">${y}</text>`;
+    }
+    for (let a = 20; a <= 60; a += 10) {
+      grid += `<text x="${xOf(a)}" y="${H - 8}" fill="#9ca3af" font-size="10" text-anchor="middle">Age ${a}</text>`;
+    }
+    const bandPts = `${xOf(20)},${yOf(20)} ${xOf(60)},${yOf(bioHigh)} ${xOf(60)},${yOf(bioLow)}`;
+
+    svg.innerHTML = `
+      ${grid}
+      <polygon points="${bandPts}" fill="${lineColor}" opacity="0.16" />
+      <line x1="${xOf(20)}" y1="${yOf(20)}" x2="${xOf(60)}" y2="${yOf(60)}" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5,4" />
+      <line x1="${xOf(20)}" y1="${yOf(20)}" x2="${xOf(60)}" y2="${yOf(bioEnd)}" stroke="${lineColor}" stroke-width="3" />
+      <circle cx="${xOf(60)}" cy="${yOf(bioEnd)}" r="4.5" fill="${lineColor}" />
+      <text x="${xOf(60) - 6}" y="${yOf(60) - 6}" fill="#9ca3af" font-size="10" text-anchor="end">Calendar Age (1.00x)</text>
+      <text x="${xOf(60) - 8}" y="${Math.max(24, yOf(bioEnd) - 8)}" fill="${lineColor}" font-size="11" font-weight="700" text-anchor="end">Projected Bio-Age: ${bioEnd.toFixed(1)}</text>
+    `;
+  }
+
+  function populateModal() {
+    const p = PERSONAS[state.persona];
+    $("modal-avatar").src = p.avatar;
+    $("modal-subtitle").textContent = `${p.name} — 5-Month Cumulative Biological Burden Assay`;
+
+    const avgPace = state.history.reduce((s, h) => s + h.totalPace, 0) / TOTAL_MONTHS;
+    const avgGrim = state.history.reduce((s, h) => s + h.totalGrim, 0) / TOTAL_MONTHS;
+    const overloadMonths = state.history.filter((h) => h.timeDeficit > 0 || h.moneyDeficit > 0).length;
+    const smokeMonths = state.history.filter((h) => h.smoke !== "none").length;
+    const suppMonths = state.history.filter((h) => h.supp === "on").length;
+
+    const paceColor = avgPace <= 0.98 ? "var(--accent-green)" : avgPace <= 1.04 ? "var(--accent-blue)" : avgPace <= 1.10 ? "var(--accent-amber)" : "var(--accent-red)";
+    $("kpi-pace").textContent = `${avgPace.toFixed(2)}×`;
+    $("kpi-pace").style.color = paceColor;
+    $("kpi-pace-ci").textContent = `Band: ${(avgPace - 0.03).toFixed(2)}–${(avgPace + 0.03).toFixed(2)} bio-yr/yr`;
+
+    const grimSign = avgGrim > 0.04 ? "+" : "";
+    $("kpi-grim").textContent = `${grimSign}${avgGrim.toFixed(1)} yrs`;
+    $("kpi-grim").style.color = avgGrim <= 0 ? "var(--accent-green)" : avgGrim <= 1.5 ? "var(--accent-amber)" : "var(--accent-red)";
+
+    const age60 = 20 + 40 * avgPace;
+    $("kpi-age60").textContent = age60.toFixed(1);
+    $("kpi-age60").style.color = paceColor;
+    $("kpi-age60-sub").textContent = age60 <= 60 ? `${(60 - age60).toFixed(1)} yrs younger than calendar` : `${(age60 - 60).toFixed(1)} yrs older than calendar`;
+
+    drawChart(avgPace);
+
+    let debrief = `<strong>5-Month Debrief (${p.name}):</strong> ${p.sesNote} `;
+    if (smokeMonths > 0) {
+      debrief += `Smoking during ${smokeMonths}/5 months heavily accelerated GrimAge despite brief stress relief. `;
+    }
+    if (suppMonths > 0) {
+      debrief += `You spent HK$${(suppMonths * 1800).toLocaleString()} on viral supplements with negligible proven epigenetic clock benefit. `;
+    }
+    if (overloadMonths >= 2) {
+      debrief += `You hit time or budget overload in ${overloadMonths}/5 months, showing how real-world friction erodes healthy intentions. `;
+    }
+    debrief += `Try switching to another persona to compare how structural resources reshape biological aging.`;
+    $("takeaway-text").innerHTML = debrief;
+  }
+
+  function render() {
+    const p = PERSONAS[state.persona];
+    const finished = state.monthIdx >= TOTAL_MONTHS;
+
+    // Stepper
+    let stepperHtml = "";
+    for (let i = 0; i < TOTAL_MONTHS; i++) {
+      const cls = i < state.monthIdx ? "done" : i === state.monthIdx ? "current" : "";
+      const mark = i < state.monthIdx ? "✓" : "";
+      stepperHtml += `<div class="step-pill ${cls}">M${i + 1} ${mark}</div>`;
+    }
+    $("month-stepper").innerHTML = stepperHtml;
+
+    // Active Event Banner
+    if (!finished) {
+      const ev = state.events[state.monthIdx];
+      $("event-content").innerHTML = `<span class="event-tag">Month ${state.monthIdx + 1} Event</span> <strong>${ev.title}:</strong> ${ev.desc}`;
+    } else {
+      $("event-content").innerHTML = `<span class="event-tag" style="background:#10b981;">Complete</span> <strong>5-Month Simulation Complete!</strong> Click <strong>Open 5-Month Epigenetic Clock Report</strong> anytime to review your assay.`;
+    }
+
+    const activeEv = finished ? state.events[TOTAL_MONTHS - 1] : state.events[state.monthIdx];
+    const m = evaluateMonth(activeEv);
+
+    $("left-month-label").textContent = finished ? "Month 5 (Final)" : `Month ${state.monthIdx + 1}`;
+    $("ctrl-month-label").textContent = finished ? "Month 5 (Locked)" : `Month ${state.monthIdx + 1}`;
+    $("val-sleep").textContent = `${state.sleep.toFixed(1)} h`;
+    $("val-exercise").textContent = `${state.exercise} min/d`;
+
+    $("time-readout").textContent = `${m.totalHours.toFixed(1)} / 24.0 h`;
+    $("time-bar").style.width = `${Math.min(100, (m.totalHours / 24) * 100)}%`;
+    $("time-bar").style.background = m.timeDeficit > 0 ? "var(--accent-red)" : "var(--accent-teal)";
+
+    $("money-readout").textContent = `HK$${m.totalCost.toLocaleString()} / HK$${p.budget.toLocaleString()}`;
+    $("money-bar").style.width = `${Math.min(100, (m.totalCost / p.budget) * 100)}%`;
+    $("money-bar").style.background = m.moneyDeficit > 0 ? "var(--accent-red)" : "var(--accent-blue)";
+
+    const stressLbl = m.stress < 40 ? "Low" : m.stress < 68 ? "Moderate" : "High";
+    $("stress-readout").textContent = `${stressLbl} (${m.stress}/100)`;
+    $("stress-bar").style.width = `${m.stress}%`;
+    $("stress-bar").style.background = m.stress < 40 ? "var(--accent-green)" : m.stress < 68 ? "var(--accent-amber)" : "var(--accent-red)";
+
+    const warns = [];
+    if (m.timeDeficit > 0) warns.push(`Time overflow +${m.timeDeficit.toFixed(1)} h/day &rarr; stress spikes.`);
+    if (m.moneyDeficit > 0) warns.push(`Over budget by HK$${m.moneyDeficit.toLocaleString()} &rarr; financial stress spikes.`);
+    const warnEl = $("constraint-warn");
+    if (warns.length) {
+      warnEl.style.display = "block";
+      warnEl.innerHTML = warns.join(" ");
+    } else {
+      warnEl.style.display = "none";
+    }
+
+    $("in-sleep").disabled = finished;
+    $("in-exercise").disabled = finished;
+    const commitBtn = $("btn-commit-month");
+    commitBtn.disabled = finished;
+    if (finished) {
+      commitBtn.textContent = "5-Month Run Complete";
+    } else if (state.monthIdx === TOTAL_MONTHS - 1) {
+      commitBtn.innerHTML = "Lock In Month 5 &rarr; Reveal Epigenetic Clock Report";
+    } else {
+      commitBtn.innerHTML = `Lock In Month ${state.monthIdx + 1} &rarr; Advance to Month ${state.monthIdx + 2}`;
+    }
+
+    $("timeline-count").textContent = `${state.history.length}/${TOTAL_MONTHS} logged`;
+    $("btn-reopen-modal").style.display = finished ? "block" : "none";
+
+    if (state.history.length === 0) {
+      $("month-log").innerHTML = `<div class="log-item" style="color:var(--text-muted);">No months locked in yet. Adjust choices on the right and click <strong>Lock In Month 1</strong>.</div>`;
+    } else {
+      $("month-log").innerHTML = state.history.map((h) => {
+        const deficitTxt = (h.timeDeficit > 0 || h.moneyDeficit > 0)
+          ? `<span style="color:#fca5a5;">Overload</span>`
+          : `<span style="color:#6ee7b7;">Balanced</span>`;
+        const paceReveal = finished ? ` &middot; Pace <strong>${h.totalPace.toFixed(2)}&times;</strong>` : "";
+        return `
+          <div class="log-item">
+            <div class="log-item-head">
+              <span>M${h.month}: ${h.event.title}</span>
+              <span>Stress ${h.stress}</span>
+            </div>
+            <div class="log-item-meta">
+              Sleep ${h.sleep}h &middot; Ex ${h.exercise}m &middot; ${deficitTxt}${paceReveal}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+  }
+
+  render();
+})();
+</script>
+
+
+
+</main> <!-- /main -->
+<script>
+(function () {
+  document.querySelectorAll(".reveal .slides > section").forEach(function (hSec, h) {
+    var vSecs = hSec.querySelectorAll(":scope > section");
+    if (vSecs.length > 0) {
+      vSecs.forEach(function (vSec, v) {
+        vSec.setAttribute("data-chalk-h", String(h));
+        vSec.setAttribute("data-chalk-v", String(v));
+      });
+    } else {
+      hSec.setAttribute("data-chalk-h", String(h));
+      hSec.setAttribute("data-chalk-v", "0");
+    }
+  });
+})();
+</script>
+<script src="../assets/js/print-chalkboard-all.js"></script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/ychsu987\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
