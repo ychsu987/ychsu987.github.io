@@ -1,0 +1,1286 @@
+---
+title: "Designing Mrs. Lin's Smart Home Care Plan"
+subtitle: "Interactive CCAI9007 Lab — Balancing Safety, Privacy, Budget & Adoption for Older Adults"
+page-layout: full
+format:
+  html:
+    toc: false
+---
+
+```{=html}
+<style>
+  .page-columns {
+    grid-template-columns: [screen-start] 0.6rem [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start] 1fr [body-content-end body-end body-end-outset page-end-inset page-end screen-end-inset] 0.6rem [screen-end] !important;
+  }
+  main.content {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding-top: 0.35rem !important;
+  }
+  #title-block-header {
+    display: none;
+  }
+
+  :root {
+    --bg-dark: #090d16;
+    --panel-bg: #111827;
+    --panel-soft: #161f32;
+    --panel-border: #1f2937;
+    --text-main: #f3f4f6;
+    --text-muted: #9ca3af;
+    --text-soft: #cbd5e1;
+    --accent-teal: #14b8a6;
+    --accent-blue: #3b82f6;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-green: #10b981;
+    --accent-purple: #a855f7;
+  }
+
+  #care-app {
+    background: var(--bg-dark);
+    color: var(--text-main);
+    border-radius: 14px;
+    border: 1px solid var(--panel-border);
+    padding: 12px 16px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .ca-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  .ca-title-wrap h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    border: none;
+  }
+  .ca-title-wrap p {
+    margin: 2px 0 0 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .ca-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.18);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .toggle-ref-btn {
+    background: var(--panel-soft);
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .toggle-ref-btn:hover {
+    border-color: var(--accent-teal);
+    color: #fff;
+  }
+  .toggle-ref-btn.active {
+    background: rgba(20, 184, 166, 0.2);
+    border-color: var(--accent-teal);
+    color: #ccfbf1;
+  }
+  .secondary-action {
+    background: var(--panel-soft);
+    color: var(--text-main);
+    border: 1px solid #374151;
+    border-radius: 7px;
+    padding: 6px 11px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .secondary-action:hover {
+    border-color: var(--accent-teal);
+  }
+
+  .view-panel {
+    display: none;
+  }
+  .view-panel.active {
+    display: block;
+  }
+
+  /* Main 2-column above-the-fold grid */
+  .ca-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.9fr) minmax(360px, 1.25fr);
+    gap: 12px;
+    margin-top: 12px;
+    align-items: start;
+  }
+  @media (max-width: 940px) {
+    .ca-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .ca-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-bottom: 10px;
+  }
+  .ca-card:last-child {
+    margin-bottom: 0;
+  }
+  .ca-card h3 {
+    margin: 0 0 8px 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: none;
+  }
+
+  /* Mrs. Lin Profile Card */
+  .profile-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .profile-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--accent-teal);
+    flex-shrink: 0;
+  }
+  .profile-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .ptag {
+    font-size: 0.69rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--panel-soft);
+    border: 1px solid #263248;
+    color: var(--text-soft);
+  }
+  .ptag.warn {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.4);
+    color: #fde68a;
+  }
+
+  /* Budget & Stakeholder Bars */
+  .meter-row {
+    margin-bottom: 8px;
+  }
+  .meter-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    margin-bottom: 3px;
+  }
+  .bar-track {
+    height: 8px;
+    background: #1f2937;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+  .warn-banner {
+    display: none;
+    margin-top: 6px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fecaca;
+    font-size: 0.76rem;
+    line-height: 1.4;
+  }
+
+  /* Option Cards Grid */
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin: 8px 0 5px 0;
+  }
+  .section-label:first-of-type {
+    margin-top: 0;
+  }
+  .opt-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  @media (max-width: 580px) {
+    .opt-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .opt-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    background: var(--panel-soft);
+    color: var(--text-main);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 7px 9px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 0.77rem;
+    line-height: 1.25;
+  }
+  .opt-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: rgba(148, 163, 184, 0.12);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .opt-btn.selected .opt-icon {
+    background: rgba(20, 184, 166, 0.22);
+    border-color: rgba(20, 184, 166, 0.5);
+  }
+  .opt-btn.risk.selected .opt-icon {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: rgba(239, 68, 68, 0.5);
+  }
+  .opt-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .opt-btn:hover {
+    border-color: #4b5563;
+  }
+  .opt-btn.selected {
+    background: rgba(20, 184, 166, 0.16);
+    border-color: var(--accent-teal);
+    color: #ecfeff;
+  }
+  .opt-btn.risk.selected {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: var(--accent-red);
+    color: #fee2e2;
+  }
+  .opt-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .opt-price {
+    font-size: 0.7rem;
+    color: #93c5fd;
+    white-space: nowrap;
+  }
+  .opt-desc {
+    font-size: 0.71rem;
+    color: var(--text-muted);
+  }
+  .opt-btn.selected .opt-desc {
+    color: #cbd5e1;
+  }
+
+  .primary-action {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    border: none;
+    background: linear-gradient(135deg, #14b8a6, #0d9488);
+    color: #042f2e;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: filter 0.15s ease;
+  }
+  .primary-action:hover {
+    filter: brightness(1.08);
+  }
+
+  /* Modal Stress-Test Report */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(3, 7, 18, 0.82);
+    backdrop-filter: blur(5px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-dialog {
+    background: #0f172a;
+    color: #f3f4f6;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    max-width: 740px;
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 18px 20px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+    margin-bottom: 14px;
+  }
+  .modal-close {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .modal-close:hover {
+    border-color: var(--accent-teal);
+    color: #fff;
+  }
+
+  .verdict-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 560px) {
+    .verdict-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .verdict-box {
+    background: #161f32;
+    border: 1px solid #263248;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .verdict-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .verdict-val {
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin: 2px 0;
+  }
+
+  .incident-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .incident-card {
+    background: #161f32;
+    border: 1px solid #263248;
+    border-left-width: 4px;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.81rem;
+    line-height: 1.45;
+  }
+  .incident-card.pass { border-left-color: var(--accent-green); }
+  .incident-card.partial { border-left-color: var(--accent-amber); }
+  .incident-card.fail { border-left-color: var(--accent-red); }
+  .inc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .inc-badge {
+    font-size: 0.69rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .inc-badge.pass { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+  .inc-badge.partial { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+  .inc-badge.fail { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+  .inc-roll {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 0.71rem;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: rgba(148, 163, 184, 0.14);
+    color: #93c5fd;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .discussion-box {
+    background: rgba(59, 130, 246, 0.12);
+    border-left: 3px solid var(--accent-blue);
+    padding: 10px 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: #e2e8f0;
+  }
+
+  /* Dark-mode High-Contrast Reference Table */
+  .ev-table-wrap {
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid #263248;
+    background: #0f172a;
+  }
+  table.ev-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin: 0 !important;
+    background-color: #0f172a !important;
+    color: #f1f5f9 !important;
+    font-size: 0.83rem !important;
+  }
+  table.ev-table thead,
+  table.ev-table thead tr {
+    background-color: #1e293b !important;
+  }
+  table.ev-table th {
+    background-color: #1e293b !important;
+    color: #e2e8f0 !important;
+    font-weight: 700 !important;
+    font-size: 0.75rem !important;
+    text-transform: uppercase;
+    padding: 10px 12px !important;
+    border-bottom: 1px solid #334155 !important;
+    text-align: left;
+  }
+  table.ev-table tbody tr {
+    background-color: #0f172a !important;
+  }
+  table.ev-table tbody tr:nth-child(even) {
+    background-color: #131d33 !important;
+  }
+  table.ev-table td {
+    background-color: transparent !important;
+    color: #e2e8f0 !important;
+    padding: 10px 12px !important;
+    border-bottom: 1px solid #1e293b !important;
+    vertical-align: top;
+    line-height: 1.45;
+  }
+  table.ev-table td strong {
+    color: #ffffff !important;
+  }
+</style>
+
+<div id="care-app">
+  <div class="ca-header">
+    <div class="ca-title-wrap">
+      <h2>Mrs. Lin's Smart Home Care Designer <span class="ca-badge">CCAI9007 Case Lab</span></h2>
+      <p>Design a realistic monitoring-to-action package within budget, then stress-test it against 3 real-world Hong Kong incidents.</p>
+    </div>
+    <div class="header-actions">
+      <button class="secondary-action" id="btn-reset" type="button">Reset Plan</button>
+      <button class="toggle-ref-btn" id="btn-toggle-ref" type="button">Tech &amp; Ethics Reference</button>
+    </div>
+  </div>
+
+  <!-- VIEW 1: DESIGNER -->
+  <div class="view-panel active" id="view-designer">
+    <div class="ca-grid">
+      <!-- LEFT COLUMN: MRS. LIN PROFILE + BUDGET + STAKEHOLDER GAUGES -->
+      <div>
+        <div class="ca-card">
+          <div class="profile-row">
+            <img class="profile-avatar" src="/assets/images/ccai9007/avatar-mrs-lin.jpg" alt="Mrs. Lin cartoon portrait" />
+            <div>
+              <strong style="font-size:0.96rem; color:#fff;">Mrs. Lin, 78 &middot; Living Alone (HK)</strong>
+              <div style="font-size:0.76rem; color:var(--text-soft); margin-top:2px; line-height:1.35;">
+                Two children live overseas. Recently slipped in the kitchen, but <strong>refuses a live-in domestic helper</strong>.
+              </div>
+              <div class="profile-tags">
+                <span class="ptag">Cane / slow gait</span>
+                <span class="ptag">Hypertension &amp; Diabetes</span>
+                <span class="ptag">Mild forgetfulness</span>
+                <span class="ptag warn">Hates cameras</span>
+                <span class="ptag warn">Forgets to charge gadgets</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ca-card">
+          <h3>Family Budget &amp; Stakeholder Balance</h3>
+          <div class="meter-row">
+            <div class="meter-head">
+              <span>One-Time Hardware &amp; Setup Budget</span>
+              <strong id="m-setup">HK$0 / HK$5,000</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="b-setup"></div></div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-head">
+              <span>Monthly Service Subscription</span>
+              <strong id="m-monthly">HK$0 / HK$400/mo</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="b-monthly"></div></div>
+          </div>
+          <hr style="border:none; border-top:1px solid #1f2937; margin:10px 0;" />
+          <div class="meter-row">
+            <div class="meter-head">
+              <span>Mrs. Lin's Dignity &amp; Willingness to Keep Using It</span>
+              <strong id="m-dignity">85 / 100</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="b-dignity"></div></div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-head">
+              <span>Safety &amp; Emergency Coverage</span>
+              <strong id="m-safety">15 / 100</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="b-safety"></div></div>
+          </div>
+          <div class="meter-row" style="margin-bottom:0;">
+            <div class="meter-head">
+              <span>Overseas Family Alert Fatigue (Lower is Better)</span>
+              <strong id="m-fatigue">Low (15/100)</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="b-fatigue"></div></div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px; padding-top:8px; border-top:1px solid #1f2937; font-size:0.72rem; color:var(--text-soft); text-align:center;">
+            <div>Active Compliance<br><strong id="m-comp" style="color:#5eead4; font-size:0.84rem;">72%</strong></div>
+            <div>Hub Uptime<br><strong id="m-uptime" style="color:#93c5fd; font-size:0.84rem;">95%</strong></div>
+            <div>Family Response<br><strong id="m-famrel" style="color:#6ee7b7; font-size:0.84rem;">88%</strong></div>
+          </div>
+          <div class="warn-banner" id="care-warn"></div>
+        </div>
+
+        <div class="ca-card" style="background:rgba(20, 184, 166, 0.08); border-color:rgba(20, 184, 166, 0.3);">
+          <div style="font-size:0.78rem; color:#ccfbf1; line-height:1.45;">
+            <strong>Classroom Challenge:</strong> Pick at least one sensor and one response plan on the right, stay within <strong>HK$5,000 setup / HK$400/mo</strong>, then click <strong>Stress-Test Plan</strong> to see if Mrs. Lin stays safe <em>and</em> keeps the system plugged in!
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: ALL TECH & DESIGN CHOICES (ABOVE THE FOLD) -->
+      <div class="ca-card">
+        <h3>Build Your Care Package <span id="selected-count" style="font-size:0.74rem; color:var(--text-muted); font-weight:500;">0 items selected</span></h3>
+
+        <div class="section-label">1. Personal &amp; Biometric Monitoring (Select any)</div>
+        <div class="opt-grid" id="grp-personal">
+          <button class="opt-btn" data-id="watch" type="button">
+            <span class="opt-icon" aria-hidden="true">&#8986;</span>
+            <span class="opt-body">
+              <div class="opt-top"><span>Smartwatch</span><span class="opt-price">$2,400</span></div>
+              <div class="opt-desc">Fall + PPG · Needs daily charging</div>
+            </span>
+          </button>
+          <button class="opt-btn" data-id="pendant" type="button">
+            <span class="opt-icon" aria-hidden="true">&#128276;</span>
+            <span class="opt-body">
+              <div class="opt-top"><span>Care-on-Call (平安鐘)</span><span class="opt-price">$600 + $120/m</span></div>
+              <div class="opt-desc">Long battery · 24/7 local Cantonese</div>
+            </span>
+          </button>
+          <button class="opt-btn" data-id="bp_cgm" type="button">
+            <span class="opt-icon" aria-hidden="true">&#129658;</span>
+            <span class="opt-body">
+              <div class="opt-top"><span>Voice BP &amp; Glucose</span><span class="opt-price">$950</span></div>
+              <div class="opt-desc">Audio readout for chronic care</div>
+            </span>
+          </button>
+        </div>
+
+        <div class="section-label">2. Ambient Home Sensors (Select any)</div>
+        <div class="opt-grid" id="grp-ambient">
+          <button class="opt-btn risk" data-id="camera" type="button">
+            <span class="opt-icon" aria-hidden="true">&#128249;</span>
+            <span class="opt-body">
+              <div class="opt-top"><span>Indoor Cameras</span><span class="opt-price">$500</span></div>
+              <div class="opt-desc">Cheap video · High privacy risk</div>
+            </span>
+          </button>
+          <button class="opt-btn" data-id="mmwave" type="button">
+            <span class="opt-icon" aria-hidden="true">&#128225;</span>
+            <span class="opt-body">
+              <div class="opt-top"><span>mmWave Fall Radar</span><span class="opt-price">$1,800</span></div>
+              <div class="opt-desc">Zero-video kitchen/bath fall detect</div>
+            </span>
+          </button>
+          <button class="opt-btn" data-id="stove" type="button">
+            <span class="opt-icon" aria-hidden="true">&#128293;</span>
+            <span class="opt-body">
+              <div class="opt-top"><span>Smart Stove Shut-Off</span><span class="opt-price">$950</span></div>
+              <div class="opt-desc">Auto gas &amp; smoke hazard cutoff</div>
+            </span>
+          </button>
+          <button class="opt-btn" data-id="bedmat" type="button">
+            <span class="opt-icon" aria-hidden="true">&#128719;</span>
+            <span class="opt-body">
+              <div class="opt-top"><span>Bed &amp; Door Sensors</span><span class="opt-price">$850</span></div>
+              <div class="opt-desc">Passive sleep &amp; night-trip tracking</div>
+            </span>
+          </button>
+        </div>
+
+        <div class="section-label">3. Monitor-to-Action Response (Choose one)</div>
+        <div class="opt-grid" id="grp-action">
+          <button class="opt-btn selected" data-radio="action" data-id="raw_push" type="button">
+            <span class="opt-icon" aria-hidden="true">&#128241;</span>
+            <span class="opt-body">
+              <div class="opt-top"><span>Raw Overseas Alerts</span><span class="opt-price">$0</span></div>
+              <div class="opt-desc">Every ping to kids · Alert fatigue</div>
+            </span>
+          </button>
+          <button class="opt-btn" data-radio="action" data-id="ifttt" type="button">
+            <span class="opt-icon" aria-hidden="true">&#9881;&#65039;</span>
+            <span class="opt-body">
+              <div class="opt-top"><span>Rule Automation</span><span class="opt-price">$350</span></div>
+              <div class="opt-desc">Auto lights/shutoff · No triage</div>
+            </span>
+          </button>
+          <button class="opt-btn" data-radio="action" data-id="llm_local" type="button">
+            <span class="opt-icon" aria-hidden="true">&#129302;</span>
+            <span class="opt-body">
+              <div class="opt-top"><span>AI Triage + Local Help</span><span class="opt-price">$180/m</span></div>
+              <div class="opt-desc">Cantonese voice check · Dispatches help</div>
+            </span>
+          </button>
+        </div>
+
+        <div class="section-label">4. Onboarding &amp; UI Strategy (Choose one)</div>
+        <div class="opt-grid" id="grp-ui">
+          <button class="opt-btn selected" data-radio="ui" data-id="quiet_install" type="button">
+            <span class="opt-icon" aria-hidden="true">&#128230;</span>
+            <span class="opt-body">
+              <div class="opt-top"><span>Install Quietly</span><span class="opt-price">$0</span></div>
+              <div class="opt-desc">Default English UI · Low adoption</div>
+            </span>
+          </button>
+          <button class="opt-btn" data-radio="ui" data-id="codesign_ui" type="button">
+            <span class="opt-icon" aria-hidden="true">&#129309;</span>
+            <span class="opt-body">
+              <div class="opt-top"><span>Co-Design + Large UI</span><span class="opt-price">$300</span></div>
+              <div class="opt-desc">Cantonese voice · Boosts TAM trust</div>
+            </span>
+          </button>
+        </div>
+
+        <button class="primary-action" id="btn-run-test" type="button">Stress-Test Plan Against 3 Real Incidents &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: TECH & ETHICS REFERENCE -->
+  <div class="view-panel" id="view-ref">
+    <div class="ca-card" style="margin-top:12px;">
+      <h3>Health Monitoring Technology &amp; Ethics Reference</h3>
+      <p style="font-size:0.83rem; color:var(--text-soft); margin:0 0 12px 0; line-height:1.5;">
+        Key concepts from <em>Older Adults Health Monitoring</em> (CCAI9007): effective aging-in-place technology must bridge <strong>sensing &rarr; action</strong> while respecting the <strong>Technology Acceptance Model (TAM)</strong> and the <strong>Privacy vs. Safety trade-off</strong>.
+      </p>
+
+      <div class="ev-table-wrap">
+        <table class="ev-table">
+          <thead>
+            <tr>
+              <th style="width:22%;">Category / Principle</th>
+              <th style="width:36%;">Strengths &amp; Capabilities</th>
+              <th style="width:42%;">Real-World Friction &amp; Ethical Risk</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Wearables (Smartwatch / PPG)</strong></td>
+              <td>Continuous heart rate, ECG, fall detection, and activity tracking via PPG &amp; accelerometer.</td>
+              <td>High abandonment among older adults with forgetfulness if daily charging or small touchscreens are required.</td>
+            </tr>
+            <tr>
+              <td><strong>Ambient Assisted Living (mmWave vs. Cameras)</strong></td>
+              <td>Zero user compliance needed (no charging/wearing). mmWave radar detects falls in kitchens &amp; bathrooms without recording video.</td>
+              <td>Cameras trigger strong perceived surveillance &amp; loss of dignity; older adults frequently unplug or cover them.</td>
+            </tr>
+            <tr>
+              <td><strong>Monitor-to-Action &amp; Offline Support</strong></td>
+              <td>Connects alerts to actionable help: rule-based automation (IFTTT), LLM voice check-in, and HK local services (e.g., 平安鐘 / SCHSA).</td>
+              <td>Unfiltered alerts sent to overseas children cause severe alert fatigue and helplessness across time zones.</td>
+            </tr>
+            <tr>
+              <td><strong>Technology Acceptance Model (TAM)</strong></td>
+              <td>Adoption depends on <strong>Perceived Usefulness</strong> and <strong>Perceived Ease of Use</strong> &mdash; not just technical accuracy.</td>
+              <td>Poor UI/instructions can cause dangerous medical errors (e.g., FDA Trividia blood glucose monitor safety alert).</td>
+            </tr>
+            <tr>
+              <td><strong>Data Ownership &amp; Autonomy</strong></td>
+              <td>Co-designing consent rules (who sees what, and when) builds trust between older adults and caregivers.</td>
+              <td>Key ethical question: <em>Who owns Mrs. Lin's health data &mdash; Mrs. Lin, her overseas children, or the device company?</em></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL POPUP: 3-INCIDENT STRESS TEST REPORT -->
+<div class="modal-backdrop" id="test-modal" role="dialog" aria-modal="true" aria-labelledby="tm-title">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <img class="profile-avatar" style="width:50px; height:50px;" src="/assets/images/ccai9007/avatar-mrs-lin.jpg" alt="Mrs. Lin" />
+        <div>
+          <h3 id="tm-title" style="margin:0; font-size:1.08rem; color:#fff; border:none;">3-Incident Stress-Test Report</h3>
+          <div id="tm-sub" style="font-size:0.79rem; color:var(--text-muted);">How your care plan performed over 30 days in Hong Kong</div>
+        </div>
+      </div>
+      <button class="modal-close" id="btn-close-modal" type="button" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="verdict-grid">
+      <div class="verdict-box">
+        <div class="verdict-label">Mrs. Lin Compliance</div>
+        <div class="verdict-val" id="v-comp">75% / 95%</div>
+      </div>
+      <div class="verdict-box">
+        <div class="verdict-label">Family Alert Response</div>
+        <div class="verdict-val" id="v-famrel">85%</div>
+      </div>
+      <div class="verdict-box">
+        <div class="verdict-label">Safety Coverage</div>
+        <div class="verdict-val" id="v-safety">85/100</div>
+      </div>
+    </div>
+
+    <div class="incident-list" id="incident-results"></div>
+
+    <div class="discussion-box" id="discussion-prompt"></div>
+
+    <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+      <button class="secondary-action" id="btn-modal-ref" type="button">Tech &amp; Ethics Reference</button>
+      <button class="secondary-action" id="btn-modal-reroll" type="button">&#127922; Re-Run 30 Days (New Random Roll)</button>
+      <button class="primary-action" id="btn-modal-tweak" type="button" style="width:auto; margin-top:0; padding:8px 16px;">Tweak Plan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const MAX_SETUP = 5000;
+  const MAX_MONTHLY = 400;
+
+  const ITEMS = {
+    watch: { setup: 2400, monthly: 0, safety: 24, dignity: -14, fatigue: 10 },
+    pendant: { setup: 600, monthly: 120, safety: 22, dignity: +4, fatigue: -10 },
+    bp_cgm: { setup: 950, monthly: 0, safety: 16, dignity: +2, fatigue: 4 },
+    camera: { setup: 500, monthly: 0, safety: 18, dignity: -42, fatigue: 16 },
+    mmwave: { setup: 1800, monthly: 0, safety: 28, dignity: +8, fatigue: 4 },
+    stove: { setup: 950, monthly: 0, safety: 20, dignity: +4, fatigue: 2 },
+    bedmat: { setup: 850, monthly: 0, safety: 12, dignity: +4, fatigue: 6 },
+    raw_push: { setup: 0, monthly: 0, safety: 4, dignity: -4, fatigue: 32 },
+    ifttt: { setup: 350, monthly: 0, safety: 12, dignity: +4, fatigue: 12 },
+    llm_local: { setup: 0, monthly: 180, safety: 22, dignity: +8, fatigue: -18 },
+    quiet_install: { setup: 0, monthly: 0, safety: 0, dignity: -14, fatigue: 8 },
+    codesign_ui: { setup: 300, monthly: 0, safety: 8, dignity: +18, fatigue: -8 }
+  };
+
+  const state = {
+    view: "designer",
+    multi: new Set(),
+    action: "raw_push",
+    ui: "quiet_install"
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function setView(nextView) {
+    state.view = nextView;
+    const isRef = nextView === "ref";
+    $("view-designer").classList.toggle("active", !isRef);
+    $("view-ref").classList.toggle("active", isRef);
+    const btn = $("btn-toggle-ref");
+    btn.classList.toggle("active", isRef);
+    btn.textContent = isRef ? "← Back to Designer" : "Tech & Ethics Reference";
+  }
+
+  $("btn-toggle-ref").addEventListener("click", () => {
+    setView(state.view === "designer" ? "ref" : "designer");
+  });
+
+  // Multi-select buttons
+  document.querySelectorAll("#grp-personal .opt-btn, #grp-ambient .opt-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      if (state.multi.has(id)) {
+        state.multi.delete(id);
+        btn.classList.remove("selected");
+      } else {
+        state.multi.add(id);
+        btn.classList.add("selected");
+      }
+      render();
+    });
+  });
+
+  // Radio buttons
+  document.querySelectorAll(".opt-btn[data-radio]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const group = btn.dataset.radio;
+      const id = btn.dataset.id;
+      state[group] = id;
+      document.querySelectorAll(`.opt-btn[data-radio="${group}"]`).forEach((b) => {
+        b.classList.toggle("selected", b === btn);
+      });
+      render();
+    });
+  });
+
+  function resetPlan() {
+    state.multi.clear();
+    state.action = "raw_push";
+    state.ui = "quiet_install";
+    document.querySelectorAll("#grp-personal .opt-btn, #grp-ambient .opt-btn").forEach((b) => b.classList.remove("selected"));
+    document.querySelectorAll(".opt-btn[data-radio]").forEach((b) => {
+      b.classList.toggle("selected", b.dataset.id === "raw_push" || b.dataset.id === "quiet_install");
+    });
+    render();
+  }
+  $("btn-reset").addEventListener("click", resetPlan);
+
+  function computeMetrics() {
+    const activeIds = [...state.multi, state.action, state.ui];
+    let setup = 0, monthly = 0;
+    let safety = 12, dignity = 82, fatigue = 18;
+
+    for (const id of activeIds) {
+      const it = ITEMS[id];
+      setup += it.setup;
+      monthly += it.monthly;
+      safety += it.safety;
+      dignity += it.dignity;
+      fatigue += it.fatigue;
+    }
+
+    // Extra gadget clutter penalty if >= 4 hardware sensors
+    if (state.multi.size >= 4) {
+      dignity -= (state.multi.size - 3) * 8;
+      fatigue += (state.multi.size - 3) * 6;
+    }
+
+    safety = Math.max(5, Math.min(100, safety));
+    dignity = Math.max(5, Math.min(100, dignity));
+    fatigue = Math.max(5, Math.min(100, fatigue));
+
+    // Probabilistic compliance & hub uptime driven by Dignity + Co-Design (TAM)
+    const coDesignBoost = state.ui === "codesign_ui" ? 0.16 : 0;
+    const dignityFactor = (dignity - 50) / 100; // -0.45 to +0.50
+    const watchComp = Math.max(0.15, Math.min(0.82, 0.42 + dignityFactor * 0.45 + coDesignBoost));
+    const pendantComp = Math.max(0.35, Math.min(0.95, 0.72 + dignityFactor * 0.30 + coDesignBoost));
+    const bpComp = Math.max(0.25, Math.min(0.92, 0.58 + dignityFactor * 0.35 + coDesignBoost));
+    const activeComp = Math.round(((watchComp + pendantComp + bpComp) / 3) * 100);
+
+    // Passive hub stays plugged in unless privacy/dignity collapses (e.g., indoor cameras!)
+    let hubUptime = 0.96;
+    if (state.multi.has("camera")) hubUptime -= 0.48;
+    if (dignity < 55) hubUptime -= (55 - dignity) * 0.009;
+    if (state.ui === "codesign_ui") hubUptime += 0.06;
+    hubUptime = Math.max(0.20, Math.min(0.98, hubUptime));
+
+    // Overseas family response reliability (degrades when alert fatigue is high)
+    const familyAlertRel = Math.max(0.35, Math.min(0.96, 1.0 - (fatigue / 100) * 0.62));
+
+    return {
+      setup, monthly, safety, dignity, fatigue,
+      overSetup: setup > MAX_SETUP,
+      overMonthly: monthly > MAX_MONTHLY,
+      watchComp, pendantComp, bpComp, activeComp, hubUptime, familyAlertRel
+    };
+  }
+
+  function render() {
+    const m = computeMetrics();
+    $("selected-count").textContent = `${state.multi.size} sensor${state.multi.size === 1 ? "" : "s"} selected`;
+
+    $("m-setup").textContent = `HK$${m.setup.toLocaleString()} / HK$${MAX_SETUP.toLocaleString()}`;
+    $("b-setup").style.width = `${Math.min(100, (m.setup / MAX_SETUP) * 100)}%`;
+    $("b-setup").style.background = m.overSetup ? "var(--accent-red)" : "var(--accent-blue)";
+
+    $("m-monthly").textContent = `HK$${m.monthly}/mo / HK$${MAX_MONTHLY}/mo`;
+    $("b-monthly").style.width = `${Math.min(100, (m.monthly / MAX_MONTHLY) * 100)}%`;
+    $("b-monthly").style.background = m.overMonthly ? "var(--accent-red)" : "var(--accent-teal)";
+
+    $("m-dignity").textContent = `${m.dignity} / 100`;
+    $("b-dignity").style.width = `${m.dignity}%`;
+    $("b-dignity").style.background = m.dignity >= 65 ? "var(--accent-green)" : m.dignity >= 45 ? "var(--accent-amber)" : "var(--accent-red)";
+
+    $("m-safety").textContent = `${m.safety} / 100`;
+    $("b-safety").style.width = `${m.safety}%`;
+    $("b-safety").style.background = m.safety >= 65 ? "var(--accent-green)" : m.safety >= 40 ? "var(--accent-amber)" : "var(--accent-red)";
+
+    const fatLbl = m.fatigue <= 35 ? "Low" : m.fatigue <= 60 ? "Moderate" : "High";
+    $("m-fatigue").textContent = `${fatLbl} (${m.fatigue}/100)`;
+    $("b-fatigue").style.width = `${m.fatigue}%`;
+    $("b-fatigue").style.background = m.fatigue <= 35 ? "var(--accent-green)" : m.fatigue <= 60 ? "var(--accent-amber)" : "var(--accent-red)";
+
+    const uptimePct = Math.round(m.hubUptime * 100);
+    const famRelPct = Math.round(m.familyAlertRel * 100);
+    $("m-comp").textContent = `${m.activeComp}%`;
+    $("m-comp").style.color = m.activeComp >= 70 ? "#6ee7b7" : m.activeComp >= 50 ? "#fde68a" : "#fca5a5";
+    $("m-uptime").textContent = `${uptimePct}%`;
+    $("m-uptime").style.color = uptimePct >= 80 ? "#93c5fd" : uptimePct >= 55 ? "#fde68a" : "#fca5a5";
+    $("m-famrel").textContent = `${famRelPct}%`;
+    $("m-famrel").style.color = famRelPct >= 75 ? "#6ee7b7" : famRelPct >= 55 ? "#fde68a" : "#fca5a5";
+
+    const warns = [];
+    if (m.overSetup) warns.push(`Over setup budget by HK$${(m.setup - MAX_SETUP).toLocaleString()}.`);
+    if (m.overMonthly) warns.push(`Over monthly subscription limit by HK$${m.monthly - MAX_MONTHLY}/mo.`);
+    if (state.multi.has("camera")) warns.push(`Privacy Alert: Indoor cameras cut Hub Uptime to ~${uptimePct}% — Mrs. Lin may unplug or cover them!`);
+    if (m.fatigue >= 60) warns.push(`Alert Fatigue Risk: Overseas children may mute notifications (Response drops to ~${famRelPct}%).`);
+    const wEl = $("care-warn");
+    if (warns.length) {
+      wEl.style.display = "block";
+      wEl.innerHTML = warns.join("<br>");
+    } else {
+      wEl.style.display = "none";
+    }
+  }
+
+  function openModal() { $("test-modal").classList.add("open"); }
+  function closeModal() { $("test-modal").classList.remove("open"); }
+
+  $("btn-close-modal").addEventListener("click", closeModal);
+  $("btn-modal-tweak").addEventListener("click", closeModal);
+  $("test-modal").addEventListener("click", (e) => { if (e.target === $("test-modal")) closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+  $("btn-modal-ref").addEventListener("click", () => { closeModal(); setView("ref"); });
+
+  function roll(prob) {
+    return Math.random() < prob;
+  }
+
+  function runSimulation() {
+    const m = computeMetrics();
+    const has = (id) => state.multi.has(id);
+    const hasLocal = has("pendant") || state.action === "llm_local";
+
+    // Global 30-day hub unplug roll (if she unplugged the hub due to low dignity/cameras, passive sensors go offline!)
+    const hubOnline = roll(m.hubUptime);
+    const hubRollText = hubOnline
+      ? `Hub Uptime (${Math.round(m.hubUptime * 100)}%) → ONLINE`
+      : `Hub Uptime (${Math.round(m.hubUptime * 100)}%) → UNPLUGGED by Mrs. Lin!`;
+
+    const SCENARIO_POOL = [
+      () => {
+        // 1. 2:15 AM Bathroom Slip
+        const title = "2:15 AM Slip in the Bathroom";
+        if (has("mmwave") && hubOnline && hasLocal) {
+          return {
+            status: "pass", title,
+            text: "mmWave radar detected the fall with zero video, and local escalation / 平安鐘 dispatched help within minutes (no overseas delay).",
+            rollTag: `${hubRollText} · Local Escalation → DISPATCHED`
+          };
+        }
+        if (has("mmwave") && hubOnline && !hasLocal) {
+          const kidsSaw = roll(m.familyAlertRel);
+          return {
+            status: kidsSaw ? "partial" : "fail", title,
+            text: kidsSaw
+              ? "mmWave detected the fall, and her overseas daughter saw the ping — but had to scramble across time zones to call a HK neighbor."
+              : "Family Alert Fatigue failure! mmWave detected the fall, but her overseas children had muted late-night app pings after too many false alarms!",
+            rollTag: `${hubRollText} · Family Response (${Math.round(m.familyAlertRel * 100)}%) → ${kidsSaw ? "SEEN" : "MUTED / MISSED"}`
+          };
+        }
+        if (has("mmwave") && !hubOnline) {
+          return {
+            status: "fail", title,
+            text: "Non-compliance failure! You installed mmWave radar, but Mrs. Lin unplugged the home hub earlier because she felt uncomfortable with the setup.",
+            rollTag: hubRollText
+          };
+        }
+        if (has("watch")) {
+          const woreWatch = roll(m.watchComp);
+          const tag = `Smartwatch Compliance (${Math.round(m.watchComp * 100)}%) → ${woreWatch ? "WORN" : "LEFT ON CHARGER"}`;
+          if (woreWatch && hasLocal) {
+            return { status: "pass", title, text: "Lucky night — Mrs. Lin remembered to wear her charged smartwatch, triggering local emergency support.", rollTag: tag };
+          }
+          if (woreWatch) {
+            const kidsSaw = roll(m.familyAlertRel);
+            return {
+              status: kidsSaw ? "partial" : "fail", title,
+              text: kidsSaw
+                ? "Watch detected the fall, but her overseas children had to scramble across time zones to find local help."
+                : "Watch detected the fall, but her overseas children had muted notifications due to alert fatigue!",
+              rollTag: `${tag} · Family Alert (${Math.round(m.familyAlertRel * 100)}%) → ${kidsSaw ? "SEEN" : "MISSED"}`
+            };
+          }
+          return {
+            status: "fail", title,
+            text: "Non-compliance failure! Mrs. Lin forgot to put her smartwatch back on after charging it before bed — leaving an overnight blind spot.",
+            rollTag: tag
+          };
+        }
+        if (has("pendant")) {
+          const worePendant = roll(m.pendantComp);
+          const tag = `Pendant Compliance (${Math.round(m.pendantComp * 100)}%) → ${worePendant ? "WORN" : "LEFT ON NIGHTSTAND"}`;
+          return worePendant
+            ? { status: "pass", title, text: "Mrs. Lin pressed her 平安鐘 pendant and Cantonese 24/7 local support dispatched help promptly.", rollTag: tag }
+            : { status: "fail", title, text: "Non-compliance failure! Mrs. Lin left her pendant on the nightstand before using the bathroom.", rollTag: tag };
+        }
+        return {
+          status: "fail", title,
+          text: "No fall sensor or pendant was in place. Mrs. Lin had to wait until morning to reach her phone.",
+          rollTag: "No fall detection installed"
+        };
+      },
+
+      () => {
+        // 2. Unattended Kitchen Stove
+        const title = "Forgot Soup on the Kitchen Stove";
+        if (has("stove") && hubOnline) {
+          return {
+            status: "pass", title,
+            text: "Smart stove sensor detected overheating and cut the gas automatically before smoke filled the flat.",
+            rollTag: hubRollText
+          };
+        }
+        if (has("stove") && !hubOnline) {
+          return {
+            status: "fail", title,
+            text: "Non-compliance failure! The smart stove hub was unplugged by Mrs. Lin earlier in the month — a neighbor smelled burnt soup in the corridor.",
+            rollTag: hubRollText
+          };
+        }
+        if (state.action === "ifttt" && hubOnline) {
+          const kidsSaw = roll(m.familyAlertRel);
+          return {
+            status: kidsSaw ? "partial" : "fail", title,
+            text: kidsSaw
+              ? "Rule automation sent a warning and her overseas son called Mrs. Lin in time to turn off the stove."
+              : "Family Alert Fatigue failure! Rule automation pinged overseas, but notifications were muted due to alert fatigue — a neighbor smelled burnt soup!",
+            rollTag: `${hubRollText} · Family Response (${Math.round(m.familyAlertRel * 100)}%) → ${kidsSaw ? "ANSWERED" : "MUTED / MISSED"}`
+          };
+        }
+        return {
+          status: "fail", title,
+          text: "No stove or gas sensor installed. A neighbor knocked on the door after smelling smoke in the hallway.",
+          rollTag: "No kitchen hazard sensor"
+        };
+      },
+
+      () => {
+        // 3. Afternoon Mild Hypoglycemia & Dizziness
+        const title = "Afternoon Mild Hypoglycemia & Dizziness";
+        if (has("bp_cgm")) {
+          const usedKit = roll(m.bpComp);
+          const tag = `BP/Glucose Kit Compliance (${Math.round(m.bpComp * 100)}%) → ${usedKit ? "USED" : "SKIPPED"}`;
+          if (usedKit && state.action === "llm_local") {
+            return { status: "pass", title, text: "Voice-guided glucose kit flagged low blood sugar, and Cantonese AI check-in reminded Mrs. Lin to take glucose tablets.", rollTag: tag };
+          }
+          if (usedKit) {
+            const kidsSaw = roll(m.familyAlertRel);
+            return {
+              status: kidsSaw ? "partial" : "fail", title,
+              text: kidsSaw
+                ? "Mrs. Lin checked her reading and her overseas daughter saw the alert in time to call and remind her to eat."
+                : "Family Alert Fatigue failure! Mrs. Lin logged a low glucose reading, but her children had silenced app alerts and missed it.",
+              rollTag: `${tag} · Family Response (${Math.round(m.familyAlertRel * 100)}%) → ${kidsSaw ? "CALLED" : "MUTED / MISSED"}`
+            };
+          }
+          return {
+            status: "fail", title,
+            text: "Non-compliance failure! Mrs. Lin found the glucose kit tedious and skipped her afternoon check — she felt dizzy until a friend called.",
+            rollTag: tag
+          };
+        }
+        return {
+          status: "fail", title,
+          text: "No targeted chronic-disease kit installed. Subtle blood sugar dips went unnoticed until dizziness set in.",
+          rollTag: "No BP/Glucose kit installed"
+        };
+      },
+
+      () => {
+        // 4. 3:30 AM Repeated Bathroom Trips (UTI / Dehydration Early Signal)
+        const title = "3:30 AM Repeated Bathroom Trips (Early UTI Signal)";
+        if (has("bedmat") && hubOnline) {
+          if (state.action === "llm_local") {
+            return {
+              status: "pass", title,
+              text: "Under-mattress & door sensors quietly spotted 4+ nights of frequent bathroom trips; AI triage scheduled a gentle daytime clinic check-in.",
+              rollTag: hubRollText
+            };
+          }
+          const kidsSaw = roll(m.familyAlertRel);
+          return {
+            status: kidsSaw ? "partial" : "fail", title,
+            text: kidsSaw
+              ? "Sensors logged the pattern, but raw alerts woke her children overseas at 3:30 AM without clinical context."
+              : "Sensors logged the pattern, but her overseas children ignored the alert due to notification fatigue.",
+            rollTag: `${hubRollText} · Alert Read (${Math.round(m.familyAlertRel * 100)}%) → ${kidsSaw ? "READ" : "IGNORED"}`
+          };
+        }
+        return {
+          status: "partial", title,
+          text: has("bedmat")
+            ? "Bed sensor hub was unplugged earlier in the month, missing this early-warning trend."
+            : "Without passive routine sensors, subtle early-warning changes in nighttime habits went undetected.",
+          rollTag: has("bedmat") ? hubRollText : "No passive routine sensor"
+        };
+      },
+
+      () => {
+        // 5. False Alarm Stress Test (Dropped Cane at 1:40 AM)
+        const title = "False Alarm: Dropped Cane Loudly at 1:40 AM";
+        if (state.action === "llm_local") {
+          return {
+            status: "pass", title,
+            text: "AI voice check-in asked in Cantonese if she was okay — Mrs. Lin replied 'Just dropped my cane!' No overseas panic, zero alert fatigue.",
+            rollTag: "AI Voice Triage → FALSE ALARM FILTERED"
+          };
+        }
+        if (state.action === "raw_push") {
+          return {
+            status: "fail", title,
+            text: "Raw push alerts blasted her overseas children in panic at 1:40 AM. Repeated false alarms make families mute future real emergencies!",
+            rollTag: `Alert Fatigue: ${m.fatigue}/100 → OVERSEAS PANIC`
+          };
+        }
+        return {
+          status: "partial", title,
+          text: "Rule automation turned on hallway lights, but without voice triage her family still received an ambiguous midnight alert.",
+          rollTag: "No voice triage layer"
+        };
+      },
+
+      () => {
+        // 6. Week 3 Privacy & Adoption Audit
+        const title = "Week 3: The 'Unplugging' & Privacy Audit";
+        if (has("camera")) {
+          const covered = !hubOnline || roll(0.75);
+          return covered
+            ? { status: "fail", title, text: "Mrs. Lin felt watched in her own living room and draped a towel over the Wi-Fi camera. Cheap surveillance destroys trust.", rollTag: "Camera Privacy Roll → COVERED / UNPLUGGED" }
+            : { status: "partial", title, text: "Mrs. Lin reluctantly left the camera on this month, but told her daughter she feels like a prisoner at home.", rollTag: "Camera Privacy Roll → HIGH RESENTMENT" };
+        }
+        if (state.ui === "codesign_ui" && m.dignity >= 70) {
+          return {
+            status: "pass", title,
+            text: "Because you co-designed the large-font Cantonese interface and respected her privacy, Mrs. Lin proudly showed the setup to her mahjong friends!",
+            rollTag: `Dignity ${m.dignity}/100 + Co-Design → HIGH ADOPTION`
+          };
+        }
+        const keptUsing = roll(m.activeComp / 100);
+        return keptUsing
+          ? { status: "partial", title, text: "Mrs. Lin tolerated the system this month, though the non-localized UI still confuses her whenever notifications pop up.", rollTag: `Adoption Roll (${m.activeComp}%) → TOLERATED` }
+          : { status: "fail", title, text: "Non-compliance! Without co-design or Cantonese instructions, Mrs. Lin grew frustrated and tucked the gadgets into a drawer.", rollTag: `Adoption Roll (${m.activeComp}%) → ABANDONED` };
+      }
+    ];
+
+    // Shuffle and pick 3 random incidents every run
+    const shuffled = SCENARIO_POOL.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    const picked = shuffled.slice(0, 3).map((fn) => fn());
+
+    const famRelPct = Math.round(m.familyAlertRel * 100);
+    $("v-comp").textContent = `${m.activeComp}% / ${Math.round(m.hubUptime * 100)}%`;
+    $("v-comp").style.color = (m.activeComp >= 65 && m.hubUptime >= 0.8) ? "var(--accent-green)" : "var(--accent-amber)";
+    $("v-famrel").textContent = `${famRelPct}%`;
+    $("v-famrel").style.color = famRelPct >= 75 ? "var(--accent-green)" : famRelPct >= 55 ? "var(--accent-amber)" : "var(--accent-red)";
+    $("v-safety").textContent = `${m.safety}/100`;
+    $("v-safety").style.color = m.safety >= 65 ? "var(--accent-green)" : m.safety >= 40 ? "var(--accent-amber)" : "var(--accent-red)";
+
+    const budgetNote = (m.overSetup || m.overMonthly)
+      ? " (Exceeded family budget!)"
+      : " (Within budget)";
+    $("tm-sub").textContent = `3 random incidents rolled from 6 real HK scenarios${budgetNote}`;
+
+    $("incident-results").innerHTML = picked.map((inc) => `
+      <div class="incident-card ${inc.status}">
+        <div class="inc-head">
+          <span>${inc.title}</span>
+          <span class="inc-badge ${inc.status}">${inc.status}</span>
+        </div>
+        <div style="color:#cbd5e1;">${inc.text}</div>
+        <div class="inc-roll">${inc.rollTag}</div>
+      </div>
+    `).join("");
+
+    const fails = picked.filter((x) => x.status === "fail").length;
+    let prompt = `<strong>Classroom Debrief:</strong> `;
+    if (!hubOnline) {
+      prompt += `Notice how <strong>low dignity caused Mrs. Lin to unplug the hub</strong>, knocking out even good sensors! `;
+    } else if (fails > 0) {
+      prompt += `Click <strong>Re-Run 30 Days</strong> a few times — when compliance is below 70%, a plan might get lucky once and fail the next month! `;
+    } else {
+      prompt += `All 3 incidents handled smoothly! Click <strong>Re-Run 30 Days</strong> to test if your plan stays reliable across different random emergencies. `;
+    }
+    prompt += `<strong>Ethical question:</strong> Who owns Mrs. Lin's daily sensor logs, and does she have the right to turn monitoring off?`;
+    $("discussion-prompt").innerHTML = prompt;
+
+    openModal();
+  }
+
+  $("btn-run-test").addEventListener("click", runSimulation);
+  $("btn-modal-reroll").addEventListener("click", runSimulation);
+
+  render();
+})();
+</script>
+```
