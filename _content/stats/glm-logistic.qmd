@@ -505,6 +505,10 @@ Now you can read the entire statistical engine behind `DESeq2` (@love2014moderat
 3. **Bayesian / Empirical Bayes Shrinkage:** With only $n=3$ replicates per group, $\hat{\alpha}_g$ is noisy $\implies$ shrink $\hat{\alpha}_g$ toward a gene-wide prior trend (preview of **Lecture 9**!).
 4. **Inference & Correction:** Test $H_0: \beta_{g1} = 0$ via **Wald test** or **LRT** (Lecture 7), then apply **Benjamini–Hochberg FDR** across 20,000 genes.
 
+::: {.callout-note}
+**Practice (Tutorial 8, Questions 1–4):** Practice logistic odds ratios, Poisson depth offsets, Gamma-Poisson overdispersion, and simulate false positives in the interactive WebR lab in Tutorial 8.
+:::
+
 ## Logistic Regression Pitfall: Complete Separation {.smaller}
 
 Suppose a rare somatic mutation $x \in \{0, 1\}$ occurs in **10/10 cancer patients** and **0/10 healthy controls**:

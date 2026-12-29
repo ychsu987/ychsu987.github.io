@@ -2,19 +2,18 @@
 
 Given $X \sim \text{Uniform}(a, b)$, 
 
-1. Please show that $\text{E}(X) = \frac{a+b}{2}$
+1. Please show that $\text{E}(X^2) = \frac{a^2 + ab + b^2}{3}$
 
 :::{.hide}
 $$
 \begin{align*}
-\mathbb{E}(X) &= \int_{-\infty}^{\infty} x\, f_X(x)\, dx 
-= \int_{a}^{b} x \cdot \frac{1}{b-a}\, dx 
-= \frac{1}{b-a} \int_{a}^{b} x\, dx \\
-&= \frac{1}{b-a} \left[ \frac{x^2}{2} \right]_{a}^{b} 
-= \frac{1}{b-a} \left( \frac{b^2}{2} - \frac{a^2}{2} \right) 
-= \frac{b^2 - a^2}{2(b-a)} 
-= \frac{(b-a)(b+a)}{2(b-a)} \\[6pt]
-&= \frac{a+b}{2}
+\mathbb{E}(X^2) &= \int_{-\infty}^{\infty} x^2\, f_X(x)\, dx
+= \int_{a}^{b} x^2 \cdot \frac{1}{b-a}\, dx
+= \frac{1}{b-a} \int_{a}^{b} x^2\, dx \\
+&= \frac{1}{b-a} \left[ \frac{x^3}{3} \right]_{a}^{b}
+= \frac{b^3 - a^3}{3(b-a)}
+= \frac{(b-a)(b^2 + ab + a^2)}{3(b-a)} \\[6pt]
+&= \frac{a^2 + ab + b^2}{3}
 \end{align*}
 $$
 :::

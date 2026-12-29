@@ -565,3 +565,7 @@ $$
 - **Clustering** In our example we implictly did a Gaussian Mixture Models (GMM)
   - Other application inckudes MCMC, Hidden Markov, k-means, they are all special cases of EM algorithm
 - **Missing Data Imputation**: EM can be used to estimate parameters and impute missing data points in datasets with incomplete observations.
+
+::: {.callout-note}
+**Practice (Tutorial 10, Questions 1–4):** Hand-calculate one 1D GMM EM step, apply EM to ABO blood-group alleles and DNA motif discovery, and compare BIC across $K=1,2,3$ in the WebR lab in Tutorial 10.
+:::

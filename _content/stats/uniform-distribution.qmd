@@ -111,7 +111,7 @@ $$
 
 ## Variance {.smaller}
 
-The variance measures the “spread” of a distribution
+The variance measures the **spread** of a distribution
 
 **Definition**
 
@@ -322,10 +322,7 @@ ax.plot(x, uniform.pdf(x,3,4),
 
 ## Example {.smaller}
 
-Given $X \sim \text{Uniform}(a, b)$, please show that 
-
-1. $\text{E} \left(X\right) = \frac{a+b}{2}$
-2. $\text{E} \left(X^2\right) = \frac{a^2 + ab + b^2}{3}$
+Given $X \sim \text{Uniform}(a, b)$, show that $\text{E}\left(X\right) = \frac{a+b}{2}$.
 
 :::{.hide}
 $$
@@ -335,28 +332,15 @@ $$
 = \int_{a}^{b} x \cdot \frac{1}{b-a}\, dx 
 = \frac{1}{b-a} \int_{a}^{b} x\, dx \\
 &= \frac{1}{b-a} \left[ \frac{x^2}{2} \right]_{a}^{b} 
-= \frac{1}{b-a} \left( \frac{b^2}{2} - \frac{a^2}{2} \right) 
 = \frac{b^2 - a^2}{2(b-a)} 
-= \frac{(b-a)(b+a)}{2(b-a)} \\[6pt]
-&= \frac{a+b}{2}.
+= \frac{(b-a)(b+a)}{2(b-a)} 
+= \frac{a+b}{2}.
 \end{align}
 $$
 :::
 
-
-## Example {.smaller}
-
-Given $X \sim \text{Uniform}(a, b)$, please show that for any number $u,v,w$, which $a<u<v<w<b$ and $v-u=w-v=c$, please show that
-
-$\text{P} (u\leq X\leq v) = \text{P} (v\leq X\leq w)$
-
-:::{.hide}
-$$
-\begin{align*}
-\text{P} (u\leq X\leq v) &= P(x\leq v)-P(x\leq u) \\ &= \frac{v - a}{b - a}-\frac{u - a}{b - a}=\frac{c}{b-a}\\
-\text{P} (v\leq X\leq w) &= P(x\leq w)-P(x\leq v) \\ &= \frac{w - a}{b - a}-\frac{v - a}{b - a}=\frac{c}{b-a}
-\end{align*}
-$$
+::: {.callout-note}
+**Practice (Tutorial 1, Questions 1 & 3):** In Tutorial 1, you will derive $\mathbb{E}(X^2) = \frac{a^2+ab+b^2}{3}$, $\text{Var}(X) = \frac{(b-a)^2}{12}$, and show that equal-width intervals $[u, v]$ and $[v, w]$ inside $[a, b]$ have equal probability.
 :::
 
 
@@ -506,6 +490,11 @@ $$
 
 Suppose we have observations $[1,2,2,2,3,3,4]$ Please plot the empirical cdf and inverse cdf of the observations
 
+
+::: {.columns}
+
+::: {.column width=60%}
+
 ```{python}
 #| echo: false
 
@@ -555,8 +544,21 @@ plt.tight_layout()
 plt.show()
 ```
 
+
+:::
+
+::: {.column width=40%}
+
 ::: {.callout-note}
 **Exercise (Tutorial 1, Question 2):** Verify that the empirical PMF $\hat{f}_N(x) = \frac{1}{N}\sum_{i=1}^N I(x_i = x)$ satisfies both **non-negativity** and **unit measure**.
 :::
+
+:::
+
+:::
+
+
+
+
 
 

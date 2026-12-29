@@ -490,6 +490,10 @@ The prove is trivial, but the takeaway is
 - Relatxation comes form the uncertainty of $\lambda$
 - Zero-inflated data
 
+::: {.callout-note}
+**Practice (Tutorial 5, Questions 4–7):** Derive the Poisson limit of the Binomial, Negative Binomial approximation, sum of independent Poissons, and the Gamma-Poisson mixture in Tutorial 5.
+:::
+
 
 ## Exponential Distribution with Gamma Distribution Prior {.smaller}
 

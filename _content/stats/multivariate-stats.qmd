@@ -129,8 +129,7 @@ The reason why it is called *marginal* as it marginalize out the variables not o
 
 ![Illustration of marginal distribution from @TACQ2010332](/assets/images/biof2014/marginal.jpg){height=250}
 
-## Example: Contingency table {.smaller}
-
+## Example: Contingency table
 :::{.columns}
 
 :::{.column}
@@ -162,8 +161,7 @@ $\frac{3+97}{3+97+70+21} = \frac{100}{191}$
 
 :::
 
-## Conditional probability {.smaller}
-
+## Conditional probability
 **Definition**
 
 Given a random vector $(X, Y)$ if $P(Y) > 0$, then
@@ -193,7 +191,7 @@ $$
 f_{X \mid Y} \left( x \mid y \right) = \frac{ f_{X,Y}(x,y) }{ f_Y(y) } 
 $$
 
-## Conditioning direction {.smaller}
+## Conditioning direction
 
 **Direction matters**
 $$
@@ -211,7 +209,7 @@ $$
 It is clear that the denominator is not a function of $y$. From $Y$'s perspective, the denominator is a scalar. This is an important calculation step for the rest of the class.
 
 
-## Marginalization as an expectation of conditional probability {.smaller}
+## Marginalization as an expectation of conditional probability
 
 We can rewrite the equation for marginal probability as a product of conditional probability:
 
@@ -221,7 +219,7 @@ f_X(X) = \int_{-\infty}^{\infty} \; f(x,y)dy = \int_{-\infty}^{\infty} \; f_{X \
 $$
 :::
 
-## Example: Contingency table (again) {.smaller}
+## Example: Contingency table
 
 :::{.columns}
 
@@ -255,6 +253,100 @@ $\frac{21}{91}=\frac{\frac{21}{191}}{\frac{91}{191}}$
 :::
 
 :::
+
+## Law of Total Expectation & Variance {.smaller}
+
+Conditioning on a grouping variable $X \in \{1, \dots, K\}$ (e.g., cell subpopulations or clusters) lets us decompose overall mean and variance:
+
+:::{.columns}
+
+:::{.column}
+**Law of Total Expectation (Adam's Law)**
+
+:::{.hide}
+$$
+\small
+\mathbb{E}[Y] = \mathbb{E}\big[\mathbb{E}(Y \mid X)\big] = \sum_{k=1}^K P(X = k)\,\mu_k
+$$
+:::
+
+- **Intuition:** Overall mean $\bar{\mu}$ is the weighted average of each cluster's mean $\mu_k = \mathbb{E}(Y \mid X=k)$.
+:::
+
+:::{.column}
+**Law of Total Variance (Eve's Law)**
+
+:::{.hide}
+$$
+\small
+\text{Var}(Y) = \underbrace{\mathbb{E}\big[\text{Var}(Y \mid X)\big]}_{\text{Within-group}} + \underbrace{\text{Var}\big(\mathbb{E}(Y \mid X)\big)}_{\text{Between-group}}
+$$
+:::
+
+- **Within-group $\mathbb{E}\big[\text{Var}(Y \mid X)\big]$** $\sum_k P(X=k)\sigma_k^2$: how spread out each cluster is internally.
+- **Between-group $\text{Var}\big(\mathbb{E}(Y \mid X)\big)$** $\sum_k P(X=k)(\mu_k - \bar{\mu})^2$: how far apart the cluster centers are.
+:::
+
+:::
+
+## Illustration Within- vs. Between-Group Variance
+
+```{python}
+#| echo: false
+#| fig-align: center
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+np.random.seed(42)
+n_per = 120
+weights = np.array([1/3, 1/3, 1/3])
+colors = ['#1f77b4', '#ff7f0e', '#2ca02c']
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 3.75), sharey=True)
+
+target_total = 11.2
+scenarios = [
+    ("Well-Separated Clusters (Low Within, High Between)", [-4.0, 0.0, 4.0]),
+    ("Overlapping Clusters (High Within, Low Between)", [-1.0, 0.0, 1.0]),
+]
+
+for ax, (title, mus) in zip(axes, scenarios):
+    mu_bar = float(np.sum(weights * np.array(mus)))
+    between_var = float(np.sum(weights * (np.array(mus) - mu_bar)**2))
+    within_var = target_total - between_var
+    sig = float(np.sqrt(within_var))
+    total_var = within_var + between_var
+
+    for k, (mu, col) in enumerate(zip(mus, colors)):
+        yk = np.random.normal(mu, sig, n_per)
+        xk = np.random.normal(k + 1, 0.09, n_per)
+        ax.scatter(xk, yk, color=col, alpha=0.55, s=22, label=f'Cluster {k+1} ($\\mu_{k+1}={mu}$)')
+        ax.hlines(mu, k + 0.72, k + 1.28, color='black', linewidth=2.2)
+
+    ax.axhline(mu_bar, color='crimson', linestyle='--', linewidth=1.3, label=f'Overall mean $\\bar{{\\mu}}={mu_bar:.1f}$')
+    ax.set_title(title, fontsize=11, fontweight='bold')
+    ax.set_xticks([1, 2, 3])
+    ax.set_xticklabels(['Cluster 1', 'Cluster 2', 'Cluster 3'])
+    ax.set_ylim(-10.0, 10.0)
+    ax.grid(axis='y', linestyle=':', alpha=0.4)
+    ax.text(
+        0.03, 0.04,
+        f"Var(Y) = {total_var:.1f}\n"
+        f"  Within  E[Var(Y|X)] = {within_var:.1f}\n"
+        f"  Between Var(E[Y|X]) = {between_var:.1f}",
+        transform=ax.transAxes,
+        fontsize=9,
+        bbox=dict(boxstyle='round,pad=0.35', facecolor='white', edgecolor='#cccccc', alpha=0.92),
+    )
+
+axes[0].set_ylabel('Observed value $Y$')
+axes[0].legend(loc='upper left', fontsize=8, frameon=True)
+plt.tight_layout()
+plt.show()
+```
+
+- **Takeaway:** Both scenarios have the exact same total variance $\text{Var}(Y) = 11.2$, but **clustering algorithms (K-means / GMM)** and **hierarchical models (Lec 8 & 10)** separate the two sources: $\mathbb{E}[\text{Var}(Y \mid X)] = \sum_k P(X=k)\sigma_k^2$ vs. $\text{Var}(\mathbb{E}(Y \mid X)) = \sum_k P(X=k)(\mu_k - \bar{\mu})^2$.
 
 ## Statistical independence {.smaller}
 
@@ -418,6 +510,10 @@ Given that your stone diameter is less than 2 cm, what is the probability of suc
 
 **Implication**:
 
+::: {.callout-note}
+**Practice (Tutorial 3, Questions 1, 3 & 6):** Practice computing joint, marginal, and conditional probabilities on contingency tables and Bayes' theorem (Monty Hall) in Tutorial 3.
+:::
+
 :::{.hide}
 
 - Include all possible confounding variables in the analysis.
@@ -464,40 +560,6 @@ $$
 - The denominator $p(x)$ (**marginal likelihood / evidence**) does not depend on $\theta$ — it only ensures $\int p(\theta \mid x)\,d\theta = 1$.
 - Hence we write $p(\theta \mid x) \propto p(x \mid \theta)\,p(\theta)$.
 :::
-:::
-
-:::
-
-## Law of Total Expectation & Variance {.smaller}
-
-From Casella & Berger (Ch. 4.4), conditioning on another random variable $X$ lets us decompose expectations and variance cleanly (essential for **hierarchical & mixture models**):
-
-:::{.columns}
-
-:::{.column}
-**Law of Total Expectation (Adam's Law)**
-
-:::{.hide}
-$$
-\mathbb{E}[Y] = \mathbb{E}\big[\mathbb{E}(Y \mid X)\big]
-$$
-:::
-
-**Bioinformatics Intuition**
-
-- Overall average gene expression = average of subpopulation means weighted by cell-type proportions.
-:::
-
-:::{.column}
-**Law of Total Variance (Eve's Law)**
-
-:::{.hide}
-$$
-\text{Var}(Y) = \underbrace{\mathbb{E}\big[\text{Var}(Y \mid X)\big]}_{\text{Within-group variance}} + \underbrace{\text{Var}\big(\mathbb{E}(Y \mid X)\big)}_{\text{Between-group variance}}
-$$
-:::
-
-- Explains why **hierarchical models** (e.g., Beta-Binomial, Gamma-Poisson) always have larger variance than fixed-parameter models!
 :::
 
 :::

@@ -231,6 +231,10 @@ $$
 
 - Checking concavity: $\frac{d^2\ell}{d\lambda^2} = -\frac{\sum x_i}{\lambda^2} < 0$, confirming a unique global maximum.
 
+::: {.callout-note}
+**Practice (Tutorial 7, Questions 1, 3 & 5):** Compare weak vs. strong Beta priors for MAP estimation, design a permutation test, and prove the equivalence of LRT and Pearson's $\chi^2$ in Tutorial 7.
+:::
+
 ## When closed-form MLE does not exist {.smaller}
 
 For Bernoulli, Poisson, or Normal, setting $\frac{\partial \ell}{\partial \theta} = 0$ yields a neat closed-form formula. In complex models (e.g., **Logistic Regression**, **Mixture Models**), no closed-form solution exists!

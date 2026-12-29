@@ -762,6 +762,10 @@ When using $\text{Dirichlet}(\alpha_1, \dots, \alpha_K)$, what does $\alpha_0 = 
 - **Weakly Informative / Pseudo-counts:** small $\alpha_k > 0$ (e.g., $\alpha_k = 0.5$ or $1$) prevents **zero-probability collapse** for rare taxa or motifs when sample size $N$ is small.
 - **Informative Prior:** derived from historical experiments or reference databases (effective prior sample size = $\alpha_0$).
 
+::: {.callout-note}
+**Practice (Tutorial 4):** Practice Dirichlet-Multinomial posterior updating and DNA motif modeling in Tutorial 4.
+:::
+
 ## Summary: The Conjugate Family Map {.smaller}
 
 | Likelihood (Data Model) | Parameter | Conjugate Prior | Posterior Update | Bioinformatics Example |

@@ -350,6 +350,10 @@ Wait: in the example above, how do we choose the prior variance $\tau^2$ without
 1. **`limma` (Moderated $t$-test):** Shrinks each gene's noisy sample variance $s_g^2$ toward a pooled empirical prior $s_0^2$, borrowing strength across all genes to boost power at $n=3$.
 2. **`DESeq2` (`apeglm` / `ashr`):** Fits a zero-centered empirical prior to all genes' $\log_2$ fold changes, shrinking noisy low-count genes toward 0 while leaving strong, high-count signals untouched (@love2014moderated).
 
+::: {.callout-note}
+**Practice (Tutorial 9, Questions 1–4):** Derive Ridge/Lasso MAP equivalence and 1D soft-thresholding, compute Empirical Bayes shrinkage, and compare Ridge vs. Lasso for $p > n$ in the WebR lab in Tutorial 9.
+:::
+
 ## Illustration: Shrinkage of Noisy Fold Changes {.smaller}
 
 ```{python}

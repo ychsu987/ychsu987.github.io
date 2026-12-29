@@ -313,6 +313,10 @@ If the average survival time for a specific cancer is 5 years, what is the upper
 :::
 :::
 
+::: {.callout-note}
+**Practice (Tutorial 6, Questions 3–6):** Practice Normal-Normal & Normal-Gamma conjugate prior derivations and prove Markov's & Chebyshev's inequalities in Tutorial 6.
+:::
+
 ## Chebyshev's inequality {.smaller}
 
 :::{.columns}

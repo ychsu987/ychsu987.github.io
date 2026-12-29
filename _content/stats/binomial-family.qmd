@@ -198,7 +198,7 @@ if __name__ == "__main__":
     plot_binomial_pmf(ns, ps)
 ```
 
-## Example: Wright-Fisher Model (Optional) {.smaller}
+## Example: Wright-Fisher Model {.smaller}
 
 Consider a populaton with $N$ diploid individuals. and we are interested in an allele with possibile genotypes $A$ and $a$ 
 
@@ -212,6 +212,12 @@ Please describing the probability that there will be $n_{A1}$ copies of $A$ in t
 $$
 p(n_{A1} \text{in offspring}\mid n_{A0} \text{in parents})=\binom{2N}{n_{A1}}( \frac{n_{A0}}{2N} )^{n_{A1}}( 1-\frac{n_{A0}}{2N} )^{2N-n_{A1}}
 $$
+
+
+::: {.callout-note}
+**Practice (Tutorial 2, Questions 4):** Apply the Wright-Fisher model in Tutorial 2.
+:::
+
 
 ## Some Properties on Binomial distribution {.smaller}
 
@@ -406,7 +412,7 @@ if __name__ == "__main__":
 
 :::{.columns}
 
-:::{.column}
+:::{.column width=65%}
 
 The probability that two alleles in generation $t$ are copies of the same allele in generation $t − 1$ is $\frac{1}{2N_e}$ (i.e. probaility to coalesce).
 
@@ -420,12 +426,15 @@ $$
 P(T=t)=(1-\frac{1}{2N_e})^{t-1}(\frac{1}{2N_e})
 $$
 
+::: {.callout-note}
+**Practice (Tutorial 2, Questions 5):** Apply the  probability in Tutorial 2.
+:::
 
 
 
 :::
 
-:::{.column}
+:::{.column width=34%}
 
 ![Coalescent illustration from @nakagome2015use](/assets/images/biof2014/coalescent.png)
 
@@ -485,6 +494,11 @@ We can view the p-value in Fisher's exact test as the cdf of a hypergeometric di
 | Not Y | c | d | N-M |
 | Column sum | n| N-n | N |
 
+::: {.callout-note}
+**Practice (Tutorial 2, Questions 6):** Apply the Fisher's exact test on a clinical trial contingency table in Tutorial 2.
+:::
+
+
 :::
 
 :::{.column}
@@ -502,6 +516,7 @@ $$
 :::
 
 :::
+
 
 ## Example: Capture and Re-capture Experiment (Optional) {.smaller}
 
@@ -603,3 +618,4 @@ $$
 
 :::
 
+##
