@@ -250,7 +250,7 @@ $$
 ```{r}
 #| echo: false
 #| fig-width: 11
-#| fig-height: 2
+#| fig-height: 1.5
 
 df <- read.csv("../../../assets/data/BIOF4002/gho_mediation_mch_2023.csv")
 
@@ -310,21 +310,20 @@ SPSS does not include bootstrap mediation by default—we use Andrew F. Hayes's 
 5. Set **Confidence intervals** to **`95`** and **Number of bootstrap samples** to **`5000`**.
 6. Click **Options...** $\rightarrow$ check **Show total effect model** and **Standardized effects** $\rightarrow$ **Continue** $\rightarrow$ **OK**.
 
-## Interpreting SPSS Output: Path Coefficients
+## Interpreting Path Coefficients
 
 Summary across the three models ($N = 176$ countries, WHO GHO 2023):
 
-| Path | Regression Model | Estimate | Std. Error | $t$ | $p$ | 95% CI | Model $R^2$ |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Total ($c$)** | `u5mr ~ uhc_idx` | **-1.489** | 0.079 | -18.73 | $< .001$ | [-1.646, -1.332] | 0.669 |
-| **Path $a$** | `sba_pct ~ uhc_idx` | **+0.772** | 0.045 | 17.24 | $< .001$ | [0.683, 0.860] | 0.631 |
-| **Path $b$** | `u5mr ~ uhc_idx + sba_pct` | **-0.727** | 0.123 | -5.90 | $< .001$ | [-0.970, -0.483] | 0.724 |
-| **Direct ($c'$)** | `u5mr ~ uhc_idx + sba_pct` | **-0.928** | 0.120 | -7.76 | $< .001$ | [-1.165, -0.692] | 0.724 |
+| Path | Regression Model | Estimate | SE | $p$ | 95% CI | Model $R^2$ |
+| :-- | :-----------: | :--: | :---: | :--: | :--: | :-----: | :------: |
+| **Total ($c$)** | `u5mr ~ uhc_idx` | **-1.49** | 0.08 | $< .001$ | [-1.65, -1.33] | 0.67 |
+| **Path $a$** | `sba_pct ~ uhc_idx` | **+0.77** | 0.05 | $< .001$ | [0.68, 0.86] | 0.63 |
+| **Path $b$** | `u5mr ~ uhc_idx + sba_pct` | **-0.73** | 0.12 | $< .001$ | [-0.97, -0.48] | 0.72 |
+| **Direct ($c'$)** | `u5mr ~ uhc_idx + sba_pct` | **-0.93** | 0.12 | $< .001$ | [-1.17, -0.69] | 0.72 |
 
 - **Collinearity Check:** $r(X, M) = 0.794 \implies \text{VIF} = 2.71 < 5$ *(acceptable; both $X$ and $M$ retain strong independent precision)*.
-- **Decomposition Check:** $c' + (a \times b) = -0.928 + (0.772 \times -0.727) = -0.928 - 0.561 = \mathbf{-1.489} = c$.
 
-## Indirect Effect & Bootstrap Inference
+## Bootstrap Inference
 
 ```{r}
 #| echo: false
@@ -372,7 +371,7 @@ text(ci[2], par("usr")[4] * 0.62, sprintf("97.5%%: %.3f", ci[2]),
 | **Sobel Test** | `-0.561` | `0.101` | $Z = -5.58, \ p < .001$ | Significant |
 | **Bootstrap ($B = 5{,}000$)** | `-0.561` | `0.172` | 95% CI: `[-0.901, -0.234]` | **Significant** ($0 \notin \text{CI}$) |
 
-## Epidemiological Translation
+## Epidemiological Interpretation
 
 1. **Total Effect ($c = -1.489, p < .001$):**
    Every **+10-point increase** in a country's UHC Service Coverage Index is associated with **14.9 fewer under-five deaths per 1,000 live births**.
@@ -385,19 +384,40 @@ text(ci[2], par("usr")[4] * 0.62, sprintf("97.5%%: %.3f", ci[2]),
 
 # Causal Assumptions & Pitfalls
 
-## Critical Assumptions for Causal Mediation
+## Assumptions for Mediation
 
-Running three regressions is mechanically easy—**interpreting them causally requires strict assumptions** (Imai et al., 2010; VanderWeele, 2015):
+**interpreting them causally requires strict assumptions** (Imai et al., 2010; VanderWeele, 2015):
 
-1. **Correct Temporal Ordering ($X \to M \to Y$):**
-   - In cross-sectional data (2023 country snapshot), reverse causality cannot be ruled out by the model alone. Longitudinal lagged designs ($X_{t-2} \to M_{t-1} \to Y_t$) strengthen causal claims.
-2. **No Unmeasured Confounding (Sequential Ignorability):**
+
+::: {.columns}
+
+::: {.column}
+
+**Correct Temporal Ordering**
+
+- In cross-sectional data, reverse causality cannot be ruled out by the model alone. Longitudinal lagged designs ($X_{t-2} \to M_{t-1} \to Y_t$) strengthen causal claims.
+
+ **Linearity & No $X \times M$ Interaction:**
+ 
+   - Standard OLS mediation assumes constant slopes and no interaction between $X$ and $M$ (if $X \times M$ exists, use **causal mediation / counterfactual frameworks**).
+:::
+
+::: {.column}
+
+**Sequential Ignorability:**
+
    - No unmeasured confounders of $X \to Y$, $X \to M$, or crucially **$M \to Y$** (e.g., national GDP per capita, maternal education, sanitation infrastructure).
    - No **exposure-induced mediator–outcome confounder** ($X \to L \to M$ and $L \to Y$).
-3. **Ecological Fallacy:**
-   - Country-level associations ($N = 176$ nations) reflect health-system differences, **not** individual-level clinical risk for a single mother-infant pair.
-4. **Linearity & No $X \times M$ Interaction:**
-   - Standard OLS mediation assumes constant slopes and no interaction between $X$ and $M$ (if $X \times M$ exists, use **causal mediation / counterfactual frameworks**).
+
+:::
+
+:::
+
+
+
+
+
+
 
 # Optional Material: R Implementation & Extensions
 

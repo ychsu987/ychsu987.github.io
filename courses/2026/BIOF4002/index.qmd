@@ -11,6 +11,7 @@ Lecture materials for BIOF4002 (2026–27 Sem 2). Use **Slides** / **Handout** f
 | Methods workshop 1: Interrupted time series | [Slides](its.qmd) | — |
 | Methods workshop 2: Mixed-effect model | [Slides](mixed.qmd) | — |
 | Methods workshop 3: Mediation analysis | [Slides](mediation.qmd) | — |
+| Methods workshop 4: Moderation analysis | [Slides](moderation.qmd) | — |
 
 ## Archive (2025–26)
 

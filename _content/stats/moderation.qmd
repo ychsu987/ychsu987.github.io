@@ -1,0 +1,345 @@
+## Overview and Intuition
+
+**From *How?* (Mediation) to *For Whom / When?* (Moderation)**
+
+- Last workshop (Mediation) asked: *"Through what mechanism does $X$ affect $Y$?"*
+- **Moderation (Effect Modification)** asks: *"Does the **strength or direction** of $X \to Y$ depend on a third variable $W$?"*
+
+```{r}
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3.5
+
+par(mar = c(0.2, 0.2, 1.2, 0.2), family = "sans")
+plot.new()
+plot.window(xlim = c(0, 10), ylim = c(0, 4.2))
+title("Simple Moderation Model: Conceptual vs. Statistical Form", font.main = 2, cex.main = 1.22)
+
+draw_box <- function(x, y, w, h, label, fill, border = "gray25", txt_col = "white") {
+  rect(x - w/2, y - h/2, x + w/2, y + h/2, col = fill, border = border, lwd = 1.8)
+  text(x, y, label, col = txt_col, font = 2, cex = 1.0)
+}
+
+# Left panel: Conceptual Diagram
+text(2.15, 3.75, "A. Conceptual Diagram", font = 2, cex = 1.05, col = "gray25")
+draw_box(0.85, 1.15, 1.45, 0.9, "Exposure\n(X)", "#1B9E77")
+draw_box(3.45, 1.15, 1.45, 0.9, "Outcome\n(Y)", "#7570B3")
+draw_box(2.15, 2.90, 1.65, 0.85, "Moderator\n(W)", "#D95F02")
+arrows(1.62, 1.15, 2.68, 1.15, lwd = 2.6, length = 0.12, col = "gray20")
+arrows(2.15, 2.43, 2.15, 1.22, lwd = 2.6, length = 0.12, col = "#D95F02")
+text(2.15, 0.72, "Slope depends on W", font = 3, cex = 0.92, col = "#D95F02")
+
+# Divider
+segments(4.55, 0.3, 4.55, 3.9, lty = 2, col = "gray70", lwd = 1.2)
+
+# Right panel: Statistical Diagram (PROCESS Model 1)
+text(7.35, 3.75, "B. Statistical Model (PROCESS Model 1)", font = 2, cex = 1.05, col = "gray25")
+draw_box(5.75, 3.00, 1.65, 0.72, "Exposure (X)", "#1B9E77")
+draw_box(5.75, 1.95, 1.65, 0.72, "Moderator (W)", "#D95F02")
+draw_box(5.75, 0.90, 1.65, 0.72, "Product (X \u00D7 W)", "#E7298A")
+draw_box(8.85, 1.95, 1.55, 0.95, "Outcome\n(Y)", "#7570B3")
+
+arrows(6.62, 3.00, 8.02, 2.22, lwd = 2.3, length = 0.11, col = "#1B9E77")
+arrows(6.62, 1.95, 8.02, 1.95, lwd = 2.3, length = 0.11, col = "#D95F02")
+arrows(6.62, 0.90, 8.02, 1.68, lwd = 2.6, length = 0.11, col = "#E7298A")
+
+text(7.42, 2.82, expression(b[1]), font = 2, cex = 1.05, col = "#1B9E77")
+text(7.35, 2.15, expression(b[2]), font = 2, cex = 1.05, col = "#D95F02")
+text(7.42, 1.08, expression(b[3]), font = 2, cex = 1.05, col = "#E7298A")
+```
+
+## Three Visual Patterns of Interaction
+
+An interaction means **the regression lines are NOT parallel**:
+
+```{r}
+#| echo: false
+#| fig-width: 10.5
+#| fig-height: 3.4
+
+par(mfrow = c(1, 3), mar = c(4, 3.8, 2.8, 1.0), cex.main = 1.05, cex.lab = 0.95)
+x <- seq(0, 10, length.out = 50)
+
+# 1. No Moderation (Parallel)
+plot(x, 60 - 3*x, type = "l", lwd = 2.8, col = "#1B9E77", ylim = c(10, 85),
+     xlab = "Exposure (X)", ylab = "Outcome (Y)", main = "1. No Moderation (b3 = 0)")
+lines(x, 80 - 3*x, lwd = 2.8, col = "#D95F02", lty = 2)
+legend("topright", c("W = Low", "W = High"), col = c("#1B9E77", "#D95F02"),
+       lty = c(1, 2), lwd = 2.5, bty = "n", cex = 0.9)
+
+# 2. Enhancing / Buffering (Ordinal)
+plot(x, 65 - 1.5*x, type = "l", lwd = 2.8, col = "#1B9E77", ylim = c(10, 85),
+     xlab = "Exposure (X)", ylab = "Outcome (Y)", main = "2. Steepening / Buffering")
+lines(x, 82 - 5.2*x, lwd = 2.8, col = "#D95F02", lty = 2)
+legend("topright", c("W = 0 (Flatter)", "W = 1 (Steeper)"), col = c("#1B9E77", "#D95F02"),
+       lty = c(1, 2), lwd = 2.5, bty = "n", cex = 0.9)
+
+# 3. Crossover (Disordinal)
+plot(x, 25 + 4.0*x, type = "l", lwd = 2.8, col = "#1B9E77", ylim = c(10, 85),
+     xlab = "Exposure (X)", ylab = "Outcome (Y)", main = "3. Crossover (Sign Reversal)")
+lines(x, 70 - 4.0*x, lwd = 2.8, col = "#D95F02", lty = 2)
+legend("topright", c("W = 0 (+ slope)", "W = 1 (- slope)"), col = c("#1B9E77", "#D95F02"),
+       lty = c(1, 2), lwd = 2.5, bty = "n", cex = 0.9)
+```
+
+- **Global Health Relevance:** Moderation identifies **health inequities** and tells policymakers **where an intervention yields the largest return**.
+
+# The Statistical Model
+
+## The Moderation Equation
+
+Standard linear regression with one **interaction (product) term**:
+
+$$
+Y_i = b_0 + b_1 X_i + b_2 W_i + b_3 (X_i \cdot W_i) + \varepsilon_i
+$$
+
+**Rearrange to reveal the Conditional (Simple) Slope of $X$:**
+
+$$
+Y_i = (b_0 + b_2 W_i) + \underbrace{(b_1 + b_3 W_i)}_{\text{Slope of } X \text{ given } W} X_i + \varepsilon_i
+$$
+
+| Coefficient | Exact Meaning |
+| :--- | :--- |
+| **$b_1$** | Conditional effect of $X$ on $Y$ **specifically when $W = 0$** *(NOT the average effect!)* |
+| **$b_2$** | Conditional effect of $W$ on $Y$ **specifically when $X = 0$** |
+| **$b_3$** | **Interaction effect:** how much the slope of $X$ changes for every $+1$ unit increase in $W$ |
+
+- **Hypothesis Test for Moderation:** If $b_3$ is statistically significant ($p < .05$), the effect of $X$ on $Y$ **depends on $W$**.
+
+## Why Mean-Centering Matters
+
+Because $b_1$ is the slope of $X$ **when $W = 0$**, uncentered continuous predictors create a classic interpretation trap:
+
+::: {.columns}
+
+::: {.column width="50%"}
+
+**Without Mean-Centering**
+
+- Suppose $W$ is **Basic Sanitation (%)** (range $10\%\text{--}100\%$).
+- $b_1$ estimates the effect of UHC in a hypothetical country with **$0\%$ sanitation**—outside the observed data!
+- Intercept $b_0$ is predicted mortality when **both** UHC $= 0$ and Sanitation $= 0$.
+
+:::
+
+::: {.column width="50%"}
+
+**With Mean-Centering ($X_c = X - \bar{X}, \ W_c = W - \bar{W}$)**
+
+- Now $W_c = 0$ means **average sanitation** ($\bar{W} = 77.9\%$).
+- $b_1$ becomes the slope of UHC at the **global average** sanitation level.
+- **Crucial Fact:** Centering **NEVER changes $b_3$, its $t$-value, $p$-value, or model $R^2$**—it only makes $b_0, b_1, b_2$ meaningful!
+
+:::
+
+:::
+
+> **In Hayes PROCESS Model 1:** Under **Options...**, simply check *"Only continuous variables that define products"* to mean-center automatically.
+
+## Probing a Significant Interaction
+
+Finding $b_3 \neq 0 \ (p < .05)$ only tells you *"the slopes differ"*—it does **not** tell you **at which values of $W$ the effect of $X$ is statistically significant**.
+
+1. **Simple Slopes Analysis ("Pick-a-Point"):**
+   - Evaluate the conditional slope $\hat{\theta}_{X \to Y}(W) = b_1 + b_3 W$ and its 95% CI at representative levels of $W$:
+     - **Binary $W$:** $W = 0$ vs. $W = 1$.
+     - **Continuous $W$:** Low ($-1\text{ SD}$), Mean, High ($+1\text{ SD}$) *(or 16th, 50th, 84th percentiles)*.
+2. **Johnson–Neyman (J–N) Region of Significance:**
+   - Avoids arbitrary cutoffs by computing the **exact threshold(s) of $W$** where the conditional effect of $X$ transitions between statistically significant ($p < .05$) and non-significant.
+   - Available directly inside **Hayes PROCESS Model 1** (one checkbox!).
+
+# Case Study 1: Binary Moderator (UHC × WHO Africa Region)
+
+## Epidemiological Context & Data
+
+Continuing directly from Workshop 3 using the **same WHO GHO 2023 dataset** (`gho_mediation_mch_2023.csv`, $N = 176$ countries):
+
+- **Question:** Does expanding **UHC** (`uhc_idx`) reduce **Under-Five Mortality** (`u5mr`) at the **same rate** in the **WHO Africa Region** (`afr = 1`, $n = 45$) as in the rest of the world (`afr = 0`, $n = 131$)?
+
+```{r}
+#| echo: false
+#| fig-width: 9.5
+#| fig-height: 3.3
+
+df <- read.csv("../../../assets/data/BIOF4002/gho_mediation_mch_2023.csv")
+
+par(mar = c(4.2, 4.4, 2.5, 1.5), family = "sans")
+cols <- ifelse(df$afr == 1, "#D95F02", "#1B9E77")
+pchs <- ifelse(df$afr == 1, 17, 19)
+
+plot(df$uhc_idx, df$u5mr, pch = pchs, col = adjustcolor(cols, 0.65),
+     xlab = "UHC Service Coverage Index (uhc_idx)",
+     ylab = "Under-5 Mortality (per 1,000 live births)",
+     main = "Moderation by WHO Region: UHC Effect Is Steeper in WHO Africa Region")
+
+fit0 <- lm(u5mr ~ uhc_idx, data = df[df$afr == 0, ])
+fit1 <- lm(u5mr ~ uhc_idx, data = df[df$afr == 1, ])
+
+x0 <- range(df$uhc_idx[df$afr == 0])
+x1 <- range(df$uhc_idx[df$afr == 1])
+lines(x0, predict(fit0, data.frame(uhc_idx = x0)), col = "#1B9E77", lwd = 2.8)
+lines(x1, predict(fit1, data.frame(uhc_idx = x1)), col = "#D95F02", lwd = 2.8)
+
+legend("topright",
+       legend = c("Non-AFR (afr = 0): slope = -1.00 / pt", "WHO AFR (afr = 1): slope = -1.66 / pt"),
+       col = c("#1B9E77", "#D95F02"), pch = c(19, 17), lwd = 2.5, bty = "n", cex = 0.98)
+```
+
+## Running Moderation in SPSS: PROCESS (Model 1)
+
+1. Import `gho_mediation_mch_2023.csv` (**File > Import Data > CSV Data...**).
+2. Open **Analyze > Regression > PROCESS v4.x by Andrew F. Hayes**.
+3. Assign variables *(all $\le 8$ characters)*:
+   - **Y variable (Outcome):** `u5mr`
+   - **X variable (Independent):** `uhc_idx`
+   - **Moderator variable W:** `afr` *(for Case Study 2, replace with `san_pct`)*
+4. Set **Model number** to **`1`** *(Simple Moderation)*.
+5. Click **Options...**:
+   - Check **Generate code for visualizing interactions**
+   - Under *Mean center for construction of products*: select **Only continuous variables that define products**
+   - Check **Johnson–Neyman output** *(for continuous moderators)*
+   - Set *Conditioning values* to **-1 SD, Mean, +1 SD**
+6. Click **Continue** $\rightarrow$ **OK**.
+
+## Interpreting SPSS Output: Binary Moderator (`UHC × AFR`)
+
+Model fit: $R^2 = 0.726$, $F(3, 172) = 152.3, p < .001$ ($N = 176$ countries):
+
+| Term | Estimate ($b$) | Std. Error | $t$ | $p$ | 95% CI |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Constant** | `88.409` | 8.278 | 10.68 | $< .001$ | [72.070, 104.749] |
+| **`uhc_idx`** ($b_1$: Non-AFR slope) | **`-0.996`** | 0.111 | -8.99 | $< .001$ | [-1.214, -0.777] |
+| **`afr`** ($b_2$) | `+55.505` | 12.749 | 4.35 | $< .001$ | [30.340, 80.670] |
+| **`uhc_idx × afr`** ($b_3$: **Interaction**) | **`-0.668`** | 0.215 | **-3.11** | **`.002`** | **[-1.093, -0.243]** |
+
+**Conditional Effects (Simple Slopes) from PROCESS Output:**
+
+- **Non-AFR (`afr = 0`):** $\text{slope} = \mathbf{-0.996}$ ($t = -8.99, p < .001$, 95% CI $[-1.214, -0.777]$)
+- **WHO AFR (`afr = 1`):** $\text{slope} = -0.996 - 0.668 = \mathbf{-1.664}$ ($t = -9.02, p < .001$, 95% CI $[-2.028, -1.300]$)
+- **Policy Takeaway:** Every **+10 UHC points** is associated with **16.6 fewer under-5 deaths/1,000** in WHO Africa vs. **10.0 fewer** outside Africa (**67% steeper return**; $\Delta R^2 = 0.015, p = .002$).
+
+# Case Study 2: Continuous Moderator (UHC × Basic Sanitation)
+
+## Continuous Moderator: Uncentered vs. Mean-Centered
+
+Does the UHC $\to$ Under-Five Mortality slope depend on a country's **Basic Sanitation Coverage** (`san_pct`, $N = 165$, mean $= 77.9\%$, SD $= 27.1\%$)?
+
+| Term | **Uncentered** ($b$, $p$) | **Mean-Centered** ($b$, $p$) | What Changed? |
+| :--- | :---: | :---: | :--- |
+| **Constant** | `153.98` ($<.001$) | **`23.13`** ($<.001$) | Now = predicted U5MR at mean UHC & mean sanitation |
+| **`uhc_idx`** ($b_1$) | `-1.523` ($<.001$) | **`-0.797`** ($<.001$) | Now = UHC slope at **average** sanitation (77.9%) |
+| **`san_pct`** ($b_2$) | `-0.985` ($<.001$) | **`-0.352`** (`.002`) | Now = sanitation slope at **average** UHC (67.9) |
+| **`uhc_idx × san_pct`** ($b_3$) | **`+0.0093`** (`.010`) | **`+0.0093`** (`.010`) | **Identical!** ($t = 2.60, \Delta R^2 = 0.011, R^2 = 0.741$) |
+
+> **Why is $b_3 > 0$ when $b_1 < 0$?** Because the main slope of UHC is **negative** ($-0.797$), a **positive** interaction ($+0.0093$) means the slope becomes **less steep (flatter)** as sanitation increases—a classic **diminishing-returns / protective buffering** pattern!
+
+## Probing Continuous Moderation: Simple Slopes & J–N
+
+```{r}
+#| echo: false
+#| fig-width: 10.8
+#| fig-height: 3.7
+
+df <- read.csv("../../../assets/data/BIOF4002/gho_mediation_mch_2023.csv")
+dB <- df[complete.cases(df[, c("uhc_idx", "san_pct", "u5mr")]), ]
+mB <- lm(u5mr ~ uhc_idx * san_pct, data = dB)
+bB <- coef(mB); VB <- vcov(mB); dfB <- df.residual(mB)
+
+par(mfrow = c(1, 2), mar = c(4.2, 4.3, 2.8, 1.2), family = "sans")
+
+# Left: Simple Slopes Interaction Plot
+x_seq <- seq(30, 90, length.out = 60)
+w_lo <- mean(dB$san_pct) - sd(dB$san_pct) # 50.8%
+w_md <- mean(dB$san_pct)                  # 77.9%
+w_hi <- 100                               # 100% cap
+
+y_lo <- predict(mB, data.frame(uhc_idx = x_seq, san_pct = w_lo))
+y_md <- predict(mB, data.frame(uhc_idx = x_seq, san_pct = w_md))
+y_hi <- predict(mB, data.frame(uhc_idx = x_seq, san_pct = w_hi))
+
+plot(x_seq, y_lo, type = "l", lwd = 2.8, col = "#D95F02", ylim = c(0, 90),
+     xlab = "UHC Service Coverage Index (X)",
+     ylab = "Predicted Under-5 Mortality (Y)",
+     main = "A. Simple Slopes by Sanitation Level")
+lines(x_seq, y_md, lwd = 2.8, col = "#7570B3", lty = 2)
+lines(x_seq, y_hi, lwd = 2.8, col = "#1B9E77", lty = 3)
+legend("topright",
+       legend = c("Low (-1 SD: 51%): b = -1.05***",
+                  "Mean (78%): b = -0.80***",
+                  "High (100%): b = -0.59***"),
+       col = c("#D95F02", "#7570B3", "#1B9E77"),
+       lty = c(1, 2, 3), lwd = 2.5, bty = "n", cex = 0.85)
+
+# Right: Johnson-Neyman Conditional Slope Plot
+w_grid <- seq(10, 100, by = 1)
+slopes <- bB["uhc_idx"] + bB["uhc_idx:san_pct"] * w_grid
+ses <- sqrt(VB["uhc_idx", "uhc_idx"] + w_grid^2 * VB["uhc_idx:san_pct", "uhc_idx:san_pct"] +
+            2 * w_grid * VB["uhc_idx", "uhc_idx:san_pct"])
+tcrit <- qt(0.975, dfB)
+ci_lo <- slopes - tcrit * ses
+ci_hi <- slopes + tcrit * ses
+
+plot(w_grid, slopes, type = "n", ylim = c(-2.2, 0.2),
+     xlab = "Basic Sanitation Coverage W (%)",
+     ylab = "Conditional Slope of UHC on U5MR",
+     main = "B. Johnson-Neyman Conditional Slope (95% CI)")
+polygon(c(w_grid, rev(w_grid)), c(ci_lo, rev(ci_hi)),
+        col = adjustcolor("#E7298A", 0.22), border = NA)
+lines(w_grid, slopes, lwd = 2.6, col = "#E7298A")
+abline(h = 0, lty = 2, lwd = 1.8, col = "gray35")
+text(55, -0.08, "Null slope (0) — 95% CI never crosses 0", col = "gray30", font = 3, cex = 0.85)
+```
+
+- **Interpretation:** UHC significantly lowers child mortality across the **entire observed sanitation range** ($10\%\text{--}100\%$), but its marginal effect is **1.8× steeper** in low-sanitation settings ($-1.05$ vs. $-0.59$ deaths per 1,000 per UHC point).
+
+# Pitfalls, R Code & Course Wrap-Up
+
+## Common Pitfalls in Moderation Analysis
+
+1. **Misinterpreting $b_1$ as an Average Effect:**
+   - Once $X \times W$ is in the model, $b_1$ is strictly conditional on $W = 0$. Always **mean-center** continuous variables or report **simple slopes**.
+2. **Expecting Large $\Delta R^2$ for Interactions:**
+   - In observational global health data, genuine interaction terms typically add **1%–3% to $R^2$** ($\Delta R^2 = 0.011\text{--}0.015$ here) yet reflect huge real-world slope differences ($-1.66$ vs. $-1.00$).
+3. **Artificially Dichotomizing Continuous Moderators:**
+   - Never split a continuous moderator like `san_pct` at the median just to run two separate regressions—keep it continuous in PROCESS Model 1 to preserve statistical power.
+4. **Ecological & Causal Caution:**
+   - Interaction does not automatically prove causal effect modification without controlling for confounders of $X \to Y$ (e.g., national GDP per capita).
+
+## Optional Material: Running Moderation in R
+
+Reproducing both SPSS PROCESS Model 1 analyses in R takes just a few lines:
+
+```r
+df <- read.csv("gho_mediation_mch_2023.csv")
+
+# Case Study 1: Binary Moderator (UHC x WHO Africa Region)
+fit_bin <- lm(u5mr ~ uhc_idx * afr, data = df)
+summary(fit_bin)
+
+# Case Study 2: Continuous Moderator (Mean-Centered UHC x Basic Sanitation)
+dB <- na.omit(df[, c("u5mr", "uhc_idx", "san_pct")])
+fit_cont <- lm(u5mr ~ scale(uhc_idx, scale = FALSE) * scale(san_pct, scale = FALSE),
+               data = dB)
+summary(fit_cont)
+
+# Simple slopes, interaction plot & Johnson-Neyman interval
+library(interactions)
+fit_raw <- lm(u5mr ~ uhc_idx * san_pct, data = dB)
+sim_slopes(fit_raw, pred = uhc_idx, modx = san_pct, jnplot = TRUE)
+interact_plot(fit_raw, pred = uhc_idx, modx = san_pct, plot.points = TRUE)
+```
+
+## BIOF4002 Methods Workshop Roadmap
+
+Choosing the right quantitative method for your global health research question:
+
+| Workshop | Method | Core Global Health Question | SPSS Tool |
+| :--- | :--- | :--- | :--- |
+| **1** | **Interrupted Time Series (ITS)** | Did a policy or shock change the level/trend over time? | Linear Regression / GLM (AR1) |
+| **2** | **Mixed-Effects Models (LMM)** | How do we analyze clustered or longitudinal country panels? | `Analyze > Mixed Models > Linear` |
+| **3** | **Mediation Analysis** | ***How*** (through what pathway $M$) does $X$ affect $Y$? | **PROCESS Model 4** |
+| **4** | **Moderation Analysis** | ***For whom / when*** ($W$) is the $X \to Y$ effect stronger? | **PROCESS Model 1** |
+
+> **Next Frontier (Self-Study):** Combining Workshops 3 & 4 yields **Moderated Mediation** (**PROCESS Model 7 or 14**)—testing whether the *indirect pathway* ($X \to M \to Y$) itself differs across regions or income groups!
