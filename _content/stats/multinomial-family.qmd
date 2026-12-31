@@ -73,9 +73,30 @@ Summary of categorical data
 
 :::
 
+## Bayesian estimation 
+
+- Motivation: We tries to incorporate our knowledge and experience to estimate the parameters of a distribution.
+- From Bayes' theorem, we can use the prior distribution to update our belief about the parameters after observing the data. In mathematical terms, we have
+
+:::{.hide}
+$$
+p(\theta|X) = \frac{
+\underbrace{p(X|\theta)}_{\text{Evidence from the data}}\cdot\underbrace{p(\theta)}_{\text{Prior belief about $\theta$}}
+}{\underbrace{p(X)}_{\text{Marginal likelihood of the data, not a function of $\theta$}}}
+$$
+:::
+
+in short, in most of the calculation, we can write
+
+:::{.hide}
+$$
+p(\theta|X) \propto p(X|\theta) \cdot p(\theta)
+$$
+:::
+
 ## Beta distribution {.smaller}
 
-A continuous distribution on $[0, 1]$ — ideal for modeling **probabilities, proportions, or allele frequencies** ($K = 2$ case).
+A continuous distribution on $[0, 1]$, ideal for modeling **probabilities, proportions, or frequencies**.
 
 :::{.columns}
 
@@ -87,18 +108,13 @@ A continuous distribution on $[0, 1]$ — ideal for modeling **probabilities, pr
 
 :::{.hide}
 $$
+\small
 f(x \mid \alpha, \beta) = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha)\Gamma(\beta)} x^{\alpha - 1}(1 - x)^{\beta - 1}
 $$
 :::
 
 - Expectation: $\mathbb{E}[X] = \frac{\alpha}{\alpha + \beta}$
-- **Conjugate prior for Binomial / Bernoulli:**
 
-:::{.hide}
-$$
-p \sim \text{Beta}(\alpha, \beta), \; k \mid p \sim \text{Bin}(n, p) \implies p \mid k \sim \text{Beta}(\alpha + k, \beta + n - k)
-$$
-:::
 :::
 
 :::{.column}
@@ -122,8 +138,19 @@ plt.grid(alpha=0.3)
 plt.tight_layout()
 plt.show()
 ```
+
+
 :::
 
+:::
+
+- **Conjugate prior for Binomial / Bernoulli:**
+
+:::{.hide}
+$$
+\small
+p \sim \text{Beta}(\alpha, \beta), \; k \mid p \sim \text{Bin}(n, p) \implies p \mid k \sim \text{Beta}(\alpha + k, \beta + n - k)
+$$
 :::
 
 ## Dirichlet distribution {.smaller}
@@ -254,28 +281,9 @@ plt.tight_layout()
 
 :::
 
-## Bayesian estimation {.smaller}
 
-- Motivation: We tries to incorporate our knowledge and experience to estimate the parameters of a distribution.
-- From Bayes' theorem, we can use the prior distribution to update our belief about the parameters after observing the data. In mathematical terms, we have
 
-:::{.hide}
-$$
-p(\theta|X) = \frac{
-\underbrace{p(X|\theta)}_{\text{Evidence from the data}}\cdot\underbrace{p(\theta)}_{\text{Prior belief about $\theta$}}
-}{\underbrace{p(X)}_{\text{Marginal likelihood of the data, not a function of $\theta$}}}
-$$
-:::
-
-in short, in most of the calculation, we can write
-
-:::{.hide}
-$$
-p(\theta|X) \propto p(X|\theta) \cdot p(\theta)
-$$
-:::
-
-## Dirichlet as categorical distribution prior {.smaller}
+## Dirichlet as categorical distribution prior 
 
 :::{.columns}
 
@@ -324,7 +332,7 @@ $$
 
 ## The Posterior Predictive Distribution {.smaller}
 
-Thep posterior distribution has the kernel (functional form) of a Dirichlet distribution with updated parameters $\mathbf{\alpha}'$:
+The posterior distribution has the kernel (functional form) of a Dirichlet distribution with updated parameters $\mathbf{\alpha}'$:
 
 :::{.hide}
 $$
@@ -579,7 +587,9 @@ plt.tight_layout(rect=[0.03, 0, 1, 0.95])
 
 :::
 
-## Overdispersion: Beta-Binomial Model {.smaller}
+# Overdispersion
+
+## Beta-Binomial Model
 
 In real sequencing experiments (e.g., **allele-specific expression** or **DNA methylation** across $n$ reads), samples rarely share the exact same probability $p$.
 
@@ -603,6 +613,7 @@ Let $\mu_p = \frac{\alpha}{\alpha+\beta}$. By Law of Total Variance, $\mathbb{E}
 
 :::{.hide}
 $$
+\small
 \text{Var}(X) = n\mu_p(1-\mu_p)\left(1 + \frac{n-1}{\alpha + \beta + 1}\right)
 $$
 :::
@@ -641,7 +652,12 @@ plt.tight_layout()
 plt.show()
 ```
 
-## Overdispersion in Counts: Dirichlet-Multinomial {.smaller}
+
+::: {.callout-note}
+*Practice (Tutorial 4, Question 5):* Derive this formula via Adam's & Eve's Laws.
+:::
+
+## Dirichlet-Multinomial 
 
 Just like Binomial underestimates variance when $p$ varies across samples, **Multinomial** underestimates variance in **metagenomics / microbiome** relative abundance data!
 
@@ -663,6 +679,7 @@ Let $\mu_k = \frac{\alpha_k}{\alpha_0}$. Then $\mathbb{E}[X_{ik}] = N\mu_k$, and
 
 :::{.hide}
 $$
+\small
 \text{Var}(X_{ik}) = N\mu_k(1-\mu_k)\left(1 + \frac{N - 1}{\alpha_0 + 1}\right)
 $$
 :::
@@ -704,20 +721,16 @@ plt.show()
 
 ## Bayesian Credible Intervals vs. Confidence Intervals {.smaller}
 
-From Casella & Berger (Ch. 9), how we interpret an interval estimate depends fundamentally on our statistical paradigm:
+We interpret an interval estimate depends fundamentally on our statistical paradigm:
 
-| Dimension | Frequentist 95% Confidence Interval | Bayesian 95% Credible Interval |
-|---|---|---|
+| Dimension | Confidence Interval | Credible Interval |
+|--|-----|-----|
 | Status of $\theta$ | Fixed, unknown constant | Random variable with a posterior distribution |
 | Status of interval $[L, U]$ | Random across repeated experiments | Computed conditionally on the **observed** data $x$ |
 | Interpretation | "95% of intervals constructed this way across repeated samples cover $\theta$." | "Given the observed data and prior, $P(\theta \in [L, U] \mid x) = 0.95$." |
 | Small-sample handling | Relies on asymptotic normality or exact inversion | Exact directly from posterior $p(\theta \mid x)$ |
 
-:::{.hide}
-- **Takeaway:** A Bayesian credible interval directly answers the question most biologists naturally think an interval answers!
-:::
-
-## Example: Credible Interval for Variant Frequency {.smaller}
+## Example: Credible Interval
 
 Suppose targeted sequencing observes $k = 3$ mutant reads out of $n = 10$ reads at a locus, and we place a conjugate $\text{Beta}(1, 1)$ (or symmetric $\text{Dirichlet}(1,1)$) prior on the variant allele frequency $p$.
 
@@ -725,32 +738,17 @@ Suppose targeted sequencing observes $k = 3$ mutant reads out of $n = 10$ reads 
 
 :::{.hide}
 $$
+\small
 p \mid k=3 \sim \text{Beta}(1 + 3,\; 1 + 7) = \text{Beta}(4, 8)
 $$
 Posterior mean: $\mathbb{E}[p \mid k] = \frac{4}{4+8} = \frac{1}{3} \approx 0.333$.
 :::
 
-2. How do we compute an **equal-tailed 95% Credible Interval** vs. **HPD (Highest Posterior Density)** interval?
+2. Compute an **equal-tailed 95% Credible Interval** vs. **HPD (Highest Posterior Density)** interval
 
 :::{.hide}
 - **Equal-tailed 95% CI:** $[q_{0.025},\; q_{0.975}]$ of $\text{Beta}(4, 8) \approx [0.109,\; 0.610]$.
-- **HPD interval:** Narrowest interval containing 95% posterior mass (useful when the posterior is skewed!).
-:::
-
-## Bayesian Hypothesis Testing: Bayes Factors {.smaller}
-
-Instead of $p$-values against a single null $H_0$, Bayesian testing compares the **marginal likelihood** (evidence) of two competing models $M_1$ and $M_0$:
-
-$$
-\underbrace{\frac{P(M_1 \mid D)}{P(M_0 \mid D)}}_{\text{Posterior Odds}} = \underbrace{\frac{P(D \mid M_1)}{P(D \mid M_0)}}_{\text{Bayes Factor } (BF_{10})} \times \underbrace{\frac{P(M_1)}{P(M_0)}}_{\text{Prior Odds}}
-$$
-
-- Marginal likelihood integrates over all parameter values weighted by the prior:
-  $$P(D \mid M_k) = \int P(D \mid \theta_k, M_k)\,p(\theta_k \mid M_k)\,d\theta_k$$
-
-:::{.hide}
-- **Automatic Occam's Razor:** A more complex model spreads prior mass over a wider parameter space, so it is naturally penalized unless the data strongly justify the extra flexibility.
-- **Jeffreys' Scale:** $BF_{10} > 3$ (moderate evidence), $BF_{10} > 10$ (strong evidence), $BF_{10} > 100$ (decisive evidence).
+- **HPD interval:** Narrowest interval containing 95% posterior mass (useful when the posterior is skewed.)
 :::
 
 ## Choosing Priors in Practice {.smaller}
@@ -768,7 +766,7 @@ When using $\text{Dirichlet}(\alpha_1, \dots, \alpha_K)$, what does $\alpha_0 = 
 
 ## Summary: The Conjugate Family Map {.smaller}
 
-| Likelihood (Data Model) | Parameter | Conjugate Prior | Posterior Update | Bioinformatics Example |
+| Data model | Parameter | Conjugate Prior | Posterior Update | Bioinformatics Example |
 |---|---|---|---|---|
 | Bernoulli / Binomial | $p$ | $\text{Beta}(\alpha, \beta)$ | $\text{Beta}(\alpha + k,\; \beta + n - k)$ | Variant allele frequency (VAF) |
 | Categorical / Multinomial | $\mathbf{p}$ | $\text{Dirichlet}(\boldsymbol{\alpha})$ | $\text{Dirichlet}(\boldsymbol{\alpha} + \mathbf{x})$ | DNA motifs, gut microbiome taxa |

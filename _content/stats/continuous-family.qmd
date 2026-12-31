@@ -177,6 +177,11 @@ plt.legend()
 plt.grid(True, alpha=0.3)
 ```
 
+
+::: {.callout-note}
+**Practice (Tutorial 6, Questions 4):** Practice Normal-Normal conjugate prior derivations.
+:::
+
 :::
 
 :::
@@ -261,6 +266,10 @@ plt.scatter(data, np.zeros_like(data), color='black', marker='|', s=100, label='
 plt.show()
 ```
 
+::: {.callout-note}
+**Practice (Tutorial 6, Questions 5):** Practice Normal-Gamma conjugate prior derivations.
+:::
+
 :::
 
 :::
@@ -314,7 +323,7 @@ If the average survival time for a specific cancer is 5 years, what is the upper
 :::
 
 ::: {.callout-note}
-**Practice (Tutorial 6, Questions 3–6):** Practice Normal-Normal & Normal-Gamma conjugate prior derivations and prove Markov's & Chebyshev's inequalities in Tutorial 6.
+**Practice (Tutorial 6, Questions 6):** Prove Markov's & Chebyshev's inequalities in Tutorial 6.
 :::
 
 ## Chebyshev's inequality {.smaller}
@@ -561,7 +570,7 @@ Suppose a **single-cell RNA-seq** dataset measures a gene across $n = 50{,}000$ 
 
 ## Transformations & the Log-Normal Distribution {.smaller}
 
-From Casella & Berger (Ch. 2.1), if $Y = g(X)$ is strictly monotone, its pdf transforms via the **Jacobian**:
+If $Y = g(X)$ is strictly monotone, its pdf transforms via the **Jacobian**:
 $$f_Y(y) = f_X\big(g^{-1}(y)\big) \left|\frac{d}{dy}g^{-1}(y)\right|$$
 
 :::{.columns}
@@ -571,7 +580,9 @@ $$f_Y(y) = f_X\big(g^{-1}(y)\big) \left|\frac{d}{dy}g^{-1}(y)\right|$$
 
 :::{.hide}
 $$
-f_Y(y) = \frac{1}{y\sqrt{2\pi}\sigma} \exp\!\left(-\frac{(\ln y - \mu)^2}{2\sigma^2}\right), \quad y > 0
+\begin{align}
+f_Y(y) = & \frac{1}{y\sqrt{2\pi}\sigma} \exp\!\left(-\frac{(\ln y - \mu)^2}{2\sigma^2}\right),\\ &  y > 0
+\end{align}
 $$
 :::
 :::
@@ -579,7 +590,7 @@ $$
 :::{.column}
 **Why so common in bioinformatics?**
 
-- Products of many independent multiplicative factors (cell growth, fluorescence intensity, RNA-seq TPM/FPKM) become **Normal on the log scale** by CLT!
+- Products of many independent multiplicative factors (cell growth, fluorescence intensity, RNA-seq TPM/FPKM) become **Normal on the log scale** by CLT.
 - That is why bioinformatics pipelines routinely analyze $\log_2(\text{expression} + 1)$.
 :::
 
@@ -587,7 +598,7 @@ $$
 
 ## Bayes Estimators Under Different Loss Functions {.smaller}
 
-Suppose we have a posterior $p(\theta \mid x)$. Which **single point estimate** $\hat{\theta}(x)$ should we report? From Casella & Berger (Ch. 7.2–7.3), it depends on the **loss function** $L(\theta, a)$:
+Suppose we have a posterior $p(\theta \mid x)$. Reporting on **single point estimate** $\hat{\theta}(x)$ should  depends on the **loss function** $L(\theta, a)$:
 
 | Loss Function $L(\theta, a)$ | Bayes Risk Minimizer ($\arg\min_a \mathbb{E}[L(\theta, a) \mid x]$) | Property |
 |---|---|---|
@@ -596,7 +607,7 @@ Suppose we have a posterior $p(\theta \mid x)$. Which **single point estimate** 
 | **0–1 Loss (as $\epsilon \to 0$):** $I(|\theta - a| > \epsilon)$ | **Posterior Mode (MAP)** | Bridges Bayes to penalized MLE |
 
 :::{.hide}
-- For symmetric posteriors (like Normal-Normal), Mean $=$ Median $=$ Mode. For skewed posteriors (like Gamma or Beta), they differ!
+- For symmetric posteriors (like Normal-Normal), Mean $=$ Median $=$ Mode. For skewed posteriors (like Gamma or Beta), they differ
 :::
 
 ## Prior Sensitivity & Posterior Consistency {.smaller}

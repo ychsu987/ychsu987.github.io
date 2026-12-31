@@ -257,3 +257,56 @@ Compared with the case where $\boldsymbol{\alpha} = (2, 2, 2, 2)$, how does this
 A strong prior (large $\alpha$ values) can dominate the observed data. Despite 'A' being the most frequent observation ($n_A=10$), the heavy prior weight on 'C' and 'G' makes them the most probable outcomes in the posterior predictive distribution, effectively overriding the evidence from the small sample.
 
 :::
+
+# Question 5: Beta-Binomial Overdispersion (Adam's & Eve's Laws) {.smaller}
+
+In sequencing experiments (e.g., allele-specific expression or DNA methylation across $n$ reads), suppose each biological sample $i$ has its own latent probability $p_i \sim \text{Beta}(\alpha, \beta)$, and the observed count follows $X_i \mid p_i \sim \text{Bin}(n, p_i)$.
+
+Let $\mu_p = \mathbb{E}[p_i] = \frac{\alpha}{\alpha + \beta}$, and recall that $\text{Var}(p_i) = \frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)} = \frac{\mu_p(1-\mu_p)}{\alpha+\beta+1}$.
+
+## 5.1
+
+Using the **Law of Total Expectation (Adam's Law)**, derive $\mathbb{E}[X_i]$.
+
+:::{.hide}
+$$
+\mathbb{E}[X_i] = \mathbb{E}\big[\mathbb{E}(X_i \mid p_i)\big] = \mathbb{E}[n p_i] = n\,\mathbb{E}[p_i] = n\mu_p = \frac{n\alpha}{\alpha + \beta}
+$$
+:::
+
+## 5.2
+
+Using the **Law of Total Variance (Eve's Law)**, show that:
+$$
+\text{Var}(X_i) = n\mu_p(1-\mu_p)\left(1 + \frac{n-1}{\alpha + \beta + 1}\right)
+$$
+
+:::{.hide}
+By Eve's Law, $\text{Var}(X_i) = \mathbb{E}[\text{Var}(X_i \mid p_i)] + \text{Var}(\mathbb{E}[X_i \mid p_i])$:
+
+1. **Within-sample term:**
+   $$
+   \mathbb{E}[np_i(1 - p_i)] = n\big(\mathbb{E}[p_i] - \mathbb{E}[p_i^2]\big) = n\big(\mu_p - \mu_p^2 - \text{Var}(p_i)\big) = n\mu_p(1-\mu_p) - n\,\text{Var}(p_i)
+   $$
+2. **Between-sample term:**
+   $$
+   \text{Var}(np_i) = n^2\,\text{Var}(p_i)
+   $$
+3. **Combine and substitute $\text{Var}(p_i) = \frac{\mu_p(1-\mu_p)}{\alpha + \beta + 1}$:**
+   $$
+   \begin{aligned}
+   \text{Var}(X_i) &= n\mu_p(1-\mu_p) + (n^2 - n)\,\text{Var}(p_i) \\
+   &= n\mu_p(1-\mu_p) + n(n-1)\frac{\mu_p(1-\mu_p)}{\alpha + \beta + 1} \\
+   &= n\mu_p(1-\mu_p)\left(1 + \frac{n-1}{\alpha + \beta + 1}\right)
+   \end{aligned}
+   $$
+:::
+
+## 5.3
+
+Explain intuitively why the overdispersion multiplier $1 + \frac{n-1}{\alpha+\beta+1}$ reduces to $1$ (standard Binomial variance) when: (i) $n = 1$, or (ii) $\alpha + \beta \to \infty$.
+
+:::{.hide}
+- **(i) $n = 1$ (single Bernoulli trial):** With only 1 read per sample, there is no within-sample correlation across multiple trials; the marginal distribution is simply $\text{Bern}(\mu_p)$ with variance $\mu_p(1-\mu_p)$.
+- **(ii) $\alpha + \beta \to \infty$ (concentrated prior):** The prior variance $\text{Var}(p_i) \to 0$, meaning all samples share virtually the same probability $p_i \approx \mu_p$, so between-sample heterogeneity vanishes and the model reduces to $\text{Bin}(n, \mu_p)$.
+:::

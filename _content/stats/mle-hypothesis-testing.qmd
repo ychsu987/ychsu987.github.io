@@ -235,35 +235,9 @@ $$
 **Practice (Tutorial 7, Questions 1, 3 & 5):** Compare weak vs. strong Beta priors for MAP estimation, design a permutation test, and prove the equivalence of LRT and Pearson's $\chi^2$ in Tutorial 7.
 :::
 
-## When closed-form MLE does not exist {.smaller}
-
-For Bernoulli, Poisson, or Normal, setting $\frac{\partial \ell}{\partial \theta} = 0$ yields a neat closed-form formula. In complex models (e.g., **Logistic Regression**, **Mixture Models**), no closed-form solution exists!
-
-:::{.columns}
-
-:::{.column}
-**Iterative Numerical Optimization**
-
-1. **Grid Search**: evaluate $\ell(\theta)$ on a grid (only feasible for 1–2 parameters).
-2. **Gradient Ascent**: move uphill along the slope:
-   $$\theta^{(t+1)} = \theta^{(t)} + \eta \nabla \ell(\theta^{(t)})$$
-3. **Newton-Raphson / IRLS**: uses both slope ($\ell'$) and curvature ($\ell''$) for faster convergence (used in GLMs — **Lecture 8**).
-4. **EM Algorithm**: handles **unobserved latent variables** iteratively (**Lecture 9**).
-:::
-
-:::{.column}
-**Key Intuition**
-
-- Optimization converts parameter estimation into **"climbing a mountain"** on the log-likelihood surface.
-- Smooth, concave surfaces (e.g., GLMs) have a **unique global peak**.
-- Multimodal surfaces (e.g., Mixture Models / EM) can trap algorithms in **local optima**, making initialization crucial.
-:::
-
-:::
-
 ## Fisher Information and Standard Error of MLE {.smaller}
 
-How uncertain is our estimate $\hat{\theta}_{\text{MLE}}$? Look at the **curvature** (sharpness) of the log-likelihood peak!
+The **curvature** (sharpness) of the log-likelihood peak quantifies the uncertainty of our estimate $\hat{\theta}_{\text{MLE}}$?
 
 :::{.columns}
 
@@ -271,21 +245,13 @@ How uncertain is our estimate $\hat{\theta}_{\text{MLE}}$? Look at the **curvatu
 **Fisher Information**
 
 $$
+\small
 I_n(\theta) = -\mathbb{E}\left[\frac{\partial^2 \ell(\theta)}{\partial \theta^2}\right]
 $$
 
 - **Sharp peak** (large $| \ell''(\hat{\theta}) |$) $\implies$ high information $\implies$ **small variance**.
 - **Flat peak** (small $| \ell''(\hat{\theta}) |$) $\implies$ low information $\implies$ **large variance**.
 
-**Asymptotic Normality of MLE**
-
-:::{.hide}
-$$
-\hat{\theta}_{\text{MLE}} \approx N\!\left(\theta,\; I_n(\theta)^{-1}\right), \qquad \text{SE}(\hat{\theta}) \approx \frac{1}{\sqrt{I_n(\hat{\theta})}}
-$$
-:::
-
-This is exactly where the denominator $\text{SE}(\hat{\theta})$ in the **Wald Test** comes from!
 :::
 
 :::{.column}
@@ -300,7 +266,7 @@ ll_10 -= ll_10.max()
 ll_100 = 60 * np.log(p) + 40 * np.log(1 - p)
 ll_100 -= ll_100.max()
 
-plt.figure(figsize=(6, 4))
+plt.figure(figsize=(6, 3))
 plt.plot(p, ll_10, lw=2, label='$n=10$ (flatter $\\rightarrow$ larger SE)')
 plt.plot(p, ll_100, lw=2, label='$n=100$ (sharper $\\rightarrow$ smaller SE)')
 plt.axvline(0.6, color='gray', ls='--', alpha=0.7)
@@ -313,9 +279,21 @@ plt.grid(alpha=0.3)
 plt.tight_layout()
 plt.show()
 ```
+
+**Asymptotic Normality of MLE**
+
+:::{.hide}
+$$
+\small
+\hat{\theta}_{\text{MLE}} \approx N\!\left(\theta,\; I_n(\theta)^{-1}\right), \qquad \text{SE}(\hat{\theta}) \approx \frac{1}{\sqrt{I_n(\hat{\theta})}}
+$$
 :::
 
 :::
+
+:::
+
+
 
 # Statistical inference
 
@@ -325,26 +303,6 @@ plt.show()
 - In BIOF2013, we have introduced several hypothesis test methods 
 
 ![Hypothesis test [image link](https://tales.nmc.unibas.ch/de/conducting-psychological-research-6/statistics-and-analyses-22/which-test-for-which-hypothesis-71)](/assets/images/biof2014/hypothesis-testing.png){width=50%}
-
-## The Wald Test {.smaller}
-
-Considering a two-tailed test 
-
-$$
-H_0=\theta=\theta_0 \text{ v.s. } H_1=\theta\neq\theta_0
-$$
-
-**Assumes $\hat{\theta}$ is asymptotically Normal**
-
-$$
-W=\frac{\hat{\theta}-\theta_0}{\hat{se}}\leadsto N(0,1)
-$$
-
-**Important thing**
-
-- Requires sufficient sample size for the CLT to ensure $\hat{\theta}$ is asymptotically Normal.
-- The **p-value** is $P(|W| \geq |W_{obs}| \mid H_0)$, not the probability that the null hypothesis is true.
-
 
 ## Likelihood  ratio test (LRT) {.smaller}
 
@@ -386,42 +344,6 @@ Why do we use Fisher's exact test instead of the $\chi^2$ test for small sample 
   
 ![Comparison of LRT and wald test [image Link](https://stats.oarc.ucla.edu/other/mult-pkg/faq/general/faqhow-are-the-likelihood-ratio-wald-and-lagrange-multiplier-score-tests-different-andor-similar/)](/assets/images/biof2014/waldLRT.gif)
 
-**Discussion question**
-
-What are the difference of Wald test with multiple comparison correction and LRT?
-
-## Permutation test {.smaller}
-
-The permutation test is a non-parametric method with minimal assumptions about the underlying distribution.
-
-:::{.columns}
-
-:::{.column}
-
-- Suppose that $X \sim F_X$ and $Y \sim F_Y$ 
-- The hypothesis is $H_0: F_X = F_Y, H_1  \neq F_Y,$
-- Observed samples $x_1,\dots, x_m$ and $y_1,\dots, y_n$.
-- Test statistic $T_{obs} = |\bar{x}_m - \bar{y}_n|$.
-
-:::
-
-:::{.column}
-
-**Procedure**
-
-1. Compute the observed test statistic $T_{obs}$.
-2. Randomly shuffle (permute) the group labels many times ($B$).
-3. Calculate the statistic $T_j$ for each permutation.
-4. The approximate p-value is
-$$
-\frac{1}{B}\sum_{j=1}^B I(T_j \geq T_{obs})
-$$
-
-:::
-
-
-:::
-
 ## Model Selection: AIC and BIC {.smaller}
 
 Adding more parameters $k$ **always** increases (or maintains) the maximum log-likelihood $\ell(\hat{\theta})$, which can lead to **overfitting**. How do we compare non-nested models?
@@ -454,44 +376,56 @@ $$
 - $-2\ell(\hat{\theta})$ measures **goodness-of-fit** (deviance).
 - $2k$ or $k\ln(n)$ penalizes **model complexity**.
 - For $n \ge 8$, $\ln(n) > 2$, so **BIC penalizes complex models more heavily** than AIC.
-- **Rule of thumb:** AIC favors predictive accuracy; BIC favors recovering the simpler true model (e.g., selecting the number of clusters $K$ in GMM).
+- **Rule of thumb:** AIC favors predictive accuracy; BIC favors recovering the simpler true model.
 :::
 
 :::
 
-## Multiple Testing in Bioinformatics {.smaller}
+## Bayesian Hypothesis Testing
 
-In RNA-seq differential expression, we test **$m = 20{,}000$ genes** simultaneously at $\alpha = 0.05$. Even if **no gene is truly differentially expressed**, how many false positives do we expect?
+Bayesian model comparison averages the likelihood over the **entire prior** (**marginal likelihood**):
+
+$$
+\underbrace{\frac{P(M_1 \mid D)}{P(M_0 \mid D)}}_{\text{Posterior Odds}} = \underbrace{\frac{P(D \mid M_1)}{P(D \mid M_0)}}_{\text{Bayes Factor } (BF_{10})} \times \underbrace{\frac{P(M_1)}{P(M_0)}}_{\text{Prior Odds}}
+$$
+
+- Marginal likelihood: $P(D \mid M_k) = \int P(D \mid \theta_k, M_k)\,p(\theta_k \mid M_k)\,d\theta_k$ (for large $n$, $\text{BIC}_1 - \text{BIC}_0 \approx -2\ln BF_{10}$!).
 
 :::{.hide}
-$$
-\mathbb{E}[\text{False Positives}] = 20{,}000 \times 0.05 = 1{,}000 \text{ false hits!}
-$$
+- **Prior Odds = 1:** In practice we often set $\frac{P(M_1)}{P(M_0)} = 1$ (neutral prior), so $BF_{10}$ directly measures how strongly the data shift evidence toward $M_1$ (Jeffreys' Scale: $>3$ moderate, $>10$ strong, $>100$ decisive).
+- **Automatic Occam's Razor:** A complex model spreads prior mass over a wider parameter space, so it is naturally penalized unless the data strongly justify the extra flexibility.
 :::
+
+# Non-parametric estimation 
+
+## Permutation test {.smaller}
+
+The permutation test is a non-parametric method with minimal assumptions about the underlying distribution.
 
 :::{.columns}
 
 :::{.column}
-**1. Bonferroni Correction (Controls FWER)**
 
-- Controls probability of **at least one** false positive:
-  $$p_{\text{adj}} = \min(m \cdot p,\; 1) \quad \text{or threshold } \alpha / m$$
-- Simple, but **very conservative** when $m$ is large (loses statistical power).
+- Suppose that $X \sim F_X$ and $Y \sim F_Y$ 
+- The hypothesis is $H_0: F_X = F_Y, H_1  \neq F_Y,$
+- Observed samples $x_1,\dots, x_m$ and $y_1,\dots, y_n$.
+- Test statistic $T_{obs} = |\bar{x}_m - \bar{y}_n|$.
+
 :::
 
 :::{.column}
-**2. Benjamini–Hochberg (Controls FDR)**
 
-- Controls the expected **proportion** of false discoveries among rejected hypotheses ($\text{FDR} = \mathbb{E}[V/R]$).
-- **Procedure:** sort $p_{(1)} \le \dots \le p_{(m)}$; find largest $k$ such that:
+**Procedure**
 
-:::{.hide}
+1. Compute the observed test statistic $T_{obs}$.
+2. Randomly shuffle (permute) the group labels many times ($B$).
+3. Calculate the statistic $T_j$ for each permutation.
+4. The approximate p-value is
 $$
-p_{(k)} \le \frac{k}{m} q
+\frac{1}{B}\sum_{j=1}^B I(T_j \geq T_{obs})
 $$
+
 :::
 
-- Standard in genomics (RNA-seq, GWAS, proteomics).
-:::
 
 :::

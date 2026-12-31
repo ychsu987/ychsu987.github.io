@@ -1,47 +1,46 @@
-## Question 1
+## Question 1: Exponential Survival & Constant Hazard
 
 ## 1.1
 
-Given $X\sim\text{Exp}(\lambda)$, please show that $P(X>a+b|X>a)=P(X > b)$
+Given survival time $T \sim \text{Exp}(\lambda)$, show the **memoryless property** $P(T > a + b \mid T > a) = P(T > b)$ for $a, b > 0$.
 
 :::{.hide}
 $$
 \begin{aligned}
-P(X>a+b|X>a) =& \frac{P(X>a+b, X>a)}{P(X>a)} \\
-=& \frac{P(X>a+b)}{P(X>a)} \\
-=& \frac{e^{-\lambda(a+b)}}{e^{-\lambda}} \\
-=& e^{-\lambda b} \\
-=& P(X>b)
+P(T > a + b \mid T > a) &= \frac{P(T > a + b,\; T > a)}{P(T > a)} \\
+&= \frac{P(T > a + b)}{P(T > a)} \\
+&= \frac{e^{-\lambda(a + b)}}{e^{-\lambda a}} \\
+&= e^{-\lambda b} = P(T > b)
+\end{aligned}
+$$
+*Interpretation:* The exponential survival function $S(t) = P(T > t) = e^{-\lambda t}$ assumes a **constant hazard rate** $\lambda$ over time.
+:::
+
+## 1.2
+
+Let $T$ be the time to relapse (in months) after treatment in a clinical cohort. Assume $T$ follows an exponential survival model with constant hazard rate $\lambda = 0.2$ events per month. What is the probability that a patient remains relapse-free for more than 4 months?
+
+:::{.hide}
+$$
+\begin{aligned}
+S(4) = P(T > 4) &= e^{-\lambda \cdot 4} \\
+&= e^{-0.2 \times 4} = e^{-0.8} \approx 0.4493
 \end{aligned}
 $$
 :::
 
-## 1.2 
-
-Let $X$ be the failure time of a machine. Assume that X follows an exponential distribution with rate $\lambda=2$ failures per month. What is the probability that the machine can run over 4 months without any failure 
-
-:::{.hide}
-$$
-\begin{aligned}
-P(X>4) =& e^{-\lambda x} \\
-=& e^{-2 \times 4} \\
-=& e^{-8}=0.0003
-\end{aligned}
-$$
-::: 
-
 ### 1.3
 
-Based on 1.2 what is the probability that the machine can run 4 months
-more given that it has run for 1 year already?
+Based on 1.2, what is the probability that a patient remains relapse-free for at least 4 more months given that they have already survived 12 months relapse-free? What clinical assumption does this rely on?
 
 :::{.hide}
 $$
 \begin{aligned}
-P(X>4|X>12) =& P(X>4) \\
-=& e^{-8}=0.0003
+P(T > 16 \mid T > 12) &= P(T > 4) \\
+&= e^{-0.8} \approx 0.4493
 \end{aligned}
 $$
+This relies on the **constant hazard** (memoryless) assumption: a patient's instantaneous relapse risk does not decrease or increase the longer they have survived—which is why real clinical survival regression often generalizes to Weibull or Cox proportional hazards models.
 :::
 
 

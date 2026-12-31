@@ -263,7 +263,12 @@ $$
 **Example**
 
 - Waiting time for the next bus if arrivals are Poisson
-- Waiting time for developing cancer after exposure 
+- **Survival analysis:** time to relapse or event $T \sim \text{Exp}(\lambda)$ with survival function $S(t) = e^{-\lambda t}$ and constant hazard $\lambda$
+  
+::: {.callout-note}
+**Practice (Tutorial 5, Questions 1):** 
+Application of exponential distribution
+:::
 
 :::
  
@@ -432,7 +437,7 @@ priors = [
 ]
 
 # Grid setup
-fig, axes = plt.subplots(1, 3, figsize=(10, 3))
+fig, axes = plt.subplots(1, 3, figsize=(10, 2.5))
 x_counts = np.arange(0, 20)  # Discrete range for counts
 
 for i, p in enumerate(priors):
@@ -483,6 +488,11 @@ plt.suptitle('Bayesian Update: Posterior Predictive Distributions', fontsize=16)
 plt.tight_layout(rect=[0, 0, 1, 0.95])
 ```
 
+
+::: {.columns}
+
+::: {.column width=60%}
+
 The prove is trivial, but the takeaway is
 
 - Negative binomial distribution can be seen as a Poisson with prior distribution
@@ -490,9 +500,23 @@ The prove is trivial, but the takeaway is
 - Relatxation comes form the uncertainty of $\lambda$
 - Zero-inflated data
 
+:::
+
+::: {.column width=40%}
+
 ::: {.callout-note}
 **Practice (Tutorial 5, Questions 4–7):** Derive the Poisson limit of the Binomial, Negative Binomial approximation, sum of independent Poissons, and the Gamma-Poisson mixture in Tutorial 5.
 :::
+
+:::
+
+:::
+
+
+
+
+
+
 
 
 ## Exponential Distribution with Gamma Distribution Prior {.smaller}

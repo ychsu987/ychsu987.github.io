@@ -2,7 +2,7 @@
 title: "Housekeeping"
 title-slide-attributes:
     data-background-image: /assets/images/biof2014/lec0-cafe-terrace.webp
-    data-background-size: 35% 100%
+    data-background-size: 31% 100%
     data-background-position: right
 format:
   revealjs:
@@ -10,7 +10,7 @@ format:
 ---
 
 
-## About me {.smaller}
+## About me
 
 - My background: applied statistician and data scientist
 - My research focus on population mental health and text-based counseling 
@@ -19,7 +19,7 @@ format:
 I like mathematical and statistical models and their applications. (I enjoy games like SimCity, Cities: Skylines, Plague Inc., and Overcooked, which implicitly require some math skills.)
 
 
-## AI-policy {.smaller}
+## AI-policy 
 
 - Large language models (LLMs) perform well in answering math questions.
 - LLMs could potentially help you finish your assignments.
@@ -28,8 +28,7 @@ I like mathematical and statistical models and their applications. (I enjoy game
 
 
 
-## Core competency{.smaller}
-
+## Core competency
 
 :::{.columns}
 
@@ -52,7 +51,7 @@ I like mathematical and statistical models and their applications. (I enjoy game
 
 :::
   
-## Teaching activity {.smaller}
+## Teaching activity 
 
 **Teaching activity**
 
@@ -68,53 +67,57 @@ I like mathematical and statistical models and their applications. (I enjoy game
  - Exam questions are simple modifications of tutorial questions.
 
 
-## Weekly Tutorial Activity & Rotation {.smaller}
+## Weekly Tutorial Activity 
 
-To ensure everyone practices explaining math in layman's terms (and avoid mid-week Tue $\to$ Thu deadline crunch), Tue + Thu tutorials are combined into **one weekly cycle**:
+- Thu tutorials are combined into **one weekly cycle**
 
 :::{.columns}
-:::{.column width=55%}
+
+:::{.column width=50%}
+
 **1. Presenter — Video Walkthrough (50%)**
+- **Deadline:** **Saturday 23:59**
 
-- Assigned by a **rotation schedule** (each student presents **2–3 times** over the semester).
-- Record a short walkthrough solving **1 assigned tutorial question** and post to the class forum.
-- **Deadline:** **Saturday noon**
-- *Correctness is not an evaluation criterion — focus on clear reasoning.*
+- Each week you need to submit 1 video to the class forum
+- Record a short walkthrough solving **1 assigned tutorial (sub-)question** and post to the class forum.
+- *Correctness is not an evaluation criterion, focus on clear reasoning.*
+
 :::
 
-:::{.column width=45%}
+:::{.column width=50%}
+
 **2. Reviewer — Structured Peer Review (50%)**
-
+- **Deadline:** **Monday 23:59**
 - **Every student** reviews **1 peer's video** each week using the structured card (next slide).
-- **Deadline:** **Monday noon**
 - Generic / canned comments (*"Great explanation!"*) receive **0 credit**.
-- **Tuesday opener:** Ray reviews selected student questions & releases full solutions (`-full`).
-:::
+- **Tuesday opener:** Ray reviews selected student questions & releases full solutions.
 :::
 
-![Class logistics](/assets/images/biof2014/logistic.png){height=130}
+:::
 
-## Structured Peer Review & Question Card {.smaller}
+## Structured Peer Review
 
 Each weekly forum reply must include **both** parts below (~10 minutes):
 
-:::{.columns}
-:::{.column width=45%}
+
 **Part 1 — Quick Rating (1–5)**
 
 1. **Clarity:** Easy to follow step-by-step?
-2. **Completeness:** Key assumptions & algebra shown?
-3. **Layman's intuition:** Explained *why*, not just formulas?
 
-*(Add 1 sentence of specific feedback.)*
-:::
-
-:::{.column width=55%}
 **Part 2 — Pick 1 Question Card**
+
+:::{.columns}
+
+:::{.column width=45%}
 
 - **Card A — Exam Twist** *(Remember: exam questions are modifications of tutorial questions!)*
   - Change **one condition or parameter** in the problem to create a potential exam variation, and state which step of the solution would change.
+:::
+
+:::{.column width=55%} 
 - **Card B — Step-Level "Why"**
-  - Cite a **timestamp** (e.g., `01:30`) in the video and ask why a specific derivation step holds — or what breaks if an assumption (e.g., independence, HWE) is dropped.
+  - Cite a **timestamp** (e.g., `01:30`) in the video and ask why a specific derivation step holds, or what breaks if an assumption is dropped, or point out the accuracy issue
 :::
+
 :::
+
