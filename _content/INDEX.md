@@ -69,6 +69,12 @@ Reusable slide bodies and tutorial sections included via `{{< include /_content/
 | `ehr.qmd` | Electronic health records overview | SBMS7402 (`introduction.qmd`) |
 | `adt-case.qmd` | Prostate cancer adaptive therapy ecology | BIOF3001 (`adt-model.qmd`, `-full.qmd`) |
 
+## Digital Health & Wearables (`_content/digital-health/`)
+
+| Module | Topic | Used by |
+|---|---|---|
+| `wearable-motion-sensors.qmd` | Motion monitoring, accelerometers, gyroscopes, 10-axis IMUs, mobility/gait assessment, falls detection, biosensors integration (with 3 WitMotion hands-on labs) | BBMS2018 (`wearable-motion-sensors.qmd`, `-full.qmd`) |
+
 ## Shared Meta Slides (`_content/shared/`)
 
 | Module | Topic | Used by |

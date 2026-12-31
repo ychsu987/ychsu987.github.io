@@ -1,0 +1,290 @@
+# Motion Monitoring & Digital Health
+
+## Why Monitor Motion Continuously?
+
+Traditional clinical assessments provide only **episodic snapshots** of a patient's mobility.
+
+::: {.columns}
+
+::: {.column width="50%"}
+**Conventional Clinic Assessment**
+
+- Brief observation in an artificial hallway
+- Subject to **white-coat / Hawthorne effect**
+- Relies on patient recall for falls and daily activity
+- Misses day-to-day fluctuations and rare events
+:::
+
+::: {.column width="50%"}
+**Wearable Digital Biomarkers**
+
+- Continuous, objective, free-living measurement
+- Captures real-world mobility, fatigue, and gait decline
+- Enables early detection of **frailty**, **Parkinson's progression**, and **fall risk**
+- Supports remote rehabilitation and aging-in-place
+:::
+
+:::
+
+## Session Roadmap (2 Hours)
+
+| Time | Module | Hands-On Activity (10-Axis IMU) |
+|---|---|---|
+| 00–10 min | Clinical Motivation & Live Demo | Instructor live waveform projection |
+| 10–35 min | Accelerometers, Gyroscopes & IMUs | **Lab 1**: Meet Your 10-Axis Sensor |
+| 35–65 min | Mobility Assessment & Gait Monitoring | **Lab 2**: Gait Detective |
+| 65–75 min | *Break* | — |
+| 75–105 min | Falls Detection & False Alarms | **Lab 3**: Beat the Fall Detector |
+| 105–120 min | Biosensors & Digital Health Integration | Real-world deployment debrief |
+
+# Accelerometers, Gyroscopes & IMUs
+
+## The Accelerometer
+
+Measures **specific force** (linear acceleration **plus gravity**) along three orthogonal axes ($a_x, a_y, a_z$), typically reported in $g$ ($1g \approx 9.81\,\text{m/s}^2$).
+
+::: {.columns}
+
+::: {.column width="55%"}
+- **Key intuition**: A stationary sensor on a table does **not** read $(0, 0, 0)$ — it reads $1g$ along the vertical axis!
+- **Static use**: Gravity vector reveals **tilt / posture** (e.g., upright vs. lying down).
+- **Dynamic use**: Captures impacts, footsteps, and sudden bursts of movement.
+- **Limitation**: Cannot separate linear acceleration from gravity by itself during fast motion.
+:::
+
+::: {.column width="45%"}
+**Signal Vector Magnitude (SVM)**
+
+$$
+\text{SVM} = \sqrt{a_x^2 + a_y^2 + a_z^2}
+$$
+
+:::{.hide}
+- At rest: $\text{SVM} \approx 1g$
+- Free-fall: $\text{SVM} \to 0g$
+- Hard impact: $\text{SVM} \gg 2.5g$
+:::
+:::
+
+:::
+
+## The Gyroscope
+
+Measures **angular velocity** ($\omega_x, \omega_y, \omega_z$) around three axes, typically in $\text{deg/s}$ or $\text{rad/s}$.
+
+- **Roll**, **Pitch**, and **Yaw** describe rotation around the $X$, $Y$, and $Z$ body axes.
+- **Strengths**:
+  - Unaffected by gravity or linear shaking
+  - Crisp, clean peaks for **turns** (yaw) and **leg swing** (pitch)
+- **Key limitation — Integration Drift**:
+  - Integrating angular velocity gives orientation angle: $\theta(t) = \theta_0 + \int_0^t \omega(\tau)\,d\tau$
+  - Tiny sensor biases accumulate over time, causing the estimated angle to **drift**.
+
+## Inertial Measurement Units (IMUs) & Sensor Fusion {.smaller}
+
+An **IMU** combines multiple sensors and uses **sensor fusion** (e.g., Complementary or Kalman filtering) to overcome each sensor's weakness.
+
+| Configuration | Sensors Included | What It Adds | Real-World Caveat |
+|---|---|---|---|
+| **6-Axis IMU** | 3-axis Accel + 3-axis Gyro | Drift-free **Roll & Pitch** | Yaw still drifts over time |
+| **9-Axis IMU** | + 3-axis Magnetometer | Absolute compass heading (**Yaw**) | Distorted by indoor steel desks, rebar, laptops |
+| **10-Axis IMU** *(Today's kit)* | + **Barometer / Altimeter** | Relative **height / elevation** ($\Delta h$) | Sensitive to air-conditioning drafts & weather shifts |
+
+::: {.callout-tip}
+## Why Sensor Fusion Matters
+Trust the **gyroscope** over short timescales (fast, smooth) and trust the **accelerometer + magnetometer** over long timescales (no drift).
+:::
+
+## Hands-On Lab 1: Meet Your 10-Axis Sensor (10 min) {.smaller}
+
+**Setup**: Pair your group's labeled WitMotion IMU (`#01`–`#10`) via the **WitMotion App** (set output rate to `20 Hz` or `50 Hz`).
+
+Perform **4 quick 1-minute checks** and observe the live waveforms:
+
+1. **Gravity check**: Lay the sensor flat on the desk. Which axis reads $\approx +1g$? Flip it upside down — what happens?
+2. **Rotation check**: Spin the sensor flat on the desk like a compass. Notice the **gyroscope** spikes while the **accelerometer** stays nearly flat.
+3. **10th-axis check**: Move the sensor smoothly from the floor to above your head. Observe the **barometric height / pressure** trace.
+4. **Magnetic interference check**: Bring the sensor close to a laptop or metal desk leg. Watch the **magnetometer / Yaw** angle shift.
+
+:::{.hide}
+**Expected Observations (Instructor Key)**
+
+- Flat on desk: $a_z \approx +1g$; flipped: $a_z \approx -1g$.
+- Flat spin: $\omega_z$ spikes; $a_x, a_y, a_z$ remain near $(0, 0, 1g)$.
+- Floor to overhead (~1.5–2 m): small but visible drop in pressure / rise in relative altitude.
+- Near metal/electronics: sudden Yaw/magnetic field distortion — demonstrating why indoor heading estimates are noisy.
+:::
+
+# Mobility Assessment & Gait Monitoring
+
+## Instrumented Mobility Assessment {.smaller}
+
+Clinical mobility tests like **Timed Up and Go (TUG)** and **5× Sit-to-Stand (5×STS)** traditionally yield only a single stopwatch number (total seconds).
+
+A single **lower-back (L5 / sacrum) IMU** decomposes TUG into clinically actionable sub-phases:
+
+| TUG Sub-Phase | Primary IMU Signature | Clinical Insight |
+|---|---|---|
+| **Sit-to-Stand** | Trunk pitch forward + vertical $a_z$ surge | Lower-limb strength, sit-to-stand hesitation |
+| **Walk Out** | Periodic vertical/AP acceleration | Gait speed, cadence, symmetry |
+| **180° Turn** | Distinct **Yaw angular velocity** ($\omega_z$) peak | Turning instability (early Parkinson's marker) |
+| **Walk Back & Turn** | Repeated gait + second $\omega_z$ peak | Fatigue & turning consistency |
+| **Stand-to-Sit** | Trunk pitch + downward deceleration | Controlled vs. "plopping" descent |
+
+## Anatomy of the Gait Cycle
+
+Walking is a rhythmic, repetitive cycle divided into two main phases per leg:
+
+- **Stance Phase (~60%)**: Foot is on the ground — begins at **Heel Strike (HS)** and ends at **Toe Off (TO)**.
+- **Swing Phase (~40%)**: Foot swings forward through the air — peaks at **Mid-Swing**.
+
+**Core Digital Gait Biomarkers**:
+
+- **Cadence**: Steps per minute ($\text{steps/min}$)
+- **Stride Time**: Time between consecutive heel strikes of the *same* foot
+- **Gait Variability**: Cycle-to-cycle fluctuation (elevated variability predicts falls)
+- **Symmetry**: Similarity between left and right steps
+
+## Sensor Placement Trade-Offs in Gait Monitoring
+
+::: {.columns}
+
+::: {.column width="50%"}
+**Ankle / Shank (Lower Leg)**
+
+- Pitch gyroscope ($\omega$) produces textbook-clean **swing-phase peaks**
+- Easy visual identification of **Heel Strike** and **Toe Off**
+- Ideal for teaching gait cycle events and stride time
+- One sensor monitors one leg directly
+:::
+
+::: {.column width="50%"}
+**Lower Back (L5 / Waist)**
+
+- Close to the body's **Center of Mass (CoM)**
+- Captures **both** left and right steps with a single sensor
+- Enables **bilateral symmetry** and postural sway analysis
+- Standard placement for instrumented TUG and fall detection
+:::
+
+:::
+
+## Hands-On Lab 2: Gait Detective (15 min) {.smaller}
+
+**Protocol**: Strap the IMU firmly to the **lateral ankle/shank** (or lower back L5) and record two 10–15 s trials:
+
+- **Trial A — Normal Gait**: Walk 10 steps at a comfortable pace → turn 180° → walk back.
+- **Trial B — Altered Gait** *(choose one)*:
+  1. **Asymmetric / limping walk**
+  2. **Short shuffling steps** (simulated Parkinsonian gait)
+  3. **Dual-task gait** (walk while counting backward from 100 by 7s)
+
+**Group Investigation**:
+
+1. Count the number of steps directly from the waveform and calculate **cadence** ($\text{steps/min}$).
+2. Locate the exact timestamp of the **180° turn** in the gyroscope signal.
+3. Compare **Trial A vs. Trial B**: what changed in peak amplitude, stride duration, or rhythm regularity?
+
+:::{.hide}
+**Discussion Takeaways**
+
+- **Dual-task cost**: Cognitive load typically slows cadence and increases stride-time variability, even in healthy young adults.
+- **Shuffling gait**: Reduced gyroscope swing-peak amplitude and shorter stride duration.
+- **Turn detection**: The 180° turn stands out cleanly in the yaw gyroscope channel, even when acceleration looks messy.
+:::
+
+# Falls Detection & The False-Alarm Trap
+
+## Anatomy of a Fall in IMU Signals {.smaller}
+
+A typical fall unfolds across **four distinct signal phases**:
+
+1. **Pre-Fall / Free-Fall**: Brief drop in total acceleration ($\text{SVM} < 0.5g$) as the body loses support.
+2. **Impact**: High-magnitude acceleration spike (often $\text{SVM} > 2.5\text{--}3.0g$) upon hitting the ground.
+3. **Post-Fall Orientation Change**: Trunk orientation shifts from upright ($\sim 0^\circ$) to horizontal ($\sim 90^\circ$).
+4. **Post-Fall Inactivity + Height Drop**: Near-zero motion following impact, optionally corroborated by a **barometric altitude drop** ($\Delta h$) on a 10-axis IMU.
+
+::: {.callout-warning}
+## Why Impact Alone Is Never Enough
+A single acceleration threshold (e.g., $\text{SVM} > 3g$) triggers constantly during normal daily life — jumping, clapping, jogging, or sitting down heavily.
+:::
+
+## The Core Challenge: Sensitivity vs. Specificity
+
+::: {.columns}
+
+::: {.column width="50%"}
+**False Negatives (Missed Falls)**
+
+- Soft or slow-slump falls (sliding down a wall)
+- Falls broken by furniture or a bed
+- High clinical risk: delayed emergency response ("long lie")
+:::
+
+::: {.column width="50%"}
+**False Positives (False Alarms)**
+
+- Triggered by **Activities of Daily Living (ADLs)**: plopping into a chair, clapping, tying shoes, dropping a watch
+- Leads to **alert fatigue** — users disable or stop wearing the device
+- Much harder on the **wrist** than on the **waist/trunk**
+:::
+
+:::
+
+## Hands-On Lab 3: Beat the Fall Detector (15 min) {.smaller}
+
+::: {.callout-caution}
+## Classroom Safety Rule
+Do **NOT** perform real falls onto a hard floor. Use a cushioned object for fall simulations.
+:::
+
+**Part 1 — Capture a Safe "True Fall"**
+
+- Strap the IMU to a **stuffed backpack, jacket bundle, or pillow** and let it topple from waist height onto a soft jacket/bag on the floor. Record peak $\text{SVM}$, post-impact tilt, and stillness.
+
+**Part 2 — Adversarial ADL Attack (Wrist vs. Waist)**
+
+- Wear the IMU on your **wrist** and try to trigger a **false alarm** ($\text{SVM} > 3g$) using everyday actions (clapping hard, sitting down firmly, waving, picking up an object).
+
+**Part 3 — Design Your Rule**
+
+- Write a multi-condition rule (e.g., `SVM > X` **AND** `Tilt > Y°` **AND** `Still for Z sec`) — then identify **one ADL** that still breaks it!
+
+:::{.hide}
+**Bridge to Machine Learning**
+
+- Fixed hand-crafted thresholds struggle with the overlap between *soft falls* and *vigorous ADLs*.
+- Production fall detectors extract **sliding-window features** (time-domain stats, spectral energy, orientation transitions) and train **ML / deep learning classifiers** (e.g., Random Forests, 1D-CNNs) validated on both simulated and real-world older-adult datasets.
+:::
+
+# Biosensors & Digital Health Integration
+
+## IMUs + Physiological Biosensors {.smaller}
+
+In modern wearables (smartwatches, patches, rings), IMUs work hand-in-hand with physiological biosensors:
+
+- **PPG (Photoplethysmography — Heart Rate / $\text{SpO}_2$)**:
+  - Motion causes **motion artifacts** as the sensor shifts against skin and blood volume oscillates.
+  - The co-located **accelerometer** provides a reference signal for **adaptive noise cancellation** — and tells the algorithm when a heart-rate reading is unreliable.
+- **Contextualizing Physiology**:
+  - A heart rate of 115 bpm means very different things when the IMU shows **running** vs. **sitting completely still**!
+- **Multimodal Digital Phenotyping**:
+  - Combining IMU (activity, sleep, circadian rhythm) + ECG/PPG + skin temperature/EDA creates a holistic view of health.
+
+## The Lab-to-Real-World Gap
+
+Building an accurate algorithm in a classroom is only half the battle. Real-world deployment faces five major hurdles:
+
+1. **Adherence & Comfort**: Waist/ankle straps give great data, but older adults often refuse to wear them daily.
+2. **Battery vs. Sampling Rate**: Streaming 10 axes at 100 Hz drains batteries quickly; edge processing (on-device inference) is essential.
+3. **Environment & Heterogeneity**: Real homes have stairs, carpets, walkers, and diverse gait patterns rarely seen in young-adult training sets.
+4. **Alert Fatigue & Privacy**: Continuous monitoring must balance safety with autonomy and data protection.
+5. **Clinical & Regulatory Validation**: Moving from consumer wellness to medical-grade decision support requires rigorous clinical trials (FDA / CE).
+
+## Closing Reflection
+
+> *"If you were designing a gait and fall monitoring system for your 80-year-old grandparent:"*
+
+1. **Where** on the body would you place the sensor — and what signal quality are you willing to trade off for daily comfort?
+2. Which error worries you more in daily life: **missing a rare fall** (False Negative) or **waking the family with false alarms** (False Positive)?
+3. How would you combine **motion data** with one other **biosensor** to make the system smarter?

@@ -1,0 +1,10 @@
+---
+title: "BBMS2018"
+subtitle: "Course index — slides and annotated notes"
+---
+
+Lecture materials for BBMS2018. Use **Blank** for student-facing slides and **Annotated PDF** when in-class notes are available.
+
+| Topic | Slides | Annotated notes | Solution slides |
+|---|---|---|---|
+| Topic 4.1: Wearable Motion Sensors, Biosensors and Digital Health | [Blank](wearable-motion-sensors.qmd) | — | [Full slides](wearable-motion-sensors-full.qmd) |

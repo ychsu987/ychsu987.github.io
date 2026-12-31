@@ -1,0 +1,18 @@
+---
+title: "Wearable Motion Sensors, Biosensors and Digital Health"
+subtitle: "Topic 4.1 — Motion Monitoring, IMUs, Gait & Falls Detection"
+format:
+  revealjs:
+    theme: [default, ../../../assets/css/general_style.css]
+---
+
+## Intended Learning Outcomes
+
+By the end of this 2-hour session, you should be able to:
+
+- Explain how **accelerometers**, **gyroscopes**, and **10-axis IMUs** measure linear acceleration, angular velocity, orientation, and elevation
+- Interpret wearable IMU time-series signals for **mobility assessment** (e.g., instrumented TUG) and **gait monitoring** (cadence, stride time, symmetry)
+- Evaluate **falls detection** signals and the trade-off between **sensitivity** and **specificity** (ADL false alarms)
+- Discuss how motion sensors integrate with **physiological biosensors** and real-world **digital health** deployment constraints
+
+{{< include /_content/digital-health/wearable-motion-sensors.qmd >}}
